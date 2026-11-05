@@ -32,10 +32,12 @@ export interface QaFlag {
   reason: string;
 }
 
-/** Inspect the given beat stills (indices into `images`); returns flags. */
+/** Inspect the given beat stills (indices into `images`); returns flags.
+ *  Entries marked `noPeople` additionally fail on ANY human figure — the
+ *  painter loves sneaking an observer into pre-human creation shots. */
 export async function inspectStills(
   jobDir: string,
-  entries: { i: number; file: string }[]
+  entries: { i: number; file: string; noPeople?: boolean }[]
 ): Promise<QaFlag[]> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key || !entries.length) return [];
@@ -48,12 +50,14 @@ export async function inspectStills(
     const batch = entries.slice(at, at + BATCH);
     const content: Record<string, unknown>[] = [];
     const sent: number[] = [];
+    const noPeople: number[] = [];
     for (const e of batch) {
       const t = `qa/qa_${e.i}.jpg`;
       if (!thumb(jobDir, e.file, t)) continue;
       const b64 = fs.readFileSync(path.join(jobDir, t)).toString("base64");
       content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } });
       sent.push(e.i);
+      if (e.noPeople) noPeople.push(e.i);
     }
     if (!sent.length) continue;
     content.push({
@@ -67,6 +71,9 @@ export async function inspectStills(
         `(d) empty/abstract frame with no recognizable subject; ` +
         `(e) grotesque anatomy (extra limbs, mangled hands, two heads); ` +
         `(f) the same character appearing twice in one frame. ` +
+        (noPeople.length
+          ? `(g) frames ${noPeople.join(", ")} depict the world BEFORE mankind and must contain NO person or human-like figure at all — FAIL any of those frames that shows one, however small or distant. `
+          : "") +
         `Minor imperfections PASS. ${QA_SCHEMA_HINT}`,
     });
     try {

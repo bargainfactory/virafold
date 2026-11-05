@@ -103,6 +103,18 @@ Era thickness (identical rendering across all 38 episodes):
 | S6 Toward Exile | Visibly thinner — but NEVER broken |
 | S7 Exile & Daniel | Thin in the dark until E38, where it rises blazing and continuous |
 
+### The Remembering-Circle (locked — established S1E01)
+A small round window of golden light that gathers above the clay lamp's flame, holding a tiny moving picture. It is the lamp world's one inset device, used for treasure-box facts and brief memory reflections.
+- **Cue rule**: it NEVER appears without a verbal cue first — Naomi's "Watch the lamp" (or "look closer" ahead of a vignette). No surprise insets.
+- Its picture contains no text, ever, and never a registered face (faces belong to the vignette grammar above).
+- The [[vignette]] is the elevated form of the same lamp-light device; the remembering-circle is its everyday form. One family, two registers.
+
+### Animal policy (locked — decided at S1E01 correction)
+Creation and all later scenes show recognizable, timeless animals only (lion, lamb, deer, giraffe, whale, sparrow…). No creatures of the deep past (dinosaurs etc.) anywhere in the series — the one interpretive-addition line the show does not cross.
+
+### The empty-world rule (locked)
+No human or human-like figure may appear in any creation scene before "let us make mankind" (Genesis 1:26). Days 1–5 are light, sky, land, sea, plants, sun/moon/stars, fish, birds and animals only; the writer marks such beats "no people anywhere — the world before mankind" and the QA gate fails any frame that breaks it.
+
 ## Engine Mapping — how the renderer enforces this bible
 
 ### The locked vignette direction template

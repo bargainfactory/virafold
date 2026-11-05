@@ -2171,8 +2171,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             beatFrame === false
               ? (beatCast
                   ? ""
-                  : " None of the story's recurring characters appear in this scene — show only what this narration moment itself describes.") +
-                " Never depict God as a person or human figure: when the narration has God speak, act or answer, show His presence ONLY as warm light from the sky."
+                  : " None of the story's recurring characters appear in this scene — show only what this narration moment itself describes." +
+                    " If this moment's text does not itself describe people, do NOT add any person or human-like figure — no observers, no bystanders, no distant silhouettes.") +
+                " Never depict God as a person or human figure: when the narration has God speak, act or answer, show His presence ONLY as warm light from the sky." +
+                // One show, one look: story scenes must stay in the same
+                // illustrative family as the fireside scenes — the painter
+                // loves drifting epic narration into painterly concept art.
+                " Keep this film's ONE illustration style: warm soft children's-storybook cartoon — rounded shapes, gentle linework, luminous painted light — the exact same style family as every other scene in this film; never photorealism, never painterly concept art."
               : "";
           // Pin any recurring object this beat mentions to its one design.
           let propsGuard = "";
@@ -2278,7 +2283,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const entries = images
             .map((f, i) => ({ i, file: f, kind: kinds[i] }))
             .filter((e) => e.kind === "image" && e.file)
-            .map((e) => ({ i: e.i, file: e.file }));
+            .map((e) => ({
+              i: e.i,
+              file: e.file,
+              // Beats whose prompt forbids people (pre-human creation shots,
+              // empty-world holds) get the extra no-figures check.
+              noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
+            }));
           if (entries.length >= 6) {
             prog("inspecting", 0, entries.length);
             const flags = await inspectStills(jobDir, entries);
