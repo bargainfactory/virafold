@@ -3026,6 +3026,79 @@ declare global {
 }
 
 /**
+ * Episode key art: every episode gets its OWN thumbnail, never a lamp-room
+ * frame that looks like every other episode's. The hero still is that
+ * episode's story beat nearest the ~70% mark (the series' tear-beat zone —
+ * its strongest image by design), composed to YouTube's 1280x720 with the
+ * series brand line and the episode title. Type is drawn at 2x and brought
+ * down with lanczos, same trick as the title card, so it stays razor sharp.
+ * Returns false when there is no plan or no story still — the frame-grab
+ * default then stands.
+ */
+export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Promise<boolean> {
+  const { getClip, setClipRenderMeta } = await import("./db");
+  const fresh = getClip(clip.userEmail, clip.id);
+  if (!fresh || fresh.status !== "ready") return false;
+  const planDir = planDirFor(clip.id);
+  let plan: FilmPlan;
+  try {
+    plan = JSON.parse(fs.readFileSync(path.join(planDir, "plan.json"), "utf8")) as FilmPlan;
+  } catch {
+    return false;
+  }
+  // Hero still: story beats only (the fireside frame looks identical across
+  // the whole series), painted stills only (video beats have no clean frame
+  // on disk). Nearest the 70% emotional turn wins.
+  const stills = plan.beats.filter(
+    (b) =>
+      b.frame !== true &&
+      /\.(png|jpe?g)$/i.test(b.file) &&
+      fs.existsSync(path.join(planDir, b.file))
+  );
+  if (!stills.length) return false;
+  const target = Math.round((plan.beats.length - 1) * 0.7);
+  const hero = stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
+  // "The Lamp & The Thread — S1E01: Let There Be" → brand, episode code, title.
+  const full = (fresh.title || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const em = full.includes(" — ") ? full.indexOf(" — ") : -1;
+  const brand = em > 0 ? full.slice(0, em).trim() : "";
+  let main = (em > 0 ? full.slice(em + 3) : full).trim();
+  let ep = "";
+  const m = main.match(/^(S\d+\s*E\d+)\s*[:.—-]\s*(.+)$/i);
+  if (m) {
+    ep = m[1].replace(/\s+/g, "").toUpperCase();
+    main = m[2].trim();
+  }
+  const MAIN = main.toUpperCase();
+  // drawtext has no wrapping: size the headline so the longest line stays
+  // inside the frame (uppercase DejaVu Bold averages ~0.68em per char).
+  // All numbers are 2x — the canvas is supersampled 2560x1440.
+  const big = Math.min(170, Math.floor((2560 - 2 * 96) / Math.max(6, MAIN.length) / 0.68));
+  const brandLine = [brand ? brand.toUpperCase() : null, ep || null].filter(Boolean).join("  ·  ");
+  fs.writeFileSync(path.join(planDir, "thumb_main.txt"), MAIN || full.toUpperCase(), "utf8");
+  fs.writeFileSync(path.join(planDir, "thumb_brand.txt"), brandLine || " ", "utf8");
+  // Band layout, top to bottom: 44 pad, 54 brand line, 36 gap, headline, 56 pad.
+  const band = 190 + big;
+  const thumbAbs = path.join(RENDERS_DIR, `${clip.id}-thumb.jpg`);
+  const res = await run(
+    "ffmpeg",
+    ["-y", "-i", hero.file, "-frames:v", "1",
+     "-vf",
+     `scale=2560:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=2560:1440,` +
+     // A quiet indigo band grounds the type without hiding the art.
+     `drawbox=y=ih-${band}:h=${band}:color=0x15112a@0.52:t=fill,` +
+     `drawtext=fontfile=${FONT}:textfile=thumb_brand.txt:fontsize=54:fontcolor=0xf2b63c:borderw=4:bordercolor=black@0.7:x=96:y=h-${band - 44},` +
+     `drawtext=fontfile=${FONT}:textfile=thumb_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=8:bordercolor=black@0.75:x=96:y=h-${band - 134},` +
+     `scale=1280:720:flags=lanczos`,
+     "-q:v", "2", thumbAbs],
+    planDir
+  );
+  if (res.code !== 0 || !fs.existsSync(thumbAbs)) return false;
+  setClipRenderMeta(clip.userEmail, clip.id, { thumbPath: path.relative(process.cwd(), thumbAbs) });
+  return true;
+}
+
+/**
  * Default thumbnail: the video's own first full picture, grabbed ~1.5s in
  * (frame zero is mid-fade). Shown as the card poster and set on YouTube at
  * publish unless the creator picked a Lab/A-B thumbnail.
@@ -3156,8 +3229,13 @@ export function kickRenderWorker(): void {
           else if (next.kind === "caption") await renderCaptionFull(next);
           else if (next.kind === "ambient") await renderAmbientLoop(next);
           else await renderOne(next);
-          // Every finished render gets its first-picture default thumbnail.
-          await extractThumb(next).catch(() => {});
+          // Every finished render gets a thumbnail: script films get their
+          // own composed key art (hero still + episode title); everything
+          // else — and any film the composer declines — gets the
+          // first-picture default.
+          const keyed =
+            next.kind === "script" ? await makeEpisodeThumb(next).catch(() => false) : false;
+          if (!keyed) await extractThumb(next).catch(() => {});
           // Production-grade gate: every finished short render gets a vision
           // QA pass (ambient loops skip it — hour-long static drift).
           if (next.kind !== "ambient") await qaRender(next).catch(() => {});
