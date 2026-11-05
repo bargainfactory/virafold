@@ -20,6 +20,12 @@ inverts: what was promised becomes present.
   shadow, never a monster), cross and resurrection dignity grammar.
 - `cast-book.md` — copy each episode's # CAST blocks verbatim from here.
 - `render-recipe.md` — chapters render ILLUSTRATED; write accordingly.
+- `production-playbook.md` — lessons earned on produced episodes; apply its
+  writing-room section (Section II) to every draft BEFORE the Brain Trust
+  sees it: ≤35s narration runs, a child voices the WANT early and discovers
+  the turn first, big words get a character gloss, two laugh beats, the
+  repeatable line chanted by the kids, silence after the peak, "no people"
+  marks on pre-human beats, a spoken cue before any remembering-circle.
 
 ## HOW TO WRITE (the mechanics canon demands)
 - Begin every script with: the episode code and title, a ONE-SENTENCE PROMISE
