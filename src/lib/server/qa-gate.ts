@@ -88,7 +88,7 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
           ? `(g) frames ${noPeople.join(", ")} depict the world BEFORE mankind and must contain NO person or human-like figure at all — FAIL any of those frames that shows one, however small or distant. `
           : "") +
         (ref
-          ? `(h) IDENTITY: ${ref.name} in each frame must MATCH the reference sheet — the same face, the same hair, the same clothing and colors; FAIL any frame where ${ref.name} looks like a different person, has different hair, or wears a different design (pose, angle and expression may differ freely). `
+          ? `(h) IDENTITY: ${ref.name} in each frame must MATCH the reference sheet — the same FACE and the same HAIR are non-negotiable; FAIL any frame where ${ref.name} looks like a different person or has different hair. Clothing should match the sheet's design language (colors, class, era) but MAY differ when the scene clearly calls for other dress (work vs travel vs feast); pose, angle and expression differ freely. `
           : "") +
         `Minor imperfections PASS. ${QA_SCHEMA_HINT}`,
     });
