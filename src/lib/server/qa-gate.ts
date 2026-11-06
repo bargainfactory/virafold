@@ -6,9 +6,11 @@
  * regeneration with the failure reason folded into the prompt.
  *
  * Checks per frame: hand-painted 2D storybook style held (no photoreal, no
- * 3D render), no text/letters/watermarks, no camera or filming equipment
- * drawn, not an empty/abstract frame, no grotesque anatomy, no duplicated
- * identical character.
+ * 3D render), no text/letters/watermarks/speech bubbles, no camera or filming
+ * equipment drawn, not an empty/abstract frame, no grotesque anatomy, no
+ * duplicated identical character; frames marked `noPeople` fail on ANY human
+ * figure; frames carrying a `ref` are verified against that character's
+ * registered design sheet (the identity contract).
  */
 
 import fs from "node:fs";
@@ -16,7 +18,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { resolveField } from "./integrations";
 
-const QA_SCHEMA_HINT = `Return STRICT JSON: {"results":[{"index":<number>,"verdict":"pass"|"fail","reason":"<short reason, empty when pass>"}]} — one entry per numbered image, in order.`;
+const QA_SCHEMA_HINT = `Return STRICT JSON: {"results":[{"index":<number>,"verdict":"pass"|"fail","reason":"<short reason, empty when pass>"}]} — one entry per numbered FRAME, in order (never for the reference sheet).`;
 
 function thumb(jobDir: string, file: string, out: string): boolean {
   const r = spawnSync(
@@ -32,23 +34,31 @@ export interface QaFlag {
   reason: string;
 }
 
-/** Inspect the given beat stills (indices into `images`); returns flags.
- *  Entries marked `noPeople` additionally fail on ANY human figure — the
- *  painter loves sneaking an observer into pre-human creation shots. */
-export async function inspectStills(
-  jobDir: string,
-  entries: { i: number; file: string; noPeople?: boolean }[]
-): Promise<QaFlag[]> {
+interface QaEntry {
+  i: number;
+  file: string;
+  noPeople?: boolean;
+  ref?: { file: string; name: string };
+}
+
+/** Inspect the given beat stills (indices into `images`); returns flags. */
+export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise<QaFlag[]> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key || !entries.length) return [];
   const qaDir = path.join(jobDir, "qa");
   fs.mkdirSync(qaDir, { recursive: true });
-
   const flags: QaFlag[] = [];
-  const BATCH = 4;
-  for (let at = 0; at < entries.length; at += BATCH) {
-    const batch = entries.slice(at, at + BATCH);
+
+  const send = async (batch: QaEntry[], ref?: { file: string; name: string }) => {
     const content: Record<string, unknown>[] = [];
+    // The reference sheet rides FIRST so the model reads it as ground truth.
+    if (ref) {
+      const rt = `qa/ref_${ref.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
+      if (thumb(jobDir, ref.file, rt)) {
+        const b64 = fs.readFileSync(path.join(jobDir, rt)).toString("base64");
+        content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } });
+      } else ref = undefined;
+    }
     const sent: number[] = [];
     const noPeople: number[] = [];
     for (const e of batch) {
@@ -59,20 +69,26 @@ export async function inspectStills(
       sent.push(e.i);
       if (e.noPeople) noPeople.push(e.i);
     }
-    if (!sent.length) continue;
+    if (!sent.length) return;
     content.push({
       type: "text",
       text:
-        `These are frames ${sent.join(", ")} (in order) from a hand-painted 2D storybook children's cartoon. ` +
+        (ref
+          ? `The FIRST image is the official character design reference sheet for ${ref.name}. ` +
+            `The following images are frames ${sent.join(", ")} (in order) from a hand-painted 2D storybook children's cartoon in which ${ref.name} appears. `
+          : `These are frames ${sent.join(", ")} (in order) from a hand-painted 2D storybook children's cartoon. `) +
         `Judge EACH frame against the production contract. FAIL a frame only for a clear violation: ` +
         `(a) style break — photorealistic or 3D-render look instead of painted 2D cartoon; ` +
-        `(b) visible text, letters, captions or watermarks painted into the image; ` +
+        `(b) visible text, letters, captions, speech bubbles or watermarks painted into the image; ` +
         `(c) a camera, lens, film equipment or UI drawn in the picture; ` +
         `(d) empty/abstract frame with no recognizable subject; ` +
         `(e) grotesque anatomy (extra limbs, mangled hands, two heads); ` +
         `(f) the same character appearing twice in one frame. ` +
         (noPeople.length
           ? `(g) frames ${noPeople.join(", ")} depict the world BEFORE mankind and must contain NO person or human-like figure at all — FAIL any of those frames that shows one, however small or distant. `
+          : "") +
+        (ref
+          ? `(h) IDENTITY: ${ref.name} in each frame must MATCH the reference sheet — the same face, the same hair, the same clothing and colors; FAIL any frame where ${ref.name} looks like a different person, has different hair, or wears a different design (pose, angle and expression may differ freely). `
           : "") +
         `Minor imperfections PASS. ${QA_SCHEMA_HINT}`,
     });
@@ -88,7 +104,7 @@ export async function inspectStills(
         }),
         signal: AbortSignal.timeout(90_000),
       });
-      if (!resp.ok) continue; // QA is best-effort — a down inspector never blocks a render
+      if (!resp.ok) return; // QA is best-effort — a down inspector never blocks a render
       const j = (await resp.json()) as { choices?: { message?: { content?: string } }[] };
       const text = j.choices?.[0]?.message?.content ?? "";
       const parsed = JSON.parse(text) as { results?: { index?: number; verdict?: string; reason?: string }[] };
@@ -100,6 +116,21 @@ export async function inspectStills(
     } catch {
       /* best-effort */
     }
+  };
+
+  // Plain frames in batches of 4; identity-checked frames grouped per
+  // character (their reference sheet rides along), batches of 3.
+  const plain = entries.filter((e) => !e.ref);
+  for (let at = 0; at < plain.length; at += 4) await send(plain.slice(at, at + 4));
+  const groups = new Map<string, { ref: { file: string; name: string }; items: QaEntry[] }>();
+  for (const e of entries) {
+    if (!e.ref) continue;
+    const g = groups.get(e.ref.name) ?? { ref: e.ref, items: [] };
+    g.items.push(e);
+    groups.set(e.ref.name, g);
+  }
+  for (const g of groups.values()) {
+    for (let at = 0; at < g.items.length; at += 3) await send(g.items.slice(at, at + 3), g.ref);
   }
   return flags;
 }

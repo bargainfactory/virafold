@@ -1746,6 +1746,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // The exact prompt behind each generated beat image — re-roll fuel for the
     // scene editor; empty where the visual wasn't prompt-generated.
     const beatPrompts: string[] = [];
+    // QA identity refs: image index -> the registered sheet this beat's solo
+    // character was anchored to, so the gate can verify the face matches.
+    const qaRefMap = new Map<number, { file: string; name: string }>();
     // Stock providers used — credited in the publish description per their
     // API terms (Pixabay asks that the source be shown).
     const brollProviders = new Set<string>();
@@ -2189,7 +2192,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               }
             }
           }
-          const beatExtra = (beatFrame === true ? "" : propExtra) + storyGuard + propsGuard;
+          const beatExtra =
+            (beatFrame === true ? "" : propExtra) +
+            storyGuard +
+            propsGuard +
+            // The negative bank: every failure class QA has confirmed twice,
+            // folded into a standing rail (Law of Three Layers).
+            " Never paint text, letters, numbers, captions, SPEECH BUBBLES, thought bubbles containing words, watermarks, or interface elements anywhere in the image.";
           let beatPrompt =
             (styleDef
               ? styleDef.imagePrompt(
@@ -2272,6 +2281,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           images.push(name);
           kinds.push("image");
           beatPrompts.push(beatPrompt);
+          if (storyAnchor && soloCast >= 0 && storyCast) {
+            qaRefMap.set(images.length - 1, {
+              file: `story360_${soloCast}.png`,
+              name: storyCast[soloCast].name,
+            });
+          }
         }
 
         // The QA gate (best-effort): every painted still inspected by a
@@ -2289,6 +2304,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               // Beats whose prompt forbids people (pre-human creation shots,
               // empty-world holds) get the extra no-figures check.
               noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
+              ref: qaRefMap.get(e.i),
             }));
           if (entries.length >= 6) {
             prog("inspecting", 0, entries.length);

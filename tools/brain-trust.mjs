@@ -1,4 +1,4 @@
-// The Brain Trust: every episode script faces three critics and a synthesis
+// The Brain Trust: every episode script faces four critics and a synthesis
 // verdict BEFORE it renders — Pixar's most copied practice, automated.
 //   node brain-trust.mjs <script.txt>
 // Writes <script>.critique.md and prints the verdict. Runs on the server
@@ -58,6 +58,7 @@ const CANON = `Series rules this script MUST obey:
 const critics = [
   ["STORY EDITOR", `You are a veteran story editor running a Pixar-style brain trust on a children's Bible episode script. Judge STORY: Does the hero have a clear WANT and a deeper NEED, and does the script's # ARC header match what the scenes actually deliver? Is the emotional turn earned? Is there a true tear-beat around 65-75%? Is the lesson FELT in the story before Naomi says it? Where does pacing die? Is the cold open a 3-second hook? Does the tease create pull? Be specific with line quotes. End with: SCORE: n/10 and your TOP 5 fixes, ranked.`],
   ["THE KIDS' ROOM", `You are the voice of a room of 4-8 year olds watching this script. Judge WATCHABILITY: where do kids laugh (are there at least two genuine laugh beats)? What's the one line a child will repeat to a parent — does it exist? Which words are too big? Which stretch of narration runs too long without a child's voice or a picture-change (flag anything over ~45 spoken seconds)? Does the quiz feel like a game or a test? Be concrete. End with: SCORE: n/10 and your TOP 5 fixes, ranked.`],
+  ["THE VERSE-WALKER", `You are a meticulous scripture-fidelity checker. First identify the Bible chapter(s) this episode retells from its header and content. Then write out the relevant passage verse by verse from your knowledge of the text, and WALK the script against it in order. Check: (1) every quoted or near-quoted line (VOICE, JESUS, any character's dialogue, and the memory verse) against the actual text — flag ANY drifted quotation and give the correct wording with its reference; (2) event ORDER — the script must follow the chapter's own sequence; compression is allowed, reordering is not; (3) load-bearing steps — flag any skipped step that carries doctrinal or narrative weight; (4) attribution — words given to their right speaker. Child-safe paraphrase that keeps the meaning is acceptable; flag paraphrase that changes meaning. The fireside personas (Naomi, Eli, Pip) and their lamp liturgy are the series' frame, not scripture — never flag them. End with: VERDICT: FAITHFUL or DRIFTS FOUND, then a numbered list of each drift with verse reference and correct text.`],
   ["THE CANON KEEPER", `You are the series' theological and continuity reviewer. Check this script against the rules below, item by item, quoting violations exactly. Also check scripture faithfulness: nothing invented that contradicts the text, references accurate, names/meanings correct.\n\n${CANON}\n\nEnd with: VERDICT: COMPLIANT or VIOLATIONS FOUND, then the list.`],
 ];
 
@@ -79,7 +80,7 @@ let synthesis = "";
 try {
   synthesis = await critic(
     "SYNTHESIS",
-    `You are the director synthesizing a brain-trust session. Below are three critics' reports on the script the user supplies. Merge them into: (1) a one-line overall verdict — READY TO RENDER or REVISE FIRST; (2) the five highest-impact revisions across all reports, ranked, each one actionable in a single edit; (3) one sentence on the script's greatest strength (protect it in revision). Reports:\n\n${reports.join("\n\n")}`
+    `You are the director synthesizing a brain-trust session. Below are four critics' reports on the script the user supplies. Merge them into: (1) a one-line overall verdict — READY TO RENDER or REVISE FIRST; (2) the five highest-impact revisions across all reports, ranked, each one actionable in a single edit; (3) one sentence on the script's greatest strength (protect it in revision). Reports:\n\n${reports.join("\n\n")}`
   );
   console.log("done");
 } catch (e) {

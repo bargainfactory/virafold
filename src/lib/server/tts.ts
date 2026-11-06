@@ -25,12 +25,42 @@ export const stripEmotionTags = (s: string) => s.replace(EMOTION_TAG_RE, " ").re
 // A global regex is stateful under .test(); detection uses a fresh non-global copy.
 const EMOTION_TEST_RE = new RegExp(EMOTION_TAG_RE.source, "i");
 
+/**
+ * Pronunciation lexicon: biblical names every TTS engine reliably mangles,
+ * respelled phonetically at the synthesis boundary ONLY. Captions keep the
+ * true spelling — they derive from the script text, and forced alignment
+ * re-times by audio while ASR normalizes proper names back.
+ */
+const PRONOUNCE: [RegExp, string][] = [
+  [/\bMelchizedek\b/g, "Mel-KIZ-eh-dek"],
+  [/\bGethsemane\b/g, "Geth-SEM-uh-nee"],
+  [/\bArimathea\b/g, "Air-ih-muh-THEE-uh"],
+  [/\bCephas\b/g, "SEE-fuss"],
+  [/\bZacchaeus\b/g, "Zack-EE-us"],
+  [/\bMagdalene\b/g, "MAG-duh-lin"],
+  [/\bCapernaum\b/g, "Kuh-PER-nay-um"],
+  [/\bThaddaeus\b/g, "THAD-ee-us"],
+  [/\bEmmaus\b/g, "Em-MAY-us"],
+  [/\bRabboni\b/g, "Rab-BOH-nye"],
+  [/\bBethphage\b/g, "BETH-fuh-jee"],
+  [/\bAbednego\b/g, "Uh-BED-neh-go"],
+  [/\bNebuchadnezzar\b/g, "Neb-uh-kud-NEZZ-er"],
+  [/\bIscariot\b/g, "Iss-KAIR-ee-ut"],
+  [/\bShinar\b/g, "SHY-nar"],
+  [/\bCananaean\b/g, "Kay-nuh-NEE-un"],
+];
+export const applyPronunciations = (s: string): string => {
+  let out = s;
+  for (const [re, sub] of PRONOUNCE) out = out.replace(re, sub);
+  return out;
+};
+
 export async function synthesizeSpeech(
   text: string,
   language = "en",
   customVoiceId?: string | null
 ): Promise<{ bytes: Buffer; provider: string } | null> {
-  const input = text.trim().slice(0, MAX_TTS_CHARS);
+  const input = applyPronunciations(text.trim()).slice(0, MAX_TTS_CHARS);
   if (!input) return null;
 
   const elevenKey = resolveField("voiceover", "elevenlabsApiKey");
