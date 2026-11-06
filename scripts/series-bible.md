@@ -111,6 +111,9 @@ God may be DEPICTED in Old Testament scenes, in exactly one form: a tall majesti
 - **The blooming wake (locked effect)**: wherever the train passes, plants visibly grow and flower — grass greening, buds opening into blossom along the train's path. Full glory in Eden; subdued but never absent after the fall (small flowers still open in His wake on the saddest evening — beauty follows Him everywhere).
 - The empty-world rule still governs pre-mankind creation shots in E01: those stay light-only.
 
+### The One Mary (locked — director's identification)
+In this series, MARY MAGDALENE and MARY OF BETHANY are the same woman (the ancient Western-church reading): the sister of Martha and Lazarus, the one who chose the better part at His feet, the anointer of John 12 (pure nard, dried with her long hair), the last at the cross and the first at the tomb. One face, one registered design, everywhere — her long dark hair and deep-red scarf are her signature. Scripts always cast her under the single cast-book entry "MARY MAGDALENE (THE ONE MARY)".
+
 ### The Remembering-Circle (locked — established S1E01)
 A small round window of golden light that gathers above the clay lamp's flame, holding a tiny moving picture. It is the lamp world's one inset device, used for treasure-box facts and brief memory reflections.
 - **Cue rule**: it NEVER appears without a verbal cue first — Naomi's "Watch the lamp" (or "look closer" ahead of a vignette). No surprise insets.
