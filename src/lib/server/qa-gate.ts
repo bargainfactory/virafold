@@ -38,6 +38,7 @@ interface QaEntry {
   i: number;
   file: string;
   noPeople?: boolean;
+  noWoman?: boolean;
   ref?: { file: string; name: string };
 }
 
@@ -61,6 +62,7 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
     }
     const sent: number[] = [];
     const noPeople: number[] = [];
+    const noWoman: number[] = [];
     for (const e of batch) {
       const t = `qa/qa_${e.i}.jpg`;
       if (!thumb(jobDir, e.file, t)) continue;
@@ -68,6 +70,7 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
       content.push({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } });
       sent.push(e.i);
       if (e.noPeople) noPeople.push(e.i);
+      if (e.noWoman && !e.noPeople) noWoman.push(e.i);
     }
     if (!sent.length) return;
     content.push({
@@ -86,6 +89,9 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
         `(f) the same character appearing twice in one frame. ` +
         (noPeople.length
           ? `(g) frames ${noPeople.join(", ")} depict the world BEFORE mankind and must contain NO person or human-like figure at all — FAIL any of those frames that shows one, however small or distant. `
+          : "") +
+        (noWoman.length
+          ? `(g2) frames ${noWoman.join(", ")} come from a story moment BEFORE any woman exists — FAIL any of those frames that shows a woman or girl anywhere, however small or distant. `
           : "") +
         (ref
           ? `(h) IDENTITY: ${ref.name} in each frame must MATCH the reference sheet — the same FACE and the same HAIR are non-negotiable; FAIL any frame where ${ref.name} looks like a different person or has different hair. Clothing should match the sheet's design language (colors, class, era) but MAY differ when the scene clearly calls for other dress (work vs travel vs feast); pose, angle and expression differ freely. `

@@ -2304,6 +2304,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               // Beats whose prompt forbids people (pre-human creation shots,
               // empty-world holds) get the extra no-figures check.
               noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
+              // Timeline guards like "EVE DOES NOT EXIST YET — no woman anywhere".
+              noWoman: /no woman anywhere|does not exist yet/i.test(beatPrompts[e.i] ?? ""),
               ref: qaRefMap.get(e.i),
             }));
           if (entries.length >= 6) {
