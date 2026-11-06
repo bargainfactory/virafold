@@ -103,6 +103,13 @@ Era thickness (identical rendering across all 38 episodes):
 | S6 Toward Exile | Visibly thinner — but NEVER broken |
 | S7 Exile & Daniel | Thin in the dark until E38, where it rises blazing and continuous |
 
+### The LORD's visible glory (locked — director's amendment at S1E02)
+God may be DEPICTED in Old Testament scenes, in exactly one form: a tall majestic figure of living light — face a pure blazing featureless radiance, a long flowing white-gold robe of light, and the robe's TRAIN trailing far behind Him, spilling glory across the ground (Isaiah 6:1). Rules:
+- **Direction-driven only**: He appears ONLY where a script's [[direction]] explicitly stages Him; narration naming God never auto-casts Him. Everywhere else, His presence stays warm light and the Voice alone.
+- Never flesh, never facial features, never solid — light given shape. The vignette JESUS remains the series' only divine face.
+- The trailing train is His signature silhouette; it reads at any distance and never gets cropped out.
+- The empty-world rule still governs pre-mankind creation shots in E01: those stay light-only.
+
 ### The Remembering-Circle (locked — established S1E01)
 A small round window of golden light that gathers above the clay lamp's flame, holding a tiny moving picture. It is the lamp world's one inset device, used for treasure-box facts and brief memory reflections.
 - **Cue rule**: it NEVER appears without a verbal cue first — Naomi's "Watch the lamp" (or "look closer" ahead of a vignette). No surprise insets.
