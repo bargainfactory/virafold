@@ -2,6 +2,20 @@
 
 The one way every canonical episode renders. Deviations are deliberate and noted.
 
+## Season 2 registry runbook (locked)
+- MARY MAGDALENE has TWO approved sheets (the wardrobe arc): the BEFORE sheet
+  (elegant Bethany finery) is active for E11 and earlier; BEFORE RENDERING
+  E13+ swap her registry row to the after-design and after-sheet
+  (`approved-mary-magdalene-after.png` — covered, deep-red scarf).
+- JESUS has two era rows: the boy (era 1 — E02's block says "about 12") and
+  the man (era -1, "about 33"). Never edit the ages out of the cast blocks;
+  they drive the era gate.
+- MARY likewise: era 1 ("about 16", Annunciation, blue-and-white linen)
+  registered; the ministry era ("about 45") auto-registers at her first
+  ministry-era render.
+- GOD has no registry row and never gets one — THE LORD is the one
+  sanctioned depiction.
+
 ## Chapter defaults
 - **Format**: landscape (16:9), 8–12 minutes (script 1,400–2,100 words).
 - **Look**: **ILLUSTRATED (animate 0) — locked by the showrunner 2026-11-04.**
