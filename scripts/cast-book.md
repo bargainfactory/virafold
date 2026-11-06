@@ -109,6 +109,9 @@ must guard against for this character).
 # PIXAR — MARY MAGDALENE: Want — to serve the One who freed her | Need — to become the first herald, not only a follower | Leitmotif — a bright harp arpeggio that begins minor and ends major | Silhouette — running with news | Home plate — the tomb garden (hers is the dawn there) | Trust-watch — reducing her to tears-only; her defining frame is the RUN.
 
 # CAST — MARTHA: Physical — a capable householder of Bethany, sleeves rolled, keys and cloths at her belt, strong warm face. Personality — serves until she bursts (Luke 10:40); then speaks one of the Gospels' greatest confessions: "You are the Christ" (John 11:27). Aliases — "the sister of Bethany".
+# CAST — MARY OF BETHANY: Physical — Martha's younger sister, slight and still where Martha is sturdy and swift, dark braid over one shoulder, a listener's tilt to her head, eyes that go to Jesus' face before anyone speaks. Personality — chooses the better part at His feet (Luke 10:39, 42); falls at those feet twice more — in grief (John 11:32) and in extravagant love, anointing them with costly perfume (John 12:3); the family's quiet deep heart. Aliases — "the other sister", "the one at His feet".
+# PIXAR — MARY OF BETHANY: Want — to be near Him | Need — none; she is the posture the series teaches | Leitmotif — a single soft harp note, held | Silhouette — kneeling at His feet, head bowed toward Him | Home plate — the Bethany house | Trust-watch — passivity; her stillness is devotion with its eyes open, never emptiness.
+
 # CAST — LAZARUS: Physical — a gentle householder, short dark beard, plain good robes; in the sign scene, grave-wrapped in white linen, then unbound and blinking at the light. Personality — the quiet friend whose silence after the tomb says everything (John 12:2 — he simply sits at table with Him). Aliases — "the friend of Jesus", "the man from the tomb".
 # PIXAR — BETHANY HOUSE (Martha, Mary of Bethany, Lazarus): Want — to host Him well | Need — to receive what only He can give | Leitmotif — domestic strings warming to one swelling line at "come out" | Silhouette — Martha mid-task; Lazarus at the tomb mouth, light behind | Home plate — the Bethany courtyard and tomb | Trust-watch — the raising played as spectacle; the shot is faces, then the unbinding.
 
@@ -181,6 +184,15 @@ makes gratitude continuity free.)
 # PIXAR — THE HEALED (cluster): Want — one specific mercy each | Need — what He gives beyond the asking | Silhouette — each gets ONE emblem object (mat, cloak, jar, hem, basket) | Trust-watch — afflictions staged fear-free and never lingered on; and every healed face reappears in later crowds, whole — the registry's quiet testimony.
 
 ### Named witnesses and figures of the Passion
+
+# CAST — THE CENTURION AT THE CROSS: Physical — a veteran Roman officer at the hill's foot, weathered legion armor under a storm-grey cloak, a face that has seen everything and believed nothing — until it breaks open looking up. Personality — commands the duty he cannot refuse; watches how the Man dies; speaks Rome's first confession: "Surely this was the Son of God" (Matt 27:54). Distinct from the centurion of Capernaum. Aliases — "the centurion at the hill".
+# PIXAR — THE CENTURION AT THE CROSS: Want — to get through the duty | Need — the truth that undoes him | Leitmotif — none; his silence breaking IS the music | Silhouette — helmet lowered, face lifted | Home plate — none (he is on duty) | Trust-watch — never a cartoon brute; his awe must cost him something.
+
+# CAST — THE MASTER OF THE FEAST: Physical — a round, busy festival steward at Cana, tasting-cup on a cord at his neck, garlanded for the wedding, a connoisseur's raised eyebrow. Personality — tastes the new wine and crowns the night without knowing its Maker (John 2:9-10); comedy and witness in one. Aliases — "the party-master", "the steward of the feast".
+
+# GROUP — THE WORRIED LEADERS: a knot of stern robed officials — specific anxious men with furrowed faces, fearful for their order, never a people, never a caricature; they frown at the edges of the joy (Luke 19:39; Matt 21:15).
+# GROUP — THE SOLDIERS: duty-bound Roman soldiers in plain legion kit, tired ordinary faces, men doing what soldiers were told — never cartoon brutes.
+# GROUP — THE TEMPLE CHILDREN: boys and girls of lamp-room age in the temple courts, small branches in hand, singing first and loudest (Matt 21:15-16) — the praise Jesus defends.
 
 # CAST — JOSEPH OF ARIMATHEA: Physical — a wealthy, grave council member in fine dark robes, silver-bearded, a rich man's bearing carrying a poor man's grief. Personality — a secret disciple who goes PUBLIC at the costliest hour, asking Pilate boldly for the body (Mark 15:43); gives his own new tomb (Matt 27:60). Aliases — "the rich councilman", "the man who gave his tomb".
 # PIXAR — JOSEPH OF ARIMATHEA: Want — faith without exposure | Need — one brave public act | Silhouette — standing alone before Pilate's seat | Trust-watch — his courage lands BECAUSE Friday looks final; do not soften the risk.
