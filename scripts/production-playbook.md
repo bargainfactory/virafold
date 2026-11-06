@@ -11,6 +11,7 @@ A single instruction anywhere is a wish, not a rule. E01's leaf-clad woman appea
 **Standing rule: when a new failure mode appears once, encode it at all three layers the same day.** The QA gate only catches what it is told to look for — it caught painted text twice in E01 because text was a named check, and missed the pre-human woman because humans weren't.
 
 ## II. Writing-room lessons (bind these when drafting)
+- **Follow the chapter's own step-order.** Tell the events in the sequence the text tells them — the command before Eve, the raven before the dove, the naming of Eve after the promise. Compression is allowed; REORDERING is not, and a skipped load-bearing step (dust-and-breath, Seth, "found favor," Babel's name) is a fidelity defect, not a trim. Before a script is called done, walk it against the chapter verse by verse once.
 - **No narration block over ~35 spoken seconds.** The Brain Trust flagged this independently on four of five E02–E06 scripts. Break long NARRATOR runs with an Eli/Pip reaction or a hard picture change every 25–35s.
 - **Let a child discover the turn before Naomi teaches it.** The tear-beat lands only when a kid voices the realization first and Naomi confirms (E01's "He wasn't far from anyone… was He"). Naomi explaining first = a lecture.
 - **The WANT must be audible in the first 90 seconds**, in the child's own words — not only stated in the ARC header. (E02's smell-hunt is the model.)

@@ -25,7 +25,9 @@ inverts: what was promised becomes present.
   sees it: ≤35s narration runs, a child voices the WANT early and discovers
   the turn first, big words get a character gloss, two laugh beats, the
   repeatable line chanted by the kids, silence after the peak, "no people"
-  marks on pre-human beats, a spoken cue before any remembering-circle.
+  marks on pre-human beats, a spoken cue before any remembering-circle —
+  and above all the scripture-sequence rule: events in the chapter's own
+  order, no load-bearing step skipped, walked verse by verse before done.
 
 ## HOW TO WRITE (the mechanics canon demands)
 - Begin every script with: the episode code and title, a ONE-SENTENCE PROMISE
