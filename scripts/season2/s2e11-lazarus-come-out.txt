@@ -1,0 +1,70 @@
+# S2E11 — Lazarus, Come Out
+# PROMISE: You will stand at the saddest door in the Gospels, learn the Book's shortest verse — two words — and then hear a dead man's name called into the dark.
+# REPEATABLE — "Lazarus, come out!"
+# ARC — WANT: Pip wants to know if Jesus cries — if He really feels what we feel | NEED: He weeps WITH us... and then He is the Resurrection and the Life | TURN: "Take away the stone" | TEAR-BEAT: "Jesus wept" (~62%), paid off by Lazarus stepping into the light (~75%)
+# CAST — JESUS: Physical — (the locked template, verbatim) a man with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
+# CAST — MARTHA: Physical — a capable householder of Bethany, sleeves rolled, keys and cloths at her belt, strong warm face. Personality — serves until she bursts (Luke 10:40); then speaks one of the Gospels' greatest confessions: "You are the Christ" (John 11:27). Aliases — "the sister of Bethany".
+# CAST — LAZARUS: Physical — a gentle householder, short dark beard, plain good robes; in the sign scene, grave-wrapped in white linen, then unbound and blinking at the light. Personality — the quiet friend whose silence after the tomb says everything (John 12:2 — he simply sits at table with Him). Aliases — "the friend of Jesus", "the man from the tomb".
+# GROUP — THE MOURNERS OF BETHANY: friends and neighbors in mourning shawls, gathered close around the sisters, honest grief on kind faces.
+# PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
+# PLACE — THE BETHANY TOMB GARDEN: a quiet hillside garden outside the village, olive trees and rock-cut tombs, one tomb mouth closed with a great round stone, afternoon light slanting long.
+# NOTE — GOD: the Father is never depicted; Jesus prays to Him aloud, face lifted.
+# NOTE — JESUS: the registered design; He speaks ONLY what the Gospels record; His weeping is shown with full dignity — silent tears, never staged grief.
+# NOTE — RESTRAINT: death is handled as the Book handles it — a closed stone, grieving loved ones, fear-free framing; the children are pre-assured that this story ends in the brightest wonder before the cross; Lazarus emerges wrapped but walking, never frightening; the unbinding is tender, like family unwrapping a gift.
+
+NARRATOR: [[Palette: olive-green and tear-silver. Three-second cold open: a great round stone rolled over a tomb mouth in a quiet garden — and resting against the stone's base, one small bunch of wildflowers, already wilting.]] Tonight, little ones, our story stands at the hardest door in the world — the one every family in every village knows. And before we begin, hold the promise with both hands, because I give it to you FIRST: tonight, that door loses.
+NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
+ELI: WE light the lamp!
+PIP: Ooooh... watch it glow!
+NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters, and bring your whole hearts — tonight: two sisters, one sleeping friend, the shortest verse in all the Book... and a Voice that calls into the dark and is OBEYED. Sing it with me, soft and brave!
+ELI: Your word is a lamp for my feet!
+PIP: A light for my path so sweet!
+ELI: When the road is dark and long —
+PIP: Light the lamp and sing along!
+PIP: [softly] Naomi... does Jesus ever CRY? Real crying — like when it hurts too much for words?
+NAOMI: [tender] Little lamb... tonight you will learn the shortest verse in the whole Bible. It is two words long. And it is the answer to exactly that question. Come to Bethany.
+NARRATOR: [[The village of Bethany: a good stone house with a wide door that has clearly welcomed many; inside, LAZARUS laid low on a sickbed, his sisters Martha and Mary tending him with grey faces.]] In Bethany, near Jerusalem, lived three of Jesus' dearest friends in the world — Martha, and Mary, and their brother Lazarus. Their home was His resting-place; their table was His welcome. And Lazarus... fell terribly ill. So the sisters sent word to Jesus, and oh, hear how they said it: "Lord... he whom You LOVE is ill."
+ELI: [softly] They didn't even say "come." They just told Him who it was.
+NAOMI: Like Mary at the wedding, Eli — lay the empty thing before Him and trust. But NOW, little ones, comes the strangest sentence of the night. Jesus loved Martha and her sister and Lazarus... and so — SO, the Book says — when He heard it, He stayed where He was... two days longer.
+PIP: [confused] He WAITED? But... his friend was sick!
+NAOMI: He waited, little lamb. Hold the ache of that — the sisters surely did — and hold this beside it: His delays are never His absences. He told His friends plainly: "This illness is for the glory of God." He was not coming late. He was coming for something bigger than anyone had dared to ask.
+NARRATOR: [[The road to Bethany: Jesus and the Twelve arriving; mourners thick around the house; MARTHA breaking from the crowd, running up the road to meet Him, her grief and her faith arriving together.]] By the time Jesus came, Lazarus had lain in the tomb four days. And Martha — brave, busy, broken Martha — ran out to meet Him on the road.
+MARTHA(carina): Lord... if You had been here, my brother would not have died. But even NOW I know — whatever You ask from God, God will give You.
+JESUS(yeshua): Your brother will rise again.
+MARTHA(carina): I know that he will rise again... in the resurrection, at the last day.
+JESUS(yeshua): I AM the resurrection, and the life. Whoever believes in Me, though he die, yet shall he live. And everyone who lives and believes in Me shall never die. Do you believe this?
+MARTHA(carina): Yes, Lord... I believe that You are the Christ, the Son of God, who is coming into the world.
+NAOMI: [awe] Stop and hear it, little ones — He did not say "I will DO resurrections." He said I AM the resurrection. Not a power He uses... a Person He IS. And Martha — standing in the worst week of her life — answered with one of the greatest sentences of faith ever spoken. Remember her for it, always.
+NARRATOR: [[Mary comes, falling at His feet with the same words, weeping; the mourners weeping around her; and Jesus — looking from face to grieving face — deeply moved, His own spirit troubled.]] Then Mary came too, and fell at His feet with her sister's same words: Lord, if You had been here... And Jesus saw her weeping, and all her friends weeping, and He was deeply moved. And He asked: "Where have you laid him?" And they answered — oh, little ones, hear it, the three gentle words of invitation from the happiest nights of our season, come home to Him now dressed in black: "Lord... come and see."
+NARRATOR: [[The tear-beat, held in complete stillness: Jesus standing before His friend's closed tomb; and down His calm kind face — silently, without any hiding — the tears come.]] And here, lamplighters, is the shortest verse in all the Book. Two words. Carry them forever: JESUS WEPT.
+PIP: [softly, sniffling] He DOES cry... He cries like us.
+NAOMI: [tender] With us, little lamb. He knew — He KNEW — what He was about to do; joy was two minutes away. And still He stood at His friend's grave and let His heart break with everyone else's first. He never skips past our tears to His wonders. He weeps... then He works. Even the mourners saw it, and said: "See how He loved him."
+JESUS(yeshua): Take away the stone.
+MARTHA(carina): [gasp] Lord — by this time... he has been in there four days...
+JESUS(yeshua): Did I not tell you... that if you believed, you would see the glory of God?
+NARRATOR: [[The great stone ground back from the tomb mouth by many hands; the dark doorway open; the crowd utterly silent; Jesus lifting His face to heaven in the long afternoon light.]] So they rolled the stone away. And Jesus lifted up His eyes and prayed out loud — so everyone standing there could hear whose work this was: "Father, I thank You that You have heard Me. I knew that You always hear Me — but I said this for the people standing here, that they may believe that You sent Me." And then, little ones... then He faced the dark doorway, and He CALLED — the way you call someone very dear who has only been in the next room:
+JESUS(yeshua): LAZARUS... COME OUT!
+NARRATOR: [[The wonder, bright and fear-free: a beat of absolute stillness — then, into the slanting gold light at the tomb mouth, LAZARUS comes walking: wrapped head to foot in white linen like a well-loved parcel, blinking, upright, ALIVE; gasps becoming laughter becoming weeping-for-joy; the sisters running.]] And the man who had died... came out. Walking. Breathing. Blinking in the good afternoon light like a man waking from the deepest nap of his life. Death heard its Master's voice, little ones... and it opened its hand, and gave him back.
+JESUS(yeshua): Unbind him... and let him go.
+NARRATOR: [[The unbinding, tender as family: Martha and Mary's hands flying over the linen wrappings, laughing and crying at once, freeing his hands, his face — Lazarus grinning out of the linen at his sisters; Jesus watching with shining eyes.]] And they unwrapped their brother like the best gift ever given — and I suppose, little ones, that is exactly what he was.
+ELI: [awe] He only had to CALL him... just his name, and "come out." That's all it took.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: a closed round stone — then the same stone, rolled away, light pouring OUT of the tomb instead of in; no text anywhere.]] Watch the lamp — treasure-box time, and tuck this one deepest of all: a stone... a tomb... a loved One four days gone... and a calling-out into morning. You will see this picture again, little ones — very soon, in Jerusalem — only next time, NO ONE will need to roll the stone away for Him, and no one will need to unbind Him. Keep tonight safe in your treasure-box. It is the little window... into the biggest morning of all.
+ELI: The sisters wept, the stone stood fast —
+PIP: but "Lazarus, come out!" at last!
+ELI: He weeps with us when we are small —
+PIP: then calls our name — and death gives all!
+NAOMI: So, little ones — Pip's question, answered forever: does Jesus feel what we feel? He wept. Two words, carved into the Book so no child would ever wonder. And Eli — hold the other half: the One who weeps with us is the same One who I-AM-the-resurrection. Tears AND power, both at full strength, in the same kind face. When your own saddest door comes, lamplighters — and one day it will — remember Bethany: He stands in front of it with you, crying... and He knows the name He is going to call.
+NAOMI: Quiz time, lamplighters! What is the shortest verse in the whole Bible? Shout it out!
+PIP: "JESUS WEPT!" Two words!
+NAOMI: And what did Jesus call into the tomb? Shout it out!
+ELI: "LAZARUS, COME OUT!" — and he CAME!
+NAOMI: Lamp down low. Say it slow. So your heart will always know.
+NAOMI: I am the resurrection and the life; whoever believes in me, though he die, yet shall he live. John, chapter eleven, verse twenty-five.
+ELI: The resurrection and the life.
+PIP: Though he die... yet shall he LIVE!
+ELI: Your word is a lamp for my feet —
+PIP: a light for my path so sweet!
+ELI: Follow the light!
+PIP: Follow the light!
+NAOMI: Next time, little ones — Jesus rides into the great city at last... not on a war-horse, but on a little young donkey, while children — CHILDREN, little ones, your size exactly — shout the welcome the grown-ups forgot. Bring branches. Bring your loudest hosanna.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Follow for the next lamplight story.

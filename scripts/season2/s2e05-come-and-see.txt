@@ -1,0 +1,75 @@
+# S2E05 — Come and See
+# PROMISE: You will watch Jesus gather His first friends with three little words — and tell one of them a secret only God could know.
+# REPEATABLE — "Come and see!"
+# ARC — WANT: Pip wants to know how you get to be a friend of Jesus | NEED: you come and see — and discover He already knows you | TURN: "Before Philip called you... I saw you" | TEAR-BEAT: Nathanael's face when he realizes he was KNOWN all along (~70%)
+# CAST — JESUS: Physical — (the locked template, verbatim) a man with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
+# CAST — JOHN THE BAPTIST: Physical — a lean sun-scorched wilderness prophet, wild dark hair, camel-hair garment with a leather belt (Matt 3:4), river-wet to the knees, eyes like a desert hawk. Personality — all arrow, no self: "He must increase, I must decrease" (John 3:30); fearless before crowds and kings; tender the moment he sees the Lamb (John 1:29). Aliases — "the Baptizer", "the voice in the wilderness".
+# CAST — ANDREW: Physical — Peter's younger brother, leaner build, shorter beard, the same fisherman's weathering, a satchel always ready. Personality — the introducer: brings Peter (John 1:42), the boy with loaves (John 6:8-9), the Greeks (John 12:22); content to connect and step aside. Aliases — "Peter's brother", "the introducer".
+# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon", "the fisherman", "the big fisherman".
+# CAST — PHILIP: Physical — a practical Galilean with a counter's squint, neat beard, fingers that tally. Personality — the calculator: "two hundred denarii would not be enough" (John 6:7); "show us the Father" (John 14:8); finds Nathanael with "come and see" (John 1:46). Aliases — "the calculator".
+# CAST — NATHANAEL (Bartholomew): Physical — a thoughtful young man often found under a fig tree, scholar's sash over a worker's tunic, honest unguarded face. Personality — "can anything good come from Nazareth?" then the season's fastest confession (John 1:46-49); an Israelite with no deceit. Aliases — "Bartholomew", "the man under the fig tree".
+# PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
+# PLACE — THE JORDAN FORD: a wide shallow river bend among reeds and tamarisk trees, desert hills golden beyond, the water bright and slow, crowds gathered along the gravel banks.
+# NOTE — GOD: the Father is never depicted; warm light alone.
+# NOTE — JESUS: the registered design, in natural light among people; He speaks ONLY what the Gospels record.
+
+NARRATOR: [[Palette: river-morning gold. Three-second cold open: two pairs of sandaled feet leaving the Baptizer's bank, stepping quietly onto the road behind one Man — the first following there ever was.]] A Voice from the sky. A Lamb at the river. And now, little ones... now He starts gathering His friends. Tonight is the night the following began.
+NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
+ELI: WE light the lamp!
+PIP: Ooooh... watch it glow!
+NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — tonight: three little words that changed the world, a fisherman with a brand-new name, and a secret under a fig tree. Sing it with me!
+ELI: Your word is a lamp for my feet!
+PIP: A light for my path so sweet!
+ELI: When the road is dark and long —
+PIP: Light the lamp and sing along!
+PIP: [softly] Naomi... how does somebody get to BE a friend of Jesus? Is there a test? Do you have to be big?
+NAOMI: [warm] Oh, little lamb — tonight's whole story is the answer, and it is only three words long. Listen for them.
+NARRATOR: [[The Jordan bank, next morning: JOHN THE BAPTIST with two of his followers — one of them ANDREW — as Jesus walks by along the waterline.]] The day after the great pointing, John stood with two of his own followers. And Jesus walked by. And John — who knew his one job was to hand people ON — said it again, quieter this time, like a gift:
+JOHN THE BAPTIST(naksh): Behold... the Lamb of God.
+NARRATOR: [[The two followers look at each other — then step out onto the road after Jesus; He stops, turns, warm-eyed.]] And the two heard it... and began to follow Jesus down the road. And Jesus turned and saw them following.
+JESUS(yeshua): What are you seeking?
+ANDREW(altair): Rabbi... where are You staying?
+JESUS(yeshua): Come... and you will see.
+NAOMI: There they are, little ones — the three words! No test. No gate. No "are you big enough, smart enough, good enough." Just: come and see. They came. They saw. They stayed with Him all that day... and nothing was ever the same again.
+NARRATOR: [[Andrew bursting into a fishing yard where his big brother SIMON mends nets — grabbing his arm mid-knot, nets and all.]] And the very first thing Andrew did — the first thing GOOD news ever makes you do — was run and find his big brother Simon.
+ANDREW(altair): Simon! SIMON! We have FOUND him — the Messiah! The Promised One! Come on — come and see!
+PIP: [giggles] He didn't even let him put the NETS down!
+NARRATOR: [[Simon, huge and half-wet, standing before Jesus; Jesus looking at him long and kindly, the way a builder looks at good stone.]] And Andrew brought Simon to Jesus. And Jesus looked at him — looked all the way IN, little ones — and said:
+JESUS(yeshua): You are Simon, the son of John. You shall be called Cephas — which means Peter... the Rock.
+ELI: [giggles] He named him ROCKY!
+NAOMI: [warm] He did, Eli — and hear the wonder of it: remember what naming means, from our very first nights? Knowing and caring. Jesus took one look at a loud, leaky, jump-first fisherman... and named him for what He would MAKE of him. Not what he was. What he would become. That is how Jesus names.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: Adam among the animals of light, naming each one as it brightens; no text anywhere.]] Watch the lamp — treasure-box time! God shared His naming-joy with Adam in the garden... and now the Son is naming again: Simon becomes Rock. When Jesus knows you, little ones, He sees the you He is going to grow.
+NARRATOR: [[Next day, the road to Galilee: Jesus finding PHILIP; one word exchanged; Philip's squinting face lighting like a window at dusk.]] The next day Jesus found Philip, and said to him: "Follow Me." And Philip — practical, careful, counting Philip — did the least practical, most wonderful thing of his life. He went. And then HE ran to find his friend.
+PHILIP(castor): Nathanael! We have found Him — the One Moses wrote about, and the prophets too! Jesus of Nazareth, the son of Joseph!
+NATHANAEL(sirius): Nazareth? Can anything GOOD come out of Nazareth?
+PHILIP(castor): Come... and see.
+NAOMI: [softly] Hear what Philip did NOT do, little ones — he didn't argue. He didn't give a speech. He just passed along the three words the way Andrew had: come and see. You don't have to win the argument, lamplighters. You only have to make the introduction.
+NARRATOR: [[Nathanael approaching down the road, honest doubt all over his unguarded face; Jesus watching him come with the beginning of a smile.]] And Jesus saw Nathanael coming — doubts and all — and loved him on sight.
+JESUS(yeshua): Behold — an Israelite indeed, in whom there is no deceit!
+NATHANAEL(sirius): How... how do You know me?
+JESUS(yeshua): Before Philip called you... when you were under the fig tree... I saw you.
+NARRATOR: [[The tear-beat, held close and unhurried: Nathanael's honest face coming apart and remaking itself all in a breath — the private place, the secret hour, KNOWN; his eyes filling with the oldest relief there is: I was never out of His sight.]] Little ones... we don't know what Nathanael was doing under that fig tree. Praying, maybe. Wondering, maybe, if God saw him at all. But NATHANAEL knew. And in one sentence he learned that the God of heaven had been watching over his quietest, most hidden hour... all along.
+NATHANAEL(sirius): Rabbi... You are the Son of God! You are the King of Israel!
+ELI: [softly] He knew his name... He knew his TREE. Just like You said, Naomi — from the very first night. He knows everybody's name.
+NAOMI: [tender] And every fig tree, Eli. Nobody sits anywhere unseen. Not Nathanael. Not you.
+JESUS(yeshua): Because I said to you, "I saw you under the fig tree," do you believe? You will see greater things than these. Truly, truly, I say to you: you will see heaven opened... and the angels of God ascending and descending on the Son of Man.
+NARRATOR: [[Memory-echo: the golden dream-space above the lamp opens on the OLD shadow — a sleeping wanderer on a stone pillow beneath a stairway of light crowded with bright messengers going up and coming down — one breath, and it dissolves upward into the lamp.]] Did you catch it, little ones? An old, old dream just woke up. Long ago a runaway named Jacob slept on a stone and saw a ladder between heaven and earth, angels going up and down. And Jesus looked at Nathanael and said: the ladder is ME. Heaven and earth, joined in the Son of Man. The dream was never about a staircase... it was about HIM.
+ELI: "Come and see!" said two or three —
+PIP: and each one brought another, free!
+ELI: A rock, a counter, a fig-tree man —
+PIP: He knew them all before they came!
+NAOMI: So, little ones — tonight's one clear thing: becoming a friend of Jesus has no test and no gate. It is an invitation three words wide — come and see. And here is the secret inside the invitation: when you come... you find out He saw you first. Under your fig tree. In your quietest hour. Knowing your name, and the you He is going to grow.
+NAOMI: Quiz time, lamplighters! What three words did Jesus — and Philip too — use to invite their friends? Shout it out!
+PIP: "COME AND SEE!"
+NAOMI: And where was Nathanael when Jesus saw him — before Philip ever called him? Shout it out!
+ELI: Under the FIG TREE! He was never out of God's sight!
+NAOMI: Lamp down low. Say it slow. So your heart will always know.
+NAOMI: You will see heaven opened, and the angels of God ascending and descending on the Son of Man. John, chapter one, verse fifty-one.
+ELI: Heaven opened.
+PIP: And the angels going up and down!
+ELI: Your word is a lamp for my feet —
+PIP: a light for my path so sweet!
+ELI: Follow the light!
+PIP: Follow the light!
+NAOMI: Next time, little ones — a wedding runs out of joy right in the middle of the party... and Jesus' mother says five words every one of us should memorize. Bring your dancing feet. And maybe a cup.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Follow for the next lamplight story.
