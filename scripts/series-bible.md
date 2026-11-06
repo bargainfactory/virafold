@@ -114,6 +114,9 @@ God may be DEPICTED in Old Testament scenes, in exactly one form: a tall majesti
 ### The One Mary (locked — director's identification)
 In this series, MARY MAGDALENE and MARY OF BETHANY are the same woman (the ancient Western-church reading): the sister of Martha and Lazarus, the one who chose the better part at His feet, the anointer of John 12 (pure nard, dried with her long hair), the last at the cross and the first at the tomb. One face, one registered design, everywhere — her long dark hair and deep-red scarf are her signature. Scripts always cast her under the single cast-book entry "MARY MAGDALENE (THE ONE MARY)".
 
+### The closing call (locked — director's wording)
+Every episode's final narrator line is: "Like and follow for the next Lamplight story." (The series finale adds it after its "Follow the light.") The end-card visual stays the lamp + Thread grammar.
+
 ### The Remembering-Circle (locked — established S1E01)
 A small round window of golden light that gathers above the clay lamp's flame, holding a tiny moving picture. It is the lamp world's one inset device, used for treasure-box facts and brief memory reflections.
 - **Cue rule**: it NEVER appears without a verbal cue first — Naomi's "Watch the lamp" (or "look closer" ahead of a vignette). No surprise insets.
