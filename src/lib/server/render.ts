@@ -1024,7 +1024,10 @@ export async function makeFilmCards(
   try {
     const R = planResOf(plan);
     const em = title.includes(" — ") ? title.indexOf(" — ") : -1;
-    const brand = em > 0 ? title.slice(0, em) : "";
+    let brand = em > 0 ? title.slice(0, em) : "";
+    // Series pre-title (director's lock): The Lamp & The Thread episodes
+    // carry the original brand as their pre-title line.
+    if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
     // Cards drop trailing parentheticals ("(Motion Picture)") — version notes,
     // not title material.
     const main = (em > 0 ? title.slice(em + 3) : title).replace(/\s*\([^)]*\)\s*$/, "").trim() || title;
@@ -3090,7 +3093,8 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   // "The Lamp & The Thread — S1E01: Let There Be" → brand, episode code, title.
   const full = (fresh.title || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
   const em = full.includes(" — ") ? full.indexOf(" — ") : -1;
-  const brand = em > 0 ? full.slice(0, em).trim() : "";
+  let brand = em > 0 ? full.slice(0, em).trim() : "";
+  if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
   let main = (em > 0 ? full.slice(em + 3) : full).trim();
   let ep = "";
   const m = main.match(/^(S\d+\s*E\d+)\s*[:.—-]\s*(.+)$/i);

@@ -38,7 +38,8 @@ console.log(`hero beat #${hero.i} (${hero.file}) — "${(hero.text || "").slice(
 
 const full = (clip.title || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
 const em = full.includes(" — ") ? full.indexOf(" — ") : -1;
-const brand = em > 0 ? full.slice(0, em).trim() : "";
+let brand = em > 0 ? full.slice(0, em).trim() : "";
+if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
 let main = (em > 0 ? full.slice(em + 3) : full).trim();
 let ep = "";
 const m = main.match(/^(S\d+\s*E\d+)\s*[:.—-]\s*(.+)$/i);
