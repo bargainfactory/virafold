@@ -108,7 +108,7 @@ God may be DEPICTED in Old Testament scenes, in exactly one form: a tall majesti
 - **Direction-driven only**: He appears ONLY where a script's [[direction]] explicitly stages Him; narration naming God never auto-casts Him. Everywhere else, His presence stays warm light and the Voice alone.
 - Never flesh, never facial features, never solid — light given shape. The vignette JESUS remains the series' only divine face.
 - The trailing train is His signature silhouette; it reads at any distance and never gets cropped out.
-- **The blooming wake (locked effect)**: wherever the train passes, plants visibly grow and flower — grass greening, buds opening into blossom along the train's path. Full glory in Eden; subdued but never absent after the fall (small flowers still open in His wake on the saddest evening — beauty follows Him everywhere).
+- **The blooming wake (locked effect)**: wherever the train passes, any plants present visibly grow and flower — grass greening, buds opening into blossom along the train's path. Full glory in Eden; subdued but never absent after the fall (small flowers still open in His wake on the saddest evening — beauty follows Him everywhere). TIMING RULE (director's lock): the wake begins only once plants exist — Day 3 onward. Before the third day His train trails LIGHT alone: no flower may appear before God has made flowers.
 - The empty-world rule still governs pre-mankind creation shots in E01: those stay light-only.
 
 ### The One Mary (locked — director's identification)
