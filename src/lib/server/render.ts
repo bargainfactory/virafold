@@ -745,6 +745,11 @@ export interface FilmPlan {
   endCard?: string;
   lead?: number;
   tail?: number;
+  /** The viral cold-open hook: 3.5-5s of the episode's hero beat before the
+   *  title card, with the REPEATABLE line whispered over a riser. */
+  hook?: string;
+  hookAudio?: string;
+  hookDur?: number;
 }
 
 /** Output canvas for a plan — vertical Short or widescreen feature. */
@@ -1112,8 +1117,79 @@ export async function makeFilmCards(
   }
 }
 
+/**
+ * The Hook — the viral cold open: before the title card, 3.5-5 seconds of
+ * the episode's most dramatic painted still (the ~70% tear-beat hero, same
+ * selection as the key art) under a slow push-in, with the episode's
+ * REPEATABLE line whispered over a dark riser, hard cut to the title.
+ * Returns null (no hook) when the script has no # REPEATABLE header or the
+ * hero still is missing — the film then opens on the title card as before.
+ */
+export async function makeHook(
+  planDir: string,
+  plan: FilmPlan,
+  script: string
+): Promise<{ hook: string; hookAudio: string; hookDur: number } | null> {
+  try {
+    const m = script.match(/^#\s*REPEATABLE\s*—\s*(.+)$/m);
+    if (!m) return null;
+    const line = m[1].trim().replace(/^"|"$/g, "").trim();
+    if (!line) return null;
+    const stills = plan.beats.filter(
+      (b) => b.frame !== true && /\.(png|jpe?g)$/i.test(b.file) && fs.existsSync(path.join(planDir, b.file))
+    );
+    if (!stills.length) return null;
+    const target = Math.round((plan.beats.length - 1) * 0.7);
+    const hero = stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
+    // The whispered hook line — Naomi's voice, expressive model via the tag.
+    const { synthesizeSpeech } = await import("./tts");
+    const vo = await synthesizeSpeech(`[whispers] ${line}`, plan.lang ?? "en", "eve").catch(() => null);
+    let voDur = 0;
+    if (vo) {
+      fs.writeFileSync(path.join(planDir, "hook_vo.mp3"), vo.bytes);
+      voDur = (await probeDuration(path.join(planDir, "hook_vo.mp3"))) ?? 0;
+    }
+    const hookDur = Math.min(5, Math.max(3.5, voDur + 1.4));
+    // Audio: a dark brown-noise riser swelling under the whisper (VO in at 0.5s).
+    const aud = await run(
+      "ffmpeg",
+      ["-y",
+       ...(vo ? ["-i", "hook_vo.mp3"] : []),
+       "-f", "lavfi", "-t", hookDur.toFixed(2),
+       "-i", "anoisesrc=colour=brown:sample_rate=44100,lowpass=f=420",
+       "-filter_complex",
+       (vo
+         ? `[0:a]adelay=500:all=1,apad[v];[1:a]afade=t=in:d=${(hookDur * 0.8).toFixed(2)},volume=0.5[r];[v][r]amix=inputs=2:duration=longest:normalize=0`
+         : `[0:a]afade=t=in:d=${(hookDur * 0.8).toFixed(2)},volume=0.5`) +
+       `,afade=t=out:st=${(hookDur - 0.3).toFixed(2)}:d=0.3,atrim=0:${hookDur.toFixed(2)}[a]`,
+       "-map", "[a]", "-c:a", "aac", "-b:a", "160k", "hook_audio.m4a"],
+      planDir
+    );
+    if (aud.code !== 0) return null;
+    // Video: supersampled slow push-in on the hero still, matching the
+    // segment encode settings so concat -c copy accepts it.
+    const R = planResOf(plan);
+    const vid = await run(
+      "ffmpeg",
+      ["-y", "-loop", "1", "-t", hookDur.toFixed(2), "-i", hero.file,
+       "-vf",
+       `scale=${R.w * 2}:${R.h * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${R.w * 2}:${R.h * 2},` +
+       `zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${R.w * 2}x${R.h * 2}:fps=30,` +
+       `scale=${R.w}:${R.h}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
+       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-an",
+       "hook.mp4"],
+      planDir
+    );
+    if (vid.code !== 0 || !fs.existsSync(path.join(planDir, "hook.mp4"))) return null;
+    return { hook: "hook.mp4", hookAudio: "hook_audio.m4a", hookDur };
+  } catch {
+    return null;
+  }
+}
+
 export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string): Promise<void> {
   const files = [
+    ...(plan.hook ? [plan.hook] : []),
     ...(plan.openCard ? [plan.openCard] : []),
     ...plan.beats.map((b) => `seg_${b.i}.mp4`),
     ...(plan.endCard ? [plan.endCard] : []),
@@ -1173,12 +1249,21 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
       sfxPart = `[${ambience ? 5 : 4}:a]volume=0.35,apad[fx];`;
       mixIns.push("[fx]");
     }
+    // The hook's pre-mixed whisper+riser plays from t=0, before the cards.
+    let hookPart = "";
+    const hookAud = plan.hookAudio && fs.existsSync(path.join(planDir, plan.hookAudio)) ? plan.hookAudio : null;
+    if (hookAud) {
+      args.push("-i", hookAud);
+      hookPart = `[${4 + (ambience ? 1 : 0) + (sfxTrack ? 1 : 0)}:a]apad[hk];`;
+      mixIns.push("[hk]");
+    }
     fc =
       `[1:a]volume=${mix.voice},adelay=${Math.round(lead * 1000)}:all=1,apad[vo];[vo]asplit=${voSplit}[voA][voB]${voC};` +
       `[3:a]volume=${mix.music},apad[mu];[mu][voA]sidechaincompress=threshold=0.02:ratio=${mix.duck}:attack=80:release=900[md];` +
       `[2:a]volume=0.03[bed];` +
       ambPart +
       sfxPart +
+      hookPart +
       `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=longest:normalize=0,atrim=0:${total.toFixed(3)},` +
       `loudnorm=I=-14:TP=-1.5:LRA=11[a]`;
   } else if (lead > 0 || tail > 0) {
@@ -1191,11 +1276,19 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
       ambPart = `[3:a]volume=0.14,apad[amA];[amA][voC]sidechaincompress=threshold=0.02:ratio=4:attack=120:release=1000[am];`;
       mixIns.push("[am]");
     }
+    let hookPart = "";
+    const hookAud = plan.hookAudio && fs.existsSync(path.join(planDir, plan.hookAudio)) ? plan.hookAudio : null;
+    if (hookAud) {
+      args.push("-i", hookAud);
+      hookPart = `[${3 + (ambience ? 1 : 0)}:a]apad[hk];`;
+      mixIns.push("[hk]");
+    }
     fc =
       `[1:a]adelay=${Math.round(lead * 1000)}:all=1,apad[vo];` +
       voSplitPart +
       `[2:a]volume=0.05[bed];` +
       ambPart +
+      hookPart +
       `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=longest:normalize=0,atrim=0:${total.toFixed(3)},` +
       `loudnorm=I=-14:TP=-1.5:LRA=11[a]`;
   } else {
@@ -2481,6 +2574,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // film, and the mood-mapped score mixed (and ducked) under the voice.
       const cards = await makeFilmCards(jobDir, plan, clip.title).catch(() => null);
       if (cards) Object.assign(plan, cards);
+      // The viral cold-open hook rides BEFORE the title card; its duration
+      // joins the lead so voice, score, captions and thumbnails all shift.
+      const hook = await makeHook(jobDir, plan, clip.script ?? "").catch(() => null);
+      if (hook) {
+        Object.assign(plan, hook);
+        plan.lead = (plan.lead ?? 0) + hook.hookDur;
+      }
       prog("scoring");
       const { buildScore, buildAmbience, ensureFilmSongs } = await import("./music");
       if (speakerMotifs.length) plan.motifs = speakerMotifs;
