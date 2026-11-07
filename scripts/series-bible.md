@@ -117,6 +117,9 @@ In this series, MARY MAGDALENE and MARY OF BETHANY are the same woman (the ancie
 ### The closing call (locked — director's wording)
 Every episode's final narrator line is: "Like and follow for the next Lamplight story." (The series finale adds it after its "Follow the light.") The end-card visual stays the lamp + Thread grammar.
 
+### The Bible-reading send-off (locked — director's addition)
+After the memory verse and before the closing song, Naomi sends every episode home to the Book itself: "And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: [the episode's passage]. That is where our lamp gets its oil... and it shines brightest in your own hands." Each script names its own chapter(s); the line always flows straight into "Your word is a lamp for my feet."
+
 ### The Remembering-Circle (locked — established S1E01)
 A small round window of golden light that gathers above the clay lamp's flame, holding a tiny moving picture. It is the lamp world's one inset device, used for treasure-box facts and brief memory reflections.
 - **Cue rule**: it NEVER appears without a verbal cue first — Naomi's "Watch the lamp" (or "look closer" ahead of a vignette). No surprise insets.
