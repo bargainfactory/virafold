@@ -2,6 +2,12 @@
 
 The one way every canonical episode renders. Deviations are deliberate and noted.
 
+## Key-art exceptions (locked)
+- **S1E01 thumbnail**: light floods the frame in soft golden waves — NO
+  figures of any kind (approved art: `storycast/approved-e01-keyart.png`;
+  compose with `node make-thumb.mjs <clipId> <path-to-art>`). Every other
+  episode uses the ~70% hero-beat default unless the director names a beat.
+
 ## Season 2 registry runbook (locked)
 - MARY MAGDALENE has TWO approved sheets (the wardrobe arc): the BEFORE sheet
   (elegant Bethany finery) is active for E11 and earlier; BEFORE RENDERING

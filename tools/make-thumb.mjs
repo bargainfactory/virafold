@@ -24,8 +24,16 @@ const stills = plan.beats.filter(
   (b) => b.frame !== true && /\.(png|jpe?g)$/i.test(b.file) && existsSync(path.join(planDir, b.file))
 );
 if (!stills.length) throw new Error("no story stills on disk");
-const target = Math.round((plan.beats.length - 1) * 0.7);
-const hero = stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
+const argRef = process.argv[3] || null;
+// Third arg: a beat index, OR a direct path to approved key art (.png/.jpg).
+const heroFile = argRef && /\.(png|jpe?g)$/i.test(argRef) ? argRef : null;
+const forced = argRef && !heroFile ? parseInt(argRef, 10) : null;
+const target = forced ?? Math.round((plan.beats.length - 1) * 0.7);
+const hero = heroFile
+  ? { i: -1, file: heroFile, text: "(direct approved art)" }
+  : forced != null
+    ? (stills.find((b) => b.i === forced) ?? stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a)))
+    : stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
 console.log(`hero beat #${hero.i} (${hero.file}) — "${(hero.text || "").slice(0, 70)}"`);
 
 const full = (clip.title || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
