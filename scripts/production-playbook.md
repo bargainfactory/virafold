@@ -1,5 +1,5 @@
-# Production Playbook — Lessons Earned on S1E01
-*What the first produced episode taught us. Every rule here was paid for by a real defect or a real win in "Let There Be" (render sv-f6975671). New lessons get added the day they are learned, with the episode that taught them.*
+# Production Playbook — Lessons Earned in Production
+*Every rule here was paid for by a real defect or a real win on screen. New lessons get added the day they are learned, with the episode that taught them. Sections I–IV: S1E01. Sections V–VIII: the S1 batch (E02–E06), the fidelity passes, and Season 2 preproduction.*
 
 ## I. The Law of Three Layers (the biggest lesson)
 A single instruction anywhere is a wish, not a rule. E01's leaf-clad woman appeared in Day 1–5 shots even though no script line put her there, and painted captions appeared even though every prompt forbids text. What actually works is the same rule enforced at three layers:
@@ -34,4 +34,36 @@ A single instruction anywhere is a wish, not a rule. E01's leaf-clad woman appea
 - **Surgical beat re-renders are for spot defects; style/policy changes mean a full re-render.** When a fix touches a third of the frames, re-render whole — patchwork shows.
 - **Verify counts in logs, not vibes**: "33 frames inspected, 2 regenerated," "6 sounds (4 foley, 0 motif — correct, no vignette)." Every subsystem reports a number; read them after every render.
 
-*Next review: after the S1 batch (E02–E06) — promote any twice-paid lesson here.*
+---
+
+# Lessons Earned on the S1 Batch, the Fidelity Passes, and S2 Preprod
+
+## V. The phantom-character laws (paid for by Eve, five episodes running)
+- **A recurring ghost is a mechanism, not a mood.** Eve appeared in episode after episode she wasn't in. We repainted her out twice before asking the right question: *what is TRIGGERING her?* Answer: the cast matcher saw "eve" inside **eve**ning, **eve**ry, s**eve**n, beli**eve**, for**eve**r — and attached her sheet as an img2img anchor. One whole-word regex killed her everywhere, forever. **Standing rule: when the same wrong thing appears twice, stop fixing frames and hunt the trigger.** Surgical repaints treat symptoms; one mechanism fix is worth fifty repaints.
+- **"Mentioned" and "staged" are different events.** Narration and dialogue say "the LORD" constantly; that must never put a figure on screen. Divine/special characters are cast ONLY when the `[[direction]]` stages them — text-mention casting is how God leaked into E04. Separate the two channels in the engine, permanently.
+- **Every epithet is an alias, reconciled before writing.** Cephas = the Rock = the older disciple = Peter; the one Jesus loved = the youngest = John; Mary of Bethany = Magdalene = the woman with the nard (director's canon). If the cast-book doesn't own the epithet, the registry mints a stranger. Reconcile identities at the cast-book level FIRST, register every alias, whole-word match all of them.
+
+## VI. Fidelity skills (paid for across the E03–E06 critique passes)
+- **God's quoted speech is verbatim scripture; everything else may be narrated.** Paraphrased VOICE lines are where fidelity critique lands hardest and where it is cheapest to be exact ("Why are you angry... sin is crouching at the door"; "Not so! ...sevenfold"; the rainbow covenant). Compress narration freely; never compress what God is quoted as saying.
+- **Where Scripture is silent, the picture must be silent — and the silence must be WRITTEN.** Painters fill vacuums with clichés: a monster at Cain's door, a cross-shaped mark, an old-man God, smokestacks on Babel. The direction must name the absence explicitly: "NO creature, NO eyes — shadow and stillness only"; "a soft glow, NEVER a cross, NEVER a letter"; "pure warm light, NO figure, NO robe." An unmentioned absence is an invitation.
+- **The Verse-Walker is a different job than the story critics.** Story/kids/canon critics improve emotion and watchability but do not check scripture; only a critic that walks the chapter verse-by-verse catches reordering, drifted quotes, skipped load-bearing steps, and misattribution. Fidelity needs its own mechanical critic, every script, before render.
+- **Anachronism is a drift class, not a one-off.** The model defaults to industrializing ancient cities (factory chimneys on Babel). Period lock is now a standing engine rail ("nothing modern or industrial"), same as the text rail. When a drift class appears once, assume it is systemic and encode it engine-wide — don't patch the one episode.
+- **Interpretive theology gets ONE locked answer, then total consistency.** Two-form serpent (legs before the curse, belly after, shown on screen); One Mary with a wardrobe arc; dinosaurs as beasts of the field. The series may make a director's call where tradition varies — what it may never do is argue with itself between episodes.
+
+## VII. Cast & continuity skills (paid for in S2 preprod)
+- **Preprod candidates → director picks → registered sheets, BEFORE any episode renders.** Generate 2–3 candidates per character, the director approves by eye, the pick becomes the registry anchor. Never let episode one of a character's life also be their design exploration.
+- **Face and hair are identity; clothing is context.** The identity QA holds face/hair non-negotiable but tolerates wardrobe variation — Peter dresses for the boat or the courtyard; Magdalene has a before-sheet and an after-sheet with a scripted swap point. A rigid whole-image identity check false-fails every costume change.
+- **Ages in digits, eras in the registry.** "About 33," "about 12" — written as digits so the era parser can band them; word-ages ("sixteen") silently fail. One character, multiple era rows, each with its own sheet.
+- **Signature beats get locked plates, not re-rolls.** The universe-birth frame, the E01 key art — once an image is THE image, it is installed as approved art and the recipe records the exception. Hero moments are too important to gamble on a fresh roll per render.
+- **Even decorative magic obeys the timeline.** The LORD's blooming wake is gated to Day 3+ — no flower before God made flowers. Every signature effect needs its continuity gate stated where the effect is defined.
+- **Locked pronunciations at the synthesis boundary.** Biblical names (Melchizedek, Capernaum...) get a lexicon applied in ONE place — inside TTS — so every voice says them the same way and scripts stay clean.
+
+## VIII. Packaging & pipeline skills
+- **The ~70% zone pays three times.** The tear-beat supplies the episode's strongest frame → the thumbnail, the hook clip, AND the emotional peak are all cut from the same zone. Write that beat knowing it is the poster and the first three seconds.
+- **The hook is a whisper, not a trailer.** 3–5 seconds, one slow push-in on the hero frame, the repeatable line whispered, a riser — then the cold open. It borrows the episode's best moment without spending it.
+- **Ritual endings are retention machinery.** Every episode closes the same way in the same order: quiz → memory verse → Bible send-off ("read Genesis chapter four yourself") → theme song → "Like and follow for the next Lamplight story." Children return for rituals; never improvise the ending.
+- **When you touch the mixer, enumerate the stems.** The master re-encode silently dropped the foley track and every prior master shipped without sound effects. Any change to an audio/video mix must list its inputs and verify the COUNT against what the plan says exists (amb + sfx + hook + VO...). "It sounds fine" is not a check; a number is.
+- **A deploy is done when the artifact exists, not when the log looks happy.** "Compiled successfully" precedes BUILD_ID by minutes; swapping early crash-looped production once. Gate every stage on the artifact (BUILD_ID file, master file, register row), never on a log line.
+- **Out-of-order renders need the register set by hand.** Sequential renders self-count; re-rendering E01 after E05 without resetting the register corrupts star numbering. Any out-of-order render: set the register first, every time.
+
+*Next review: after the S1 fidelity re-render batch and the first S2 render — promote any twice-paid lesson here.*
