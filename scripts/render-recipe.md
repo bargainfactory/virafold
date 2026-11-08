@@ -52,6 +52,17 @@ The one way every canonical episode renders. Deviations are deliberate and noted
 ## The Register
 Reset to 0 at the start of the canonical numbering: each S#E## chapter adds
 its star at render. (The pre-canon features kept their own count era.)
+Out-of-order renders set `register.json` by hand first: E01→0, E02→1, E03→2,
+E04→3, E05→4, E06→5, E07→6, E08→7 (stars = episode index, 0-based).
+
+## S1E07–E08 registry notes (2026-11-07)
+- ABRAM era 5 (about 75) pre-seeded from the approved era-7 ABRAHAM face
+  (`storycast/abram-5-seed.png`) so the whole Abraham arc keeps one face;
+  scripts name him ABRAM until Genesis 17 renames him on screen.
+- SARAI (about 65), LOT, MELCHIZEDEK, KING OF SODOM auto-register at first
+  render from the cast-book designs embedded in the scripts.
+- GOD still never gets a row; the LORD's glory-form is staged by direction
+  only (one staged appearance in E07 at the Shechem oak, Gen 12:7).
 
 ## Episode thumbnail template (locked)
 One composition for feed recognition: the episode's single most shareable
