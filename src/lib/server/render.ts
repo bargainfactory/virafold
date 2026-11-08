@@ -2309,7 +2309,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             propsGuard +
             // The negative bank: every failure class QA has confirmed twice,
             // folded into a standing rail (Law of Three Layers).
-            " Never paint text, letters, numbers, captions, SPEECH BUBBLES, thought bubbles containing words, watermarks, or interface elements anywhere in the image.";
+            " Never paint text, letters, numbers, captions, SPEECH BUBBLES, thought bubbles containing words, watermarks, or interface elements anywhere in the image." +
+            // Period lock: the E06 render grew industrial smokestacks.
+            " This is the ANCIENT world: never anything modern or industrial — no factory chimneys or smokestacks, no machines, engines, wires, glass windows, or vehicles; only materials of the period (clay, brick, wood, stone, rope, cloth, metal of the age).";
           let beatPrompt =
             (styleDef
               ? styleDef.imagePrompt(
