@@ -2250,13 +2250,22 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           if (beatFrame === false) {
             if (storyCast?.length) {
               const lower = ` ${scene.text.toLowerCase()} `;
+              const dirLower = ` ${directionOf(scene.text).toLowerCase()} `;
               const who = ((beats[i] as { who?: string[] }).who ?? []).map((w) => w.toLowerCase());
-              const present = storyCast.filter(
-                (c) =>
+              const present = storyCast.filter((c) => {
+                // THE LORD's staging lock: He appears ONLY where the silent
+                // [[direction]] itself stages Him — narration naming "the
+                // LORD" never casts His form (the E04 drift: His registered
+                // figure leaked into light-only beats via text match).
+                if (c.name.trim().toUpperCase() === "THE LORD") {
+                  return dirLower.includes("the lord");
+                }
+                return (
                   who.includes(c.name.toLowerCase()) ||
                   lower.includes(c.name.toLowerCase()) ||
                   c.aliases.some((a) => a.length > 2 && lower.includes(a.toLowerCase()))
-              );
+                );
+              });
               if (present.length) {
                 beatCast = present.map((c) => `${c.name} — ${c.design}`).join("; and ");
                 if (present.length === 1) soloCast = storyCast.indexOf(present[0]);
