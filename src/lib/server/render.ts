@@ -2252,18 +2252,24 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const lower = ` ${scene.text.toLowerCase()} `;
               const dirLower = ` ${directionOf(scene.text).toLowerCase()} `;
               const who = ((beats[i] as { who?: string[] }).who ?? []).map((w) => w.toLowerCase());
+              // WHOLE-WORD matching only. A substring check cast EVE into
+              // nearly every beat of every episode: "eve" lives inside
+              // evening, every, even, seven, believe, forever. Names and
+              // aliases must match as words, never as fragments.
+              const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const hasWord = (txt: string, term: string) =>
+                new RegExp(`(^|[^a-z])${esc(term.toLowerCase())}([^a-z]|$)`).test(txt);
               const present = storyCast.filter((c) => {
                 // THE LORD's staging lock: He appears ONLY where the silent
                 // [[direction]] itself stages Him — narration naming "the
-                // LORD" never casts His form (the E04 drift: His registered
-                // figure leaked into light-only beats via text match).
+                // LORD" never casts His form.
                 if (c.name.trim().toUpperCase() === "THE LORD") {
-                  return dirLower.includes("the lord");
+                  return hasWord(dirLower, "the lord");
                 }
                 return (
                   who.includes(c.name.toLowerCase()) ||
-                  lower.includes(c.name.toLowerCase()) ||
-                  c.aliases.some((a) => a.length > 2 && lower.includes(a.toLowerCase()))
+                  hasWord(lower, c.name) ||
+                  c.aliases.some((a) => a.length > 2 && hasWord(lower, a))
                 );
               });
               if (present.length) {
