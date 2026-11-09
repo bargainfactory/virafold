@@ -39,6 +39,10 @@ interface QaEntry {
   file: string;
   noPeople?: boolean;
   noWoman?: boolean;
+  /** Lamp-room storytelling frame: only the storyteller trio (+ lamb) belong. */
+  frame?: boolean;
+  /** The shot direction stages the LORD — a radiant light-figure is legitimate here. */
+  lordStaged?: boolean;
   ref?: { file: string; name: string };
 }
 
@@ -63,6 +67,8 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
     const sent: number[] = [];
     const noPeople: number[] = [];
     const noWoman: number[] = [];
+    const frames: number[] = [];
+    const noRadiant: number[] = [];
     for (const e of batch) {
       const t = `qa/qa_${e.i}.jpg`;
       if (!thumb(jobDir, e.file, t)) continue;
@@ -71,6 +77,8 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
       sent.push(e.i);
       if (e.noPeople) noPeople.push(e.i);
       if (e.noWoman && !e.noPeople) noWoman.push(e.i);
+      if (e.frame) frames.push(e.i);
+      if (!e.frame && !e.lordStaged) noRadiant.push(e.i);
     }
     if (!sent.length) return;
     content.push({
@@ -95,6 +103,12 @@ export async function inspectStills(jobDir: string, entries: QaEntry[]): Promise
           : "") +
         (ref
           ? `(h) IDENTITY: ${ref.name} in each frame must MATCH the reference sheet — the same FACE and the same HAIR are non-negotiable; FAIL any frame where ${ref.name} looks like a different person or has different hair. Clothing should match the sheet's design language (colors, class, era) but MAY differ when the scene clearly calls for other dress (work vs travel vs feast); pose, angle and expression differ freely. `
+          : "") +
+        (frames.length
+          ? `(i) frames ${frames.join(", ")} are the cozy lamp-room storytelling frame, which holds ONLY an elderly storyteller woman, one or two young children, and possibly a small lamb — FAIL any of those frames that contains any OTHER person (a king, visitor, adult man, crowd or stranger) inside the room. `
+          : "") +
+        (noRadiant.length
+          ? `(j) frames ${noRadiant.join(", ")} must NOT contain any glowing, radiant or translucent humanoid figure of light (an angel-like or ghost-like luminous being) — FAIL any of those frames that shows one; ordinary characters, lamps, fires and sky light are fine. `
           : "") +
         `Minor imperfections PASS. ${QA_SCHEMA_HINT}`,
     });

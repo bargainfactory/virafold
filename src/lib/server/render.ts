@@ -2288,6 +2288,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   : " None of the story's recurring characters appear in this scene — show only what this narration moment itself describes." +
                     " If this moment's text does not itself describe people, do NOT add any person or human-like figure — no observers, no bystanders, no distant silhouettes.") +
                 " God is never drawn as an ordinary man: when this scene's direction explicitly stages the LORD Himself, paint Him ONLY in His one locked form — a tall majestic figure of living light, His face a pure blazing featureless radiance (no eyes, nose or mouth), a long flowing white-gold robe of light, the TRAIN of His robe trailing far behind Him and spilling glory across the ground, and any plants PRESENT in the scene visibly growing and flowering in the train's wake — grass greening, buds opening into blossom along its path (never invent flora where the scene's world has none yet) — translucent light given shape, never flesh. When the narration has God speak or act WITHOUT the direction staging Him, show His presence ONLY as warm light from the sky." +
+                // The E08 lesson: speech about God Most High grew an unstaged
+                // radiant figure into the Melchizedek meeting.
+                " Never add any angel, spirit, or glowing radiant humanoid figure of light that the direction does not explicitly stage — divine presence without staging is warm LIGHT only, never a shape or a being." +
                 // One show, one look: story scenes must stay in the same
                 // illustrative family as the fireside scenes — the painter
                 // loves drifting epic narration into painterly concept art.
@@ -2303,8 +2306,16 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               }
             }
           }
+          // The lamp room is a sealed set: story characters leaked into frame
+          // beats whenever the words spoken over them described people (E08's
+          // King of Sodom walked right into the room).
+          const frameGuard =
+            beatFrame === true
+              ? " The lamp room holds ONLY the familiar storytelling cast — the elderly storyteller, her young listeners, and their small lamb. The people and events her words describe are NEVER in the room: no story character, visitor, king, soldier, or stranger may appear here; story imagery may appear ONLY inside a floating golden dream-vignette when one is explicitly staged."
+              : "";
           const beatExtra =
             (beatFrame === true ? "" : propExtra) +
+            frameGuard +
             storyGuard +
             propsGuard +
             // The negative bank: every failure class QA has confirmed twice,
@@ -2419,6 +2430,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
               // Timeline guards like "EVE DOES NOT EXIST YET — no woman anywhere".
               noWoman: /no woman anywhere|does not exist yet/i.test(beatPrompts[e.i] ?? ""),
+              // Lamp-room frames are a sealed set: only the storytelling trio.
+              frame: /the storytelling frame between story scenes/i.test(beatPrompts[e.i] ?? ""),
+              // A radiant being is legitimate ONLY where the shot direction
+              // stages the LORD; everywhere else it is the E08 glow-figure bug.
+              lordStaged: (() => {
+                const m = (beatPrompts[e.i] ?? "").match(/Shot direction[^:]*:([\s\S]*?)\.\s*The shot:/i);
+                return !!m && /(^|[^a-z])the lord([^a-z]|$)/i.test(m[1].toLowerCase());
+              })(),
               ref: qaRefMap.get(e.i),
             }));
           if (entries.length >= 6) {
