@@ -23,6 +23,7 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  Cpu,
   Download,
   Film,
   FileVideo,
@@ -817,6 +818,18 @@ export default function ClipsTab({
 
   // AI thumbnails for ready videos: background art + title overlay.
   const [thumbs, setThumbs] = useState<Record<string, { id?: string; busy: boolean }>>({});
+  // The GPU master queue: works from ANY device — the job waits for the
+  // studio laptop's master-agent, which runs the actual GPU pass.
+  const [masterJobs, setMasterJobs] = useState<Record<string, { status: string; busy?: boolean }>>({});
+  const queueMaster = useCallback(async (clip: ClipRow) => {
+    setMasterJobs((p) => ({ ...p, [clip.id]: { ...(p[clip.id] ?? { status: "" }), busy: true } }));
+    const res = await fetch(`/api/clips/${clip.id}/master`, { method: "POST" });
+    const d = await res.json().catch(() => null);
+    setMasterJobs((p) => ({
+      ...p,
+      [clip.id]: { status: res.ok && d?.job ? (d.job.status as string) : "error", busy: false },
+    }));
+  }, []);
   const genThumb = useCallback(
     async (clip: ClipRow) => {
       setThumbs((p) => ({ ...p, [clip.id]: { busy: true } }));
@@ -1158,6 +1171,23 @@ export default function ClipsTab({
                       )}
                       {t("clips.thumb")}
                     </button>
+                    <button
+                      onClick={() => queueMaster(clip)}
+                      disabled={masterJobs[clip.id]?.busy || masterJobs[clip.id]?.status === "queued"}
+                      title="Queue the GPU master pass — runs when the studio laptop is online"
+                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                    >
+                      {masterJobs[clip.id]?.busy ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Cpu className="w-3.5 h-3.5" />
+                      )}
+                      {masterJobs[clip.id]?.status === "queued"
+                        ? "Master queued"
+                        : masterJobs[clip.id]?.status === "error"
+                          ? "Retry master"
+                          : "GPU master"}
+                    </button>
                   </div>
                   {schedPosts[clip.id] && (
                     <p className="text-[11px] text-success">
@@ -1313,6 +1343,23 @@ export default function ClipsTab({
                           <Sparkles className="w-3.5 h-3.5" />
                         )}
                         {t("clips.thumb")}
+                      </button>
+                      <button
+                        onClick={() => queueMaster(clip)}
+                        disabled={masterJobs[clip.id]?.busy || masterJobs[clip.id]?.status === "queued"}
+                        title="Queue the GPU master pass — runs when the studio laptop is online"
+                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                      >
+                        {masterJobs[clip.id]?.busy ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Cpu className="w-3.5 h-3.5" />
+                        )}
+                        {masterJobs[clip.id]?.status === "queued"
+                          ? "Master queued"
+                          : masterJobs[clip.id]?.status === "error"
+                            ? "Retry master"
+                            : "GPU master"}
                       </button>
                       {/* One-click dub: same video, another language. */}
                       <select

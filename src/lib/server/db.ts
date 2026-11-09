@@ -397,6 +397,17 @@ export function getDb(): DatabaseSync {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (user_email, charname, era)
     )`,
+    // The GPU master queue: the operator console (from any device) queues a
+    // clip here; the studio laptop's master-agent picks jobs up whenever it
+    // is online and runs the local GPU master pass.
+    `CREATE TABLE IF NOT EXISTS master_queue (
+      clip_id      TEXT PRIMARY KEY,
+      user_email   TEXT NOT NULL,
+      status       TEXT NOT NULL DEFAULT 'queued',
+      requested_at TEXT NOT NULL,
+      updated_at   TEXT NOT NULL,
+      note         TEXT
+    )`,
   ]) {
     try {
       conn.exec(stmt);
@@ -3693,6 +3704,39 @@ export function upsertStoryCharacter(
          sheet_path = excluded.sheet_path, updated_at = excluded.updated_at`
     )
     .run(email.toLowerCase(), c.charname, c.era, c.design, JSON.stringify(c.aliases), c.sheetPath, new Date().toISOString());
+}
+
+// --- The GPU master queue (operator console → studio laptop) ---
+
+export interface MasterJob {
+  clipId: string;
+  status: string;
+  requestedAt: string;
+  updatedAt: string;
+  note: string | null;
+}
+
+export function queueMasterJob(email: string, clipId: string): MasterJob {
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO master_queue (clip_id, user_email, status, requested_at, updated_at, note)
+       VALUES (?, ?, 'queued', ?, ?, NULL)
+       ON CONFLICT(clip_id) DO UPDATE SET
+         status = CASE WHEN master_queue.status IN ('running') THEN master_queue.status ELSE 'queued' END,
+         requested_at = excluded.requested_at, updated_at = excluded.updated_at`
+    )
+    .run(clipId, email.toLowerCase(), now, now);
+  return getMasterJob(email, clipId)!;
+}
+
+export function getMasterJob(email: string, clipId: string): MasterJob | null {
+  const r = getDb()
+    .prepare(
+      "SELECT clip_id AS clipId, status, requested_at AS requestedAt, updated_at AS updatedAt, note FROM master_queue WHERE clip_id = ? AND user_email = ?"
+    )
+    .get(clipId, email.toLowerCase()) as MasterJob | undefined;
+  return r ?? null;
 }
 
 export function insertPersona(
