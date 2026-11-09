@@ -46,8 +46,15 @@ The one way every canonical episode renders. Deviations are deliberate and noted
    revision addressing the top fixes, then re-run.
 4. Queue (landscape, animate 2). The engine runs: registry/plates → QA gate →
    motion (Omni heroes) → grades → foley/motifs/leitmotifs → splice → publish kit.
-5. Operator review on the Clips tab (tap-to-flag anything).
-6. `node tools/master-pass.mjs <clipId>` — the GPU master before publishing.
+5. **Beat audit (locked step — see `.claude/skills/beat-audit/SKILL.md`)**:
+   `node /home/echoforge/sweep-ep.mjs <clipId>` → director triage of every
+   flag against its direction text → surgical repaints of true defects →
+   re-upscale repainted beats → re-run master-encode → re-cut thumb.
+6. Operator review on the Clips tab (tap-to-flag anything).
+7. `node tools/master-pass.mjs <clipId>` — the GPU master before publishing.
+8. Pre-title check: thumb band and open card must read "Lamplight Bible
+   Stories" (locked brand override in makeEpisodeThumb/makeFilmCards and
+   tools/make-thumb.mjs).
 
 ## The Register
 Reset to 0 at the start of the canonical numbering: each S#E## chapter adds

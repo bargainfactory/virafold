@@ -66,4 +66,9 @@ A single instruction anywhere is a wish, not a rule. E01's leaf-clad woman appea
 - **A deploy is done when the artifact exists, not when the log looks happy.** "Compiled successfully" precedes BUILD_ID by minutes; swapping early crash-looped production once. Gate every stage on the artifact (BUILD_ID file, master file, register row), never on a log line.
 - **Out-of-order renders need the register set by hand.** Sequential renders self-count; re-rendering E01 after E05 without resetting the register corrupts star numbering. Any out-of-order render: set the register first, every time.
 
-*Next review: after the S1 fidelity re-render batch and the first S2 render — promote any twice-paid lesson here.*
+## IX. The Beat Audit (paid for by 25 defective beats across five mastered episodes)
+- **In-render QA is a gate, not an audit.** The render-time inspector catches what it is told to look for at thumbnail resolution, batch by batch; five "finished" masters still carried unstaged divine figures, a ring-shaped mercy mark, a Jesus-leak vignette, and a hooded spectre. Every episode now gets the post-render BEAT AUDIT (locked recipe step; skill: `.claude/skills/beat-audit/SKILL.md`): machine sweep → director triage against each beat's direction → surgical repaint → re-master → re-thumb.
+- **The sweep over-flags by design; triage is the director's job.** Remembering-circle imagery, Eden's walking LORD, Gen 1:27's "male and female", Noah's eight, staged builders — all legitimate and all flagged. Repainting a faithful frame is as much a defect as missing a broken one; every flag gets eyes and its direction text before any edit.
+- **A prompt rail phrased as a condition reads as an instruction.** "When the direction stages the LORD, paint Him ONLY as..." taught the painter to paint Him everywhere — the vivid description outweighed the 'when'. Conditional rails must pair the description with a blunt negative ("never add any radiant figure the direction does not stage"), and the audit exists because even that is probabilistic.
+
+*Next review: after the first S2 render — promote any twice-paid lesson here.*
