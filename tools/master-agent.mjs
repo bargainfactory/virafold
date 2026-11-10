@@ -29,7 +29,7 @@ function q(sql, ...args) {
 const db=new DatabaseSync("/home/echoforge/app/data/echoforge.db");
 const r=db.prepare(${JSON.stringify(sql)}).${sql.trim().toUpperCase().startsWith("SELECT") ? "all" : "run"}(...${JSON.stringify(args)});
 console.log(JSON.stringify(r));`;
-  return JSON.parse(ssh(`node --input-type=module -e '${js.replace(/'/g, `'\\''`)}' 2>/dev/null`));
+  return JSON.parse(ssh(`node --input-type=module -e '${js.replace(/'/g, `'\\''`)}'`));
 }
 const now = () => new Date().toISOString();
 
