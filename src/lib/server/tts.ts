@@ -115,6 +115,16 @@ export async function synthesizeSpeech(
     } catch {
       elVoice = customVoiceId ? null : ELEVENLABS_VOICE;
     }
+    let voiceSettings: Record<string, number> | null = null;
+    try {
+      const vs = JSON.parse(resolveField("voiceover", "elevenVoiceSettings") || "{}") as Record<
+        string,
+        Record<string, number>
+      >;
+      voiceSettings = (customVoiceId && vs[customVoiceId]) || vs.default || null;
+    } catch {
+      /* no per-voice settings configured */
+    }
     if (elVoice) {
       // A mapped character voice must NOT silently fall through to xAI: the
       // engine's names (luna/helix) are female xAI voices, so one 429 mid-film
@@ -138,6 +148,12 @@ export async function synthesizeSpeech(
                 model_id: EMOTION_TEST_RE.test(input)
                   ? resolveField("voiceover", "elevenTagsModel") || "eleven_v3"
                   : resolveField("voiceover", "elevenModel") || "eleven_multilingual_v2",
+                // Per-character delivery: the voiceover integration's
+                // elevenVoiceSettings field (JSON) maps engine voice names to
+                // ElevenLabs voice_settings — e.g. {"luna":{"stability":0.3,
+                // "style":0.85}} gives Eli his wide-eyed wonder-and-
+                // enthusiasm read. Editable live, no deploy.
+                ...(voiceSettings ? { voice_settings: voiceSettings } : {}),
               }),
             }
           );
