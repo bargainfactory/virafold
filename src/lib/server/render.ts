@@ -1730,8 +1730,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // illustration sooner (5s vs 8s), so the tale gets most of the pictures.
       words = [];
       let t = 0;
-      const beatsAcc: { text: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[] }[] = [];
-      let acc = { text: "", dur: 0, frame: false, song: false, who: new Set<string>() };
+      const beatsAcc: { text: string; castText?: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[] }[] = [];
+      let acc = { text: "", castText: "", dur: 0, frame: false, song: false, who: new Set<string>() };
       const flush = () => {
         if (acc.dur <= 0) return;
         const prev = beatsAcc[beatsAcc.length - 1];
@@ -1740,17 +1740,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         if (prev && !prev.speak && acc.dur < 2) {
           prev.dur += acc.dur;
           prev.text += ` ${acc.text.trim()}`;
+          prev.castText = `${prev.castText ?? ""} ${acc.castText.trim()}`;
           if (acc.who.size) prev.who = [...new Set([...(prev.who ?? []), ...acc.who])];
         } else {
           beatsAcc.push({
             text: acc.text.trim(),
+            castText: acc.castText.trim(),
             dur: acc.dur,
             frame: acc.frame,
             ...(acc.song ? { song: true } : {}),
             ...(acc.who.size ? { who: [...acc.who] } : {}),
           });
         }
-        acc = { text: "", dur: 0, frame: acc.frame, song: acc.song, who: new Set<string>() };
+        acc = { text: "", castText: "", dur: 0, frame: acc.frame, song: acc.song, who: new Set<string>() };
       };
       for (const s of segs) {
         const gap = s.gap ?? LINE_GAP;
@@ -1781,6 +1783,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // Story-beat speakers feed the deterministic character casting.
         if (!frame && s.line.speaker && !/^narrator$/i.test(s.line.speaker)) acc.who.add(s.line.speaker);
         acc.text += ` ${s.line.text}`;
+        // Divine speech never casts the names it quotes: "I am the God of
+        // Abraham your father, and of Isaac" painted both patriarchs into
+        // Jacob's dream (E11 b13). VOICE/GOD lines are excluded from the
+        // cast-matching text; everything else contributes as before.
+        if (!/^(voice|god|the voice)\b/i.test(s.line.speaker ?? "")) acc.castText += ` ${s.line.text}`;
         acc.dur += s.dur + gap;
         if (acc.dur >= (frame ? 8 : 5)) flush();
       }
@@ -2264,7 +2271,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           let soloCast = -1;
           if (beatFrame === false) {
             if (storyCast?.length) {
-              const lower = ` ${scene.text.toLowerCase()} `;
+              // Prefer the divine-speech-stripped text for name matching
+              // (narration-sourced beats have no castText and fall back).
+              const matchText = (beats[i] as { castText?: string }).castText ?? scene.text;
+              const lower = ` ${matchText.toLowerCase()} `;
               const dirLower = ` ${directionOf(scene.text).toLowerCase()} `;
               const who = ((beats[i] as { who?: string[] }).who ?? []).map((w) => w.toLowerCase());
               // WHOLE-WORD matching only. A substring check cast EVE into
@@ -2302,7 +2312,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   ? " Include ONLY the characters this scene names — never add any other person, onlooker, or bystander the text does not place here."
                   : " None of the story's recurring characters appear in this scene — show only what this narration moment itself describes." +
                     " If this moment's text does not itself describe people, do NOT add any person or human-like figure — no observers, no bystanders, no distant silhouettes.") +
-                " God is never drawn as an ordinary man: when this scene's direction explicitly stages the LORD Himself, paint Him ONLY in His one locked form — a tall majestic figure of living light, His face a pure blazing featureless radiance (no eyes, nose or mouth), a long flowing white-gold robe of light, the TRAIN of His robe trailing far behind Him and spilling glory across the ground, and any plants PRESENT in the scene visibly growing and flowering in the train's wake — grass greening, buds opening into blossom along its path (never invent flora where the scene's world has none yet) — translucent light given shape, never flesh. When the narration has God speak or act WITHOUT the direction staging Him, show His presence ONLY as a single warm RAY of light from above, directed onto the face of the character He is speaking to — one ray, one lit face, never a figure." +
+                " God is never drawn as an ordinary man: when this scene's direction explicitly stages the LORD Himself, paint Him ONLY in His one locked form — a tall majestic figure of living light, His face a pure blazing featureless radiance (no eyes, nose or mouth), a long white-gold robe of light falling in STRAIGHT calm vertical folds (the air around Him utterly still — the garments never wind-blown, never billowing or streaming sideways), His radiance soft-edged and warm (never sharp spikes, hard rays or jagged streaks of light), the TRAIN of His robe trailing far behind Him and spilling glory across the ground, and any plants PRESENT in the scene visibly growing and flowering where the train touches the GROUND — grass greening, buds opening into blossom along its earthbound path (never invent flora where the scene's world has none yet, and NEVER when He appears in the air or on water: there the train trails pure light, no flowers in the sky or on the sea) — translucent light given shape, never flesh. When the narration has God speak or act WITHOUT the direction staging Him, show His presence ONLY as a single warm RAY of light from above, directed onto the face of the character He is speaking to — one ray, one lit face, never a figure." +
                 // The E08 lesson: speech about God Most High grew an unstaged
                 // radiant figure into the Melchizedek meeting.
                 " Never add any angel, spirit, or glowing radiant humanoid figure of light that the direction does not explicitly stage — divine presence without staging is warm LIGHT only, never a shape or a being." +

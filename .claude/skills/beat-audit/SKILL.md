@@ -27,6 +27,13 @@ On the server: `node /home/echoforge/sweep-ep.mjs <clipId>` (repo copy:
   G-flag usually means the script direction staged two competing actions —
   consider fixing the direction, not just the paint
 
+Triage addendum — STAGED LORD beats (exempt from A) still get a conformance
+look: the locked form is straight, calm, vertically falling garments in still
+air with soft-edged radiance. Wind-blown/billowing robes or sharp spiky rays
+are repaint defects even on legitimately staged beats (director's lock after
+wave 2). Likewise the blooming wake is GROUND-ONLY: flowers trailing Him in
+the air or on water are repaint defects — there the train trails pure light.
+
 ## Stage 2 — director triage (the judgment calls)
 
 Pull every flagged beat (`scp` the PNGs) and LOOK at each one beside its
