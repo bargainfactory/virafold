@@ -275,6 +275,29 @@ makes gratitude continuity free.)
 # CAST — ABEDNEGO: Physical — the youngest of the three, barely bearded, standing straightest of all. Personality — the courage of the youngest is the loudest sermon. Aliases — "Azariah".
 # PIXAR — THE FURNACE THREE: Want — to go home to Jerusalem | Need — to learn God stands with them in Babylon's fire | Leitmotif — three voices humming one psalm line in unison | Silhouette — three standing figures in a kneeling crowd | Trust-watch — the fourth figure in the furnace is the Christophany and follows the Daniel 3 rule EXACTLY: in-scene, wrapped in light, never the registered face, never a vignette.
 
+# CAST — REUBEN: Physical — the eldest of Jacob's sons, broad and greying at the temples, a heavy care-worn face, rough shepherd robes. Personality — plans in secret to rescue the boy from the pit (Gen 37:21-22); comes back too late; carries eldest-son guilt ever after. Aliases — "the eldest".
+
+# CAST — JUDAH: Physical — a strong middle son of Jacob, dark-bearded with keen practical eyes, rough shepherd robes and a cord-wrapped staff; grey-flecked by the Egypt years. Personality — the one who said "let us sell him" becomes the one who says "take ME instead" (Gen 44:33) — the longest mending in Genesis; ancestor of the royal line (Gen 49:10). Aliases — "the fourth brother".
+# PIXAR — JUDAH: Want — to manage the family's messes | Need — to put himself IN the mess in another's place | Leitmotif — a low cello line that learns, by E13, to resolve upward | Silhouette — stepping forward from the brothers' line, arms spread | Trust-watch — his substitution speech is the arc's hinge; never play him sly after it.
+
+# CAST — BEZALEL: Physical — a strong young craftsman of about 30, sawdust and gold-dust in his dark curls, a leather work-apron over his robe, clever careful hands. Personality — filled with the Spirit of God for craftsmanship (Ex 31:3); makes beauty for the Maker of beauty. Aliases — "the craftsman".
+
+# CAST — JESSE: Physical — a sturdy Bethlehem sheep-farmer of about 60, grey-streaked beard, work robes, standing proud among seven strapping sons. Personality — presents everyone but the one God wants (1 Sam 16:11); grandson of Ruth and Boaz. Aliases — "the father of David".
+
+# CAST — MICHAL: Physical — a royal daughter at a high window, fine robes, a cool unimpressed arch to her brow (2 Sam 6:16). Personality — measures the king by dignity and misses the joy; Saul's daughter in more than name. Aliases — "the king's wife".
+
+# CAST — KING AHAB: Physical — the northern king, ringleted dark beard, rich robes over lazy shoulders, a sulky clever face. Personality — calls the truth-teller "troubler of Israel" (1 Kgs 18:17); follows whichever voice at court is loudest. Aliases — "the king of the north".
+
+# CAST — BARUCH: Physical — Jeremiah's loyal scribe, about 40, ink-stained fingers, a satchel of scrolls, a careful worried face. Personality — writes every word twice (Jer 36:32); witnesses the field deed and keeps the jar (Jer 32:12-14). Aliases — "the scribe".
+
+# CAST — KING ZEDEKIAH: Physical — Judah's last king, about 32, fine robes gone shabby, a face that wants to do right and dares not (Jer 38:19). Personality — asks the prophet secretly, obeys his fears publicly; the tragedy of whispered truth. Aliases — "the last king".
+
+# CAST — ASHPENAZ: Physical — Babylon's master of pages, about 50, oiled beard, ringed fingers, a ledger always in hand; stern office, soft center. Personality — fears his king, grows fond of his Judean charges (Dan 1:9). Aliases — "the chief of the eunuchs", "the master of the pages".
+
+# CAST — THE FOURTH MAN (locked Christophany — Dan 3 ONLY): Physical — within the furnace only: a figure wholly WRAPPED IN LIGHT, taller than the three, form traced in white-gold flame-glow, FACE NEVER SHOWN; NOT the registered Jesus design; appears nowhere outside the fire, in no vignette, and is never named Jesus on screen. Personality — present; that is everything. Aliases — "one like a son of the gods".
+
+# NOTE — THE ANCIENT OF DAYS (locked depiction — Dan 7 ONLY): rendered strictly as the chapter paints Him and nothing more — enthroned RADIANCE, clothing white as snow, hair like pure wool rendered as light, never a face, never features; the fiery throne and river of fire carry the majesty. The dream's "one like a son of man" is a far glorious silhouette, face unseen; the registered Jesus face appears only in the closing vignette.
+
 # CAST — ESTHER: Physical — a young Jewish queen in Persian court splendor — layered violet and gold, a filigree crown over dark waves — with watchful exile's eyes that miss nothing. Personality — hidden, then revealed "for such a time as this" (Est 4:14); fasts before she acts (4:16); risks the un-summoned throne room: "if I perish, I perish". Aliases — "Hadassah", "the queen for such a time".
 # PIXAR — ESTHER: Want — to stay safely hidden | Need — to spend her position instead of keeping it | Leitmotif — a veiled melody on strings that unveils to full orchestra at the throne-room doors | Silhouette — one small figure at the end of a vast throne hall | Home plate — the palace she never calls home | Trust-watch — her courage is planned, prayed and chosen — never impulsive glamour.
 
