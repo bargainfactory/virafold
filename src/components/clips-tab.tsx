@@ -113,20 +113,43 @@ function EditableTitle({ id, title, onSaved }: { id: string; title: string; onSa
  *  one grid, the render QA note up top, and "fix this frame" on each still —
  *  the operator repaint loop, productized. A fix auto-queues the GPU
  *  re-master so it reaches the finished film. */
-function FrameReview({ clipId, title, onClose }: { clipId: string; title: string; onClose: () => void }) {
-  const [beats, setBeats] = useState<{ i: number }[]>([]);
+function FrameReview({
+  clipId,
+  title,
+  versions,
+  onClose,
+}: {
+  clipId: string;
+  title: string;
+  /** Sibling iterations of the same episode — sources for frame cherry-picks. */
+  versions: { id: string; createdAt?: string }[];
+  onClose: () => void;
+}) {
+  const [beats, setBeats] = useState<{ i: number; text?: string }[]>([]);
   const [qaNote, setQaNote] = useState<string | null>(null);
   const [sel, setSel] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [bust, setBust] = useState<Record<number, number>>({});
+  // Cherry-pick source: another version's frame grid, matched by CONTENT —
+  // re-renders re-segment the script, so indices never line up across
+  // iterations; the narration snippet under each frame is the real key.
+  const [srcId, setSrcId] = useState("");
+  const [srcBeats, setSrcBeats] = useState<{ i: number; text?: string }[]>([]);
   useEffect(() => {
     fetch(`/api/clips/${clipId}/beats`)
       .then((r) => r.json())
       .then((d) => { setBeats(d.beats ?? []); setQaNote(d.qaNote ?? null); })
       .catch(() => {});
   }, [clipId]);
+  useEffect(() => {
+    if (!srcId) { setSrcBeats([]); return; }
+    fetch(`/api/clips/${srcId}/beats`)
+      .then((r) => r.json())
+      .then((d) => setSrcBeats(d.beats ?? []))
+      .catch(() => setSrcBeats([]));
+  }, [srcId]);
   const fix = async () => {
     if (sel === null || note.trim().length < 5 || busy) return;
     setBusy(true);
@@ -143,6 +166,22 @@ function FrameReview({ clipId, title, onClose }: { clipId: string; title: string
       setMsg("Frame repainted — the HD re-master is queued and will fold it into the film.");
       setNote("");
     } else setMsg(d?.error ?? "The repaint failed — try rephrasing.");
+  };
+  const importFrame = async (fromBeat: number) => {
+    if (sel === null || busy || !srcId) return;
+    setBusy(true);
+    setMsg("");
+    const res = await fetch(`/api/clips/${clipId}/beats`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ beat: sel, fromClip: srcId, fromBeat }),
+    });
+    const d = await res.json().catch(() => null);
+    setBusy(false);
+    if (res.ok) {
+      setBust((p) => ({ ...p, [sel]: Date.now() }));
+      setMsg(`Frame #${sel} replaced from the other version — the HD re-master is queued.`);
+    } else setMsg(d?.error ?? "The frame copy failed.");
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
@@ -173,11 +212,55 @@ function FrameReview({ clipId, title, onClose }: { clipId: string; title: string
             </button>
           </div>
         )}
+        {sel !== null && versions.length > 0 && (
+          <div className="mb-3 border border-cyber-border rounded-lg p-3 bg-cyber-dark/50">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-[11px] text-cyber-muted">Or replace frame #{sel} from another version:</span>
+              <select
+                value={srcId}
+                onChange={(e) => setSrcId(e.target.value)}
+                className="px-2 py-1 bg-cyber-dark border border-cyber-border rounded text-[11px] text-foreground focus:outline-none"
+              >
+                <option value="">Pick a version…</option>
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.createdAt ? new Date(v.createdAt).toLocaleString() : v.id.slice(0, 11)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {srcId && (
+              srcBeats.length ? (
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-56 overflow-y-auto">
+                  {srcBeats.map((b) => (
+                    <button
+                      key={b.i}
+                      onClick={() => importFrame(b.i)}
+                      disabled={busy}
+                      title={b.text ? `#${b.i} — ${b.text}` : `#${b.i}`}
+                      className="relative rounded overflow-hidden border border-cyber-border hover:border-neon-green/60 disabled:opacity-50"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/clips/${srcId}/beats?img=${b.i}`} alt={`src frame ${b.i}`} className="w-full aspect-video object-cover" loading="lazy" />
+                      <span className="absolute bottom-0.5 right-1 text-[9px] text-white/90 bg-black/50 rounded px-0.5">#{b.i}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-cyber-muted">No painted frames in that version.</p>
+              )
+            )}
+            <p className="text-[10px] text-cyber-muted/70 mt-1.5">
+              Match by content, not number — other versions segment the story differently. Hover a frame for its narration.
+            </p>
+          </div>
+        )}
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {beats.map((b) => (
             <button
               key={b.i}
               onClick={() => { setSel(b.i); setMsg(""); }}
+              title={b.text ? `#${b.i} — ${b.text}` : `#${b.i}`}
               className={`relative rounded-lg overflow-hidden border ${sel === b.i ? "border-electric-blue ring-2 ring-electric-blue/50" : "border-cyber-border hover:border-electric-blue/40"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1791,7 +1874,21 @@ export default function ClipsTab({
       </div>
 
       {reviewClip && (
-        <FrameReview clipId={reviewClip.id} title={reviewClip.title} onClose={() => setReviewClip(null)} />
+        <FrameReview
+          clipId={reviewClip.id}
+          title={reviewClip.title}
+          // Sibling iterations of the same episode (same title) — including
+          // failed drafts, whose painted frames are still worth salvaging.
+          versions={clips
+            .filter(
+              (c) =>
+                c.id !== reviewClip.id &&
+                c.title === reviewClip.title &&
+                (c.status === "ready" || c.status === "failed")
+            )
+            .map((c) => ({ id: c.id }))}
+          onClose={() => setReviewClip(null)}
+        />
       )}
 
       {preview && (

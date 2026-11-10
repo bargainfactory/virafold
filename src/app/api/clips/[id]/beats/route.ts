@@ -43,10 +43,21 @@ export async function GET(
     });
   }
 
-  const plan = JSON.parse(fs.readFileSync(planPath, "utf8")) as { beats?: { i: number; file?: string }[] };
+  const plan = JSON.parse(fs.readFileSync(planPath, "utf8")) as {
+    beats?: { i: number; file?: string; text?: string; prompt?: string }[];
+  };
+  // Each beat carries a narration snippet so frames can be matched by CONTENT
+  // across iterations — a re-render re-segments the script, so "old beat 17"
+  // is "new beat 12" and index-matching would lie.
+  const snippetOf = (b: { text?: string; prompt?: string }): string => {
+    const t = String(b.text ?? "").trim();
+    if (t) return t.slice(0, 110);
+    const m = String(b.prompt ?? "").match(/narration moment: "([^"]{10,160})/);
+    return m ? m[1].slice(0, 110) : "";
+  };
   const beats = (plan.beats ?? [])
     .filter((b) => b.file && /\.png$/.test(b.file) && fs.existsSync(path.join(dir, b.file)))
-    .map((b) => ({ i: b.i }));
+    .map((b) => ({ i: b.i, text: snippetOf(b) }));
   return NextResponse.json({ beats, qaNote: clip.qaNote ?? null });
 }
 
@@ -60,20 +71,42 @@ export async function POST(
   const clip = getClip(user.email, id);
   if (!clip) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  let beat = -1, instruction = "";
+  let beat = -1, instruction = "", fromClip = "", fromBeat = -1;
   try {
     const body = (await req.json()) as Record<string, unknown>;
     beat = Number(body.beat);
     instruction = String(body.instruction ?? "").trim().slice(0, 400);
+    fromClip = String(body.fromClip ?? "").trim();
+    fromBeat = Number(body.fromBeat ?? -1);
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
-  if (!Number.isInteger(beat) || beat < 0 || instruction.length < 5) {
-    return NextResponse.json({ error: "Tell me what to change in this frame (5+ characters)" }, { status: 400 });
-  }
   const dir = planDirOf(id);
   const src = path.join(dir, `beat${beat}.png`);
-  if (!fs.existsSync(src)) return NextResponse.json({ error: "No such frame" }, { status: 404 });
+  if (!Number.isInteger(beat) || beat < 0 || !fs.existsSync(src)) {
+    return NextResponse.json({ error: "No such frame" }, { status: 404 });
+  }
+
+  // Cherry-pick between iterations: copy a frame from another version of this
+  // episode into this slot (the original is preserved like any repaint), then
+  // re-master. No AI call — it's a file copy with the same safety rails.
+  if (fromClip && Number.isInteger(fromBeat) && fromBeat >= 0) {
+    const srcClip = getClip(user.email, fromClip);
+    if (!srcClip) return NextResponse.json({ error: "Source version not found" }, { status: 404 });
+    const fromFile = path.join(planDirOf(fromClip), `beat${fromBeat}.png`);
+    if (!fs.existsSync(fromFile)) {
+      return NextResponse.json({ error: "That version has no such frame" }, { status: 404 });
+    }
+    const bakI = path.join(dir, `beat${beat}.user.bak.png`);
+    if (!fs.existsSync(bakI)) fs.copyFileSync(src, bakI);
+    fs.copyFileSync(fromFile, src);
+    const job = queueMasterJob(user.email, id);
+    return NextResponse.json({ ok: true, beat, imported: true, job });
+  }
+
+  if (instruction.length < 5) {
+    return NextResponse.json({ error: "Tell me what to change in this frame (5+ characters)" }, { status: 400 });
+  }
 
   const key = resolveField("llm", "xaiApiKey");
   if (!key) return NextResponse.json({ error: "Image editing is not configured" }, { status: 500 });
