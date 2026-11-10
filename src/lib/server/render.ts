@@ -1770,7 +1770,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         if (s.speak) {
           flush();
           beatsAcc.push({ text: s.line.text, dur: s.dur + gap, frame: true, speak: s.speak });
-          acc = { text: "", dur: 0, frame: true, song: false, who: new Set<string>() };
+          acc = { text: "", castText: "", dur: 0, frame: true, song: false, who: new Set<string>() };
           continue;
         }
         const frame = isFrameLine(s.line);
