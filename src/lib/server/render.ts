@@ -1783,11 +1783,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // Story-beat speakers feed the deterministic character casting.
         if (!frame && s.line.speaker && !/^narrator$/i.test(s.line.speaker)) acc.who.add(s.line.speaker);
         acc.text += ` ${s.line.text}`;
-        // Divine speech never casts the names it quotes: "I am the God of
-        // Abraham your father, and of Isaac" painted both patriarchs into
-        // Jacob's dream (E11 b13). VOICE/GOD lines are excluded from the
-        // cast-matching text; everything else contributes as before.
-        if (!/^(voice|god|the voice)\b/i.test(s.line.speaker ?? "")) acc.castText += ` ${s.line.text}`;
+        // Divine speech never casts the names it QUOTES — but it is still
+        // cast FAITHFULLY: "I am the God of Abraham your father" must not
+        // paint the patriarchs into Jacob's dream (E11 b13), yet the LISTENER
+        // the Voice addresses (named in the line's [[direction]] — "the ray
+        // falls on Jacob's sleeping face") keeps his locked design. So for
+        // VOICE/GOD lines only the [[direction]] text feeds cast matching;
+        // the spoken quote itself never summons anyone into frame.
+        if (/^(voice|god|the voice)\b/i.test(s.line.speaker ?? "")) {
+          const dirs = (s.line.text.match(/\[\[[^\]]*\]\]/g) ?? []).join(" ");
+          if (dirs) acc.castText += ` ${dirs}`;
+        } else {
+          acc.castText += ` ${s.line.text}`;
+        }
         acc.dur += s.dur + gap;
         if (acc.dur >= (frame ? 8 : 5)) flush();
       }
