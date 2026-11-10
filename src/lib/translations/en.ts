@@ -10,6 +10,16 @@ export const en: Record<string, string> = {
   "nav.getStarted": "Get Started",
   "nav.backHome": "Back to Home",
 
+  // PWA install
+  "pwa.getApp": "Get the app",
+  "pwa.installTitle": "Install Virafold",
+  "pwa.close": "Close",
+  "pwa.iosStep1": "Tap the Share button in Safari's toolbar.",
+  "pwa.iosStep2": "Choose “Add to Home Screen” — Virafold installs like a native app.",
+  "pwa.desktopStep1": "Open this site in Chrome or Edge and look for the install icon at the right end of the address bar.",
+  "pwa.desktopStep2": "Click “Install Virafold” — it opens in its own window and appears with your other apps.",
+  "pwa.worksEverywhere": "One app, every device: iPhone, iPad, Android, Windows, Mac and Linux.",
+
   // Hero
   "hero.badge": "AI-Powered Content Engine",
   "hero.title1": "One Video.",

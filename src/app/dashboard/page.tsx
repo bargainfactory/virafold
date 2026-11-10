@@ -73,6 +73,7 @@ import WordPressCard from "@/components/wordpress-card";
 import ClientSwitcher from "@/components/client-switcher";
 import ManagedClientsCard from "@/components/managed-clients-card";
 import ExportCard from "@/components/export-card";
+import PwaInstallButton from "@/components/pwa-install";
 import {
   useConnections,
   isConnected,
@@ -426,11 +427,12 @@ export default function Dashboard() {
       </a>
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 border-r border-cyber-border bg-cyber-dark flex-col">
-        <div className="p-6 border-b border-cyber-border">
+        <div className="p-6 border-b border-cyber-border flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="Virafold" className="w-8 h-8 rounded-full" />
             <span className="text-lg font-bold gradient-text">Virafold</span>
           </Link>
+          <PwaInstallButton compact />
         </div>
 
         <nav className="flex-1 p-4 space-y-0.5 overflow-y-auto">

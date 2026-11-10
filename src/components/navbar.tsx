@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Menu, X, Zap } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import LanguageSwitcher from "@/components/language-switcher";
+import PwaInstallButton from "@/components/pwa-install";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -40,10 +41,13 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-cyber-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2 group">
-            <img src="/logo.png" alt="Virafold" className="w-8 h-8 rounded-full" />
-            <span className="text-lg font-bold gradient-text">Virafold</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <PwaInstallButton />
+            <Link href="/" className="flex items-center gap-2 group">
+              <img src="/logo.png" alt="Virafold" className="w-8 h-8 rounded-full" />
+              <span className="text-lg font-bold gradient-text">Virafold</span>
+            </Link>
+          </div>
 
           <div className="hidden md:flex items-center gap-8">
             {/* Solutions dropdown: who Virafold is for */}

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppProvider } from "@/lib/context";
 import { I18nProvider } from "@/lib/i18n";
 import ToastContainer from "@/components/toast";
+import { PwaRegister } from "@/components/pwa-install";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -69,6 +70,24 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
+  // PWA: icons + iOS web-app mode (the manifest itself is auto-linked from
+  // src/app/manifest.ts).
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Virafold",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#141143",
 };
 
 export default function RootLayout({
@@ -86,6 +105,7 @@ export default function RootLayout({
           <AppProvider>
             {children}
             <ToastContainer />
+            <PwaRegister />
           </AppProvider>
         </I18nProvider>
       </body>
