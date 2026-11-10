@@ -1609,13 +1609,28 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           }
         }
         if (!speakVid) {
-          const tts = await synthesizeSpeech(spokenOf(line.text), clip.lang || "en", v ?? defaultVoice);
-          if (!tts) {
-            throw new Error(
-              "no voiceover provider — connect an ElevenLabs, xAI, or OpenAI key in the Operator Console"
+          const spokenText = spokenOf(line.text).trim();
+          if (!spokenText) {
+            // Direction-only line (all [[...]], no speech): TTS providers
+            // return junk for empty text — xAI answers 200 with a ~1KB body
+            // ffmpeg cannot parse, which kills the whole dialogue stitch.
+            // A short true silence keeps the line's slot without any TTS.
+            const sil = await run(
+              "ffmpeg",
+              ["-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.6",
+               "-c:a", "libmp3lame", "-q:a", "9", f],
+              jobDir
             );
+            if (sil.code !== 0) throw new Error(`silence synth failed for direction-only line ${i}`);
+          } else {
+            const tts = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice);
+            if (!tts) {
+              throw new Error(
+                "no voiceover provider — connect an ElevenLabs, xAI, or OpenAI key in the Operator Console"
+              );
+            }
+            fs.writeFileSync(path.join(jobDir, f), tts.bytes);
           }
-          fs.writeFileSync(path.join(jobDir, f), tts.bytes);
         }
         // The divine voice: God's lines (VOICE/GOD speakers) get gently
         // deepened with a soft heavenly echo — authority wrapped in warmth.

@@ -113,7 +113,7 @@ console.log(`   GPU time ${(Date.now() - t0) / 60000 | 0} min`);
 // beat-audit repaints can re-encode server-side later.
 console.log("4/6 pushing upscaled sources…");
 const ups = fs.readdirSync(OUTD).filter((f) => f.startsWith("up_"));
-sh("bash", ["-c", `tar -C "${posix(OUTD)}" -czf - ${ups.map((f) => `'${f}'`).join(" ")} | ssh -i "${posix(KEY)}" ${HOST} "tar -xzf - -C ${RDIR} && chown echoforge:echoforge ${RDIR}/up_*"`]);
+sh("bash", ["-c", `tar -C "${posix(OUTD)}" -czf - ${ups.map((f) => `'${f}'`).join(" ")} | ssh -i "${posix(KEY)}" ${HOST} "tar --no-same-owner -xzf - -C ${RDIR} && chown -R echoforge:echoforge ${RDIR}"`]);
 
 if (SERVER_MODE) {
   // The pre-local-encode path: server re-encodes the touched segments and
