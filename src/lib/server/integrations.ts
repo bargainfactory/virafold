@@ -102,6 +102,21 @@ export const INTEGRATIONS: IntegrationDef[] = [
         envVar: "ELEVEN_VOICE_MAP",
         placeholder: '{"default":"<voiceId>","eve":"<voiceId>","luna":"<voiceId>","orion":"<voiceId>","perseus":"<voiceId>","helix":"<voiceId>"}',
       },
+      // The two live-tuning fields tts.ts already reads — declared here so the
+      // Integrations panel renders inputs and saveIntegration() persists them
+      // (undeclared keys are silently dropped on save).
+      {
+        key: "lexicon",
+        label: "Pronunciation lexicon (JSON)",
+        envVar: "TTS_LEXICON",
+        placeholder: '{"Sarai":"Suh-RYE","Akedah":"Ah-keh-DAH"} — term → how to say it; applied before the built-ins',
+      },
+      {
+        key: "elevenVoiceSettings",
+        label: "ElevenLabs voice settings (JSON)",
+        envVar: "ELEVEN_VOICE_SETTINGS",
+        placeholder: '{"luna":{"stability":0.32,"style":0.85},"default":{"stability":0.5}} — per-voice delivery, keyed by engine voice name',
+      },
     ],
   },
   {
