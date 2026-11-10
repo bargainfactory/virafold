@@ -18,7 +18,8 @@ const Hh = wide ? 1080 : 1920;
 const straight = plan.cuts === "straight";
 
 function run(args) {
-  const r = spawnSync("ffmpeg", args, { cwd: DIR, stdio: ["ignore", "ignore", "pipe"] });
+  // Deprioritized: a master encode must never starve live video playback.
+  const r = spawnSync("nice", ["-n", "15", "ffmpeg", ...args], { cwd: DIR, stdio: ["ignore", "ignore", "pipe"] });
   if (r.status !== 0) console.log("  ffmpeg err:", String(r.stderr).slice(-200));
   return r.status === 0;
 }
@@ -85,6 +86,10 @@ const fc2 =
   `[3:a]volume=${mix.music.toFixed(2)},apad[mu];[mu][voA]sidechaincompress=threshold=0.02:ratio=${mix.duck.toFixed(1)}:attack=80:release=900[md];` +
   `[2:a]volume=0.03[bed];` + ambPart + sfxPart + hookPart +
   `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=longest:normalize=0,atrim=0:${total.toFixed(3)},loudnorm=I=-14:TP=-1.5:LRA=11[a]`;
+// Atomic publish: mux to a temp file, then rename — a viewer watching this
+// clip mid-master must never see the file change under the player.
+const TMP = OUT.replace(/\.mp4$/, ".tmp.mp4");
 if (!run([...margs, "-filter_complex", fc2, "-map", "0:v", "-map", "[a]",
-  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT])) throw new Error("mux");
+  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", TMP])) throw new Error("mux");
+fs.renameSync(TMP, OUT);
 console.log("MASTERED", ID, total.toFixed(1));
