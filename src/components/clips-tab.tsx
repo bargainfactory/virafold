@@ -23,6 +23,8 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  CloudUpload,
+  Upload,
   Cpu,
   Download,
   Film,
@@ -655,18 +657,25 @@ export default function ClipsTab({
       .then((d) => {
         if (!d?.posts) return;
         const map: Record<string, { id: string; scheduledAt: string; platform: string }> = {};
+        const saves: Record<string, { id: string; externalId: string }> = {};
         for (const p of d.posts as {
           id: string;
           clipId?: string | null;
           status: string;
           scheduledAt: string;
           platform: string;
+          externalId?: string | null;
         }[]) {
           if (p.clipId && p.status === "scheduled") {
             map[p.clipId] = { id: p.id, scheduledAt: p.scheduledAt, platform: p.platform };
           }
+          // Cloud-saves: uploaded to YouTube as private, publish = one flip.
+          if (p.clipId && p.status === "saved" && p.externalId) {
+            saves[p.clipId] = { id: p.id, externalId: p.externalId };
+          }
         }
         setSchedPosts(map);
+        setYtSaves(saves);
       })
       .catch(() => {});
   }, []);
@@ -908,6 +917,75 @@ export default function ClipsTab({
   // studio laptop's master-agent, which runs the actual GPU pass.
   const [masterJobs, setMasterJobs] = useState<Record<string, { status: string; busy?: boolean }>>({});
   const [reviewClip, setReviewClip] = useState<ClipRow | null>(null);
+  // YouTube cloud-saves: the video sits PRIVATE on the channel (visible only
+  // to the owner in YouTube Studio); publishing later is a one-call flip.
+  const [ytSaves, setYtSaves] = useState<Record<string, { id: string; externalId: string }>>({});
+  const [ytBusy, setYtBusy] = useState<Record<string, boolean>>({});
+  const ytSave = useCallback(
+    async (clip: ClipRow, action?: "publish") => {
+      setYtBusy((p) => ({ ...p, [clip.id]: true }));
+      const res = await fetch(`/api/clips/${clip.id}/yt-save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(action ? { action } : {}),
+      });
+      const d = await res.json().catch(() => null);
+      setYtBusy((p) => ({ ...p, [clip.id]: false }));
+      if (!res.ok) {
+        addToast(d?.error ?? t("clips.ytSaveFailed"), "error");
+        return;
+      }
+      if (action === "publish") {
+        setYtSaves((p) => {
+          const n = { ...p };
+          delete n[clip.id];
+          return n;
+        });
+        addToast(t("clips.ytPublished"), "success");
+      } else {
+        setYtSaves((p) => ({
+          ...p,
+          [clip.id]: { id: d.post.id as string, externalId: d.post.externalId as string },
+        }));
+        addToast(t("clips.ytSaved"), "success");
+      }
+    },
+    [addToast, t]
+  );
+  // Shared per-clip YouTube cloud-save controls (used by every ready row).
+  const ytControls = (clip: ClipRow) =>
+    ytSaves[clip.id] ? (
+      <>
+        <a
+          href={`https://studio.youtube.com/video/${ytSaves[clip.id].externalId}/edit`}
+          target="_blank"
+          rel="noreferrer"
+          title={t("clips.ytSavedTip")}
+          className="px-3 py-2 rounded-lg bg-cyber-dark border border-neon-green/40 text-xs text-neon-green hover:border-neon-green transition-colors flex items-center gap-1.5"
+        >
+          <CloudUpload className="w-3.5 h-3.5" /> {t("clips.ytSavedShort")}
+        </a>
+        <button
+          onClick={() => ytSave(clip, "publish")}
+          disabled={ytBusy[clip.id]}
+          title={t("clips.ytPublishTip")}
+          className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+        >
+          {ytBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+          {t("clips.ytPublish")}
+        </button>
+      </>
+    ) : (
+      <button
+        onClick={() => ytSave(clip)}
+        disabled={ytBusy[clip.id]}
+        title={t("clips.ytSaveTip")}
+        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+      >
+        {ytBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CloudUpload className="w-3.5 h-3.5" />}
+        {t("clips.ytSave")}
+      </button>
+    );
   const queueMaster = useCallback(async (clip: ClipRow) => {
     setMasterJobs((p) => ({ ...p, [clip.id]: { ...(p[clip.id] ?? { status: "" }), busy: true } }));
     const res = await fetch(`/api/clips/${clip.id}/master`, { method: "POST" });
@@ -1282,6 +1360,7 @@ export default function ClipsTab({
                     >
                       <Film className="w-3.5 h-3.5" /> Frames
                     </button>
+                    {ytControls(clip)}
                   </div>
                   {schedPosts[clip.id] && (
                     <p className="text-[11px] text-success">
@@ -1462,6 +1541,7 @@ export default function ClipsTab({
                       >
                         <Film className="w-3.5 h-3.5" /> Frames
                       </button>
+                      {ytControls(clip)}
                       {/* One-click dub: same video, another language. */}
                       <select
                         value={dubSel[clip.id] ?? ""}

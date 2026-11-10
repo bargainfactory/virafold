@@ -454,6 +454,37 @@ export async function setYouTubeThumbnail(
 }
 
 /**
+ * Flip a saved video's privacy (videos.update, part=status). This is how a
+ * cloud-saved private upload gets published: one metadata call, instant, no
+ * re-upload — and immune to upload failures at the scheduled moment.
+ */
+export async function setYouTubeVideoPrivacy(
+  email: string,
+  videoId: string,
+  privacyStatus: "public" | "private" | "unlisted"
+): Promise<DeliveryResult> {
+  const acct = getPlatformAccount(email, "youtube");
+  if (!acct) return { ok: false, detail: "no connected YouTube account" };
+  const token = await freshToken(email, acct);
+  if (!token) return { ok: false, detail: "token expired — reconnect the account" };
+  try {
+    const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=status", {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: videoId,
+        status: { privacyStatus, selfDeclaredMadeForKids: false },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) return { ok: false, detail: `videos.update ${res.status}` };
+    return { ok: true, detail: `video is now ${privacyStatus}`, externalId: videoId };
+  } catch {
+    return { ok: false, detail: "could not reach YouTube" };
+  }
+}
+
+/**
  * Upload an SRT caption track to a published YouTube video (captions.insert,
  * multipart). Best-effort: tokens granted before the captions scope was in
  * use, or channels without caption access, get a 401/403 — the caller skips.
@@ -513,7 +544,12 @@ export async function deliverVideo(
   title: string,
   description: string,
   /** false for long-form (ambient loops) — no #Shorts tag. */
-  isShort = true
+  isShort = true,
+  /** "private" saves the video to the channel WITHOUT publishing it — the
+   *  cloud-save feature. Publishing later is a one-call privacy flip
+   *  (setYouTubeVideoPrivacy), instant instead of a re-upload. YouTube only;
+   *  TikTok ignores it. */
+  privacyStatus: "public" | "private" | "unlisted" = "public"
 ): Promise<DeliveryResult | null> {
   const key = platform.toLowerCase();
   if (key !== "youtube" && key !== "tiktok") return null;
@@ -548,7 +584,7 @@ export async function deliverVideo(
           },
           body: JSON.stringify({
             snippet: { title: ytTitle, description: description.slice(0, 4900), categoryId: "22" },
-            status: { privacyStatus: "public", selfDeclaredMadeForKids: false },
+            status: { privacyStatus, selfDeclaredMadeForKids: false },
           }),
         }
       );
@@ -564,7 +600,10 @@ export async function deliverVideo(
       const data = await up.json().catch(() => null);
       return {
         ok: true,
-        detail: "uploaded to YouTube as a Short",
+        detail:
+          privacyStatus === "public"
+            ? "uploaded to YouTube as a Short"
+            : `saved to YouTube (${privacyStatus} — not published)`,
         externalId: data?.id ?? undefined,
       };
     }

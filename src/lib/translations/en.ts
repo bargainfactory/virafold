@@ -20,6 +20,17 @@ export const en: Record<string, string> = {
   "pwa.desktopStep2": "Click “Install Virafold” — it opens in its own window and appears with your other apps.",
   "pwa.worksEverywhere": "One app, every device: iPhone, iPad, Android, Windows, Mac and Linux.",
 
+  // YouTube cloud-save (save private now, publish with one flip later)
+  "clips.ytSave": "Save to YouTube",
+  "clips.ytSaveTip": "Upload to your channel as PRIVATE — safely stored, not published",
+  "clips.ytSaved": "Saved to YouTube as private — publish it anytime with one click.",
+  "clips.ytSavedShort": "Saved ✓",
+  "clips.ytSavedTip": "Saved privately on your channel — open in YouTube Studio",
+  "clips.ytPublish": "Publish",
+  "clips.ytPublishTip": "Make the saved video public right now — instant, no re-upload",
+  "clips.ytPublished": "Published! The saved video is now public on YouTube.",
+  "clips.ytSaveFailed": "YouTube save failed — is your YouTube account connected?",
+
   // Hero
   "hero.badge": "AI-Powered Content Engine",
   "hero.title1": "One Video.",

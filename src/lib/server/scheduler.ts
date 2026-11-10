@@ -18,10 +18,12 @@
 import path from "node:path";
 import {
   abGroupStats,
+  consumeSavedPost,
   createScheduledPost,
   expireTrials,
   getAsset,
   getClip,
+  getSavedPost,
   getPlatformAccount,
   insertAudit,
   insertNotification,
@@ -76,23 +78,38 @@ export async function publishDuePosts(): Promise<number> {
       // Rendered-clip post: upload the video to YouTube/TikTok when connected.
       const clip = getClip(post.userEmail, post.clipId);
       if (clip?.status === "ready" && clip.outputPath) {
+        // Cloud-saved first: when the clip was already uploaded as a PRIVATE
+        // YouTube save, publishing is a one-call privacy flip — instant, and
+        // immune to upload failures at the worst moment. The saved row is
+        // consumed so it can never double-publish or double-poll metrics.
+        let result: Awaited<ReturnType<typeof deliverVideo>> = null;
+        const saved =
+          post.platform === "YouTube" ? getSavedPost(post.userEmail, post.clipId, "YouTube") : null;
+        if (saved?.externalId) {
+          const { setYouTubeVideoPrivacy } = await import("./connect");
+          result = await setYouTubeVideoPrivacy(post.userEmail, saved.externalId, "public");
+          if (result.ok) consumeSavedPost(post.userEmail, post.clipId, "YouTube");
+          else result = null; // flip failed (token?) — fall through to a fresh upload
+        }
         // #Shorts only below YouTube's 3-minute line — long-form episodes and
         // ambient loops publish as regular videos.
         const abs = path.join(process.cwd(), clip.outputPath);
-        let isShort = clip.kind !== "ambient";
-        if (isShort) {
-          const { probeDuration } = await import("./render");
-          const dur = await probeDuration(abs).catch(() => null);
-          if (dur && dur > 178) isShort = false;
+        if (!result) {
+          let isShort = clip.kind !== "ambient";
+          if (isShort) {
+            const { probeDuration } = await import("./render");
+            const dur = await probeDuration(abs).catch(() => null);
+            if (dur && dur > 178) isShort = false;
+          }
+          result = await deliverVideo(
+            post.userEmail,
+            post.platform,
+            abs,
+            clip.title,
+            clip.reason,
+            isShort
+          );
         }
-        const result = await deliverVideo(
-          post.userEmail,
-          post.platform,
-          abs,
-          clip.title,
-          clip.reason,
-          isShort
-        );
         if (result) {
           deliveryNote = result.ok
             ? ` ${result.detail}.`

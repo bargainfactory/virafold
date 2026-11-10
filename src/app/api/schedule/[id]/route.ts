@@ -72,7 +72,22 @@ export async function POST(
   let delivery: { ok: boolean; detail: string; externalId?: string } | null = null;
   if (status === "published") {
     const pending = getScheduledPost(user.email, id);
-    const asset = pending ? getAsset(user.email, pending.assetId) : null;
+    // Clip posts with a YouTube cloud-save publish by privacy flip — instant,
+    // no re-upload (this was also the only real publish-now path for videos;
+    // text delivery below never covered clips).
+    if (pending?.clipId && pending.platform === "YouTube") {
+      const { getSavedPost, consumeSavedPost } = await import("@/lib/server/db");
+      const saved = getSavedPost(user.email, pending.clipId, "YouTube");
+      if (saved?.externalId) {
+        const { setYouTubeVideoPrivacy } = await import("@/lib/server/connect");
+        delivery = await setYouTubeVideoPrivacy(user.email, saved.externalId, "public");
+        if (delivery.ok) {
+          consumeSavedPost(user.email, pending.clipId, "YouTube");
+          setScheduledExternalId(user.email, id, saved.externalId);
+        }
+      }
+    }
+    const asset = pending && !delivery ? getAsset(user.email, pending.assetId) : null;
     if (pending && asset?.content) {
       delivery = await deliverPost(user.email, pending.platform, asset.content);
       // Platform-side id → the metrics poller reads performance back later.

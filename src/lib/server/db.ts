@@ -2087,10 +2087,38 @@ export interface ScheduledPost {
   assetName: string;
   platform: string;
   scheduledAt: string;
-  status: "scheduled" | "published" | "canceled" | "draft";
+  // "saved": uploaded to the platform as PRIVATE (a cloud save, not
+  // published) — external_id holds the video id; publishing later is a
+  // privacy flip, never a re-upload.
+  status: "scheduled" | "published" | "canceled" | "draft" | "saved";
   createdAt: string;
   clipId?: string | null;
   externalId?: string | null;
+}
+
+/** The clip's private cloud-save on a platform, if one exists (status
+ *  'saved' + a stored video id). */
+export function getSavedPost(
+  email: string,
+  clipId: string,
+  platform: string
+): ScheduledPost | null {
+  const row = getDb()
+    .prepare(
+      "SELECT * FROM scheduled_posts WHERE user_email = ? AND clip_id = ? AND platform = ? AND status = 'saved' AND external_id IS NOT NULL ORDER BY created_at DESC LIMIT 1"
+    )
+    .get(email, clipId, platform) as Record<string, unknown> | undefined;
+  return row ? mapScheduled(row) : null;
+}
+
+/** Mark a clip's cloud-save consumed (its video just went public via another
+ *  row) so it never double-publishes or double-polls metrics. */
+export function consumeSavedPost(email: string, clipId: string, platform: string): void {
+  getDb()
+    .prepare(
+      "UPDATE scheduled_posts SET status = 'canceled' WHERE user_email = ? AND clip_id = ? AND platform = ? AND status = 'saved'"
+    )
+    .run(email, clipId, platform);
 }
 
 function mapScheduled(row: Record<string, unknown>): ScheduledPost {
