@@ -64,6 +64,15 @@ if (!/chapter\s+\w+,?\s+verse|verse\s+\w+/i.test(text)) warn("Memory verse (book
 if (!/next time|follow for the next/i.test(text)) warn("Tease / sign-off missing.");
 const unexpanded = text.match(/\{\{[A-Z]+[^}]*\}\}/g);
 if (unexpanded) warn(`Unknown template token(s): ${unexpanded.join(", ")}`);
+// Direction-only / punctuation-only speech lines: spokenOf() strips [[...]]
+// and [tags]; an empty remainder makes xAI TTS answer 200 with ~1KB of junk
+// that kills the dialogue stitch (E01 line62, E09 valley-exchange).
+for (const [idx, raw] of text.split(/\r?\n/).entries()) {
+  const m = raw.match(/^([A-Z][A-Z ()':.-]*):\s*(.*)$/);
+  if (!m || raw.startsWith("#")) continue;
+  const spoken = m[2].replace(/\[\[[^\]]*\]\]/g, "").replace(/\[[^\]]*\]/g, "").replace(/[^A-Za-z0-9]/g, "");
+  if (!spoken) warn(`Line ${idx + 1} (${m[1]}): no spoken text — direction/punctuation-only lines produce junk TTS and kill the stitch.`);
+}
 
 if (!CHECK && expanded) fs.writeFileSync(FILE, text, "utf8");
 console.log(expanded && !CHECK ? "Templates expanded in place." : "No expansion needed.");
