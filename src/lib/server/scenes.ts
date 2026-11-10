@@ -184,7 +184,13 @@ export const VIDEO_STYLES: Record<string, VideoStyle> = {
                             : mood === "night"
                               ? "an almost-still camera that barely breathes"
                               : "a slow, gentle push-in";
-      return `One clear emotional performance beat: ${subject}. The character's feeling leads the motion — eyes, brows and posture shift naturally with it. Gentle character movement with soft bouncy secondary motion and slow background parallax. One camera move only: ${cam}. Keep the exact same art style, character designs, lighting and framing. Add no new characters, no new objects, no text.`;
+      // The classic principles, named (Williams / Thomas & Johnston): every
+      // large action telegraphs with a small opposite preparation; nothing
+      // stops all at once; motion travels on arcs; walkers carry weight.
+      const walk = /\b(walk|journey|traveled?|road|set out|marched|climbed)\b/i.test(subject)
+        ? " Walking figures carry real weight — each step shifts the body, the head gently rising and falling."
+        : "";
+      return `One clear emotional performance beat: ${subject}. The character's feeling leads the motion — the eyes decide first, then brows and posture follow naturally. Every large action begins with a small opposite preparation: a settle before the turn, an inhale before the shout, a crouch before the leap. Movement travels on gentle arcs, never straight lines; when a body stops, hair, cloth and ears settle a beat later — nothing stops all at once. Gentle character movement with soft bouncy secondary motion and slow background parallax.${walk} One camera move only: ${cam}. Keep the exact same art style, character designs, lighting and framing. Add no new characters, no new objects, no text.`;
     },
     allowBroll: false,
     allowCards: false,

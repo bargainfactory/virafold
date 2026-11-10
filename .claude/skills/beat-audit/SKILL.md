@@ -22,6 +22,10 @@ On the server: `node /home/echoforge/sweep-ep.mjs <clipId>` (repo copy:
 - **(B)** non-trio person inside a lamp-room frame beat
 - **(C)** humans in no-people beats
 - **(D)** photoreal/3D style break  **(E)** painted text  **(F)** duplicated character
+- **(G)** unreadable staging (the Williams silhouette test) — no clear single
+  main action; triage note: calm establishing scenes legitimately PASS, and a
+  G-flag usually means the script direction staged two competing actions —
+  consider fixing the direction, not just the paint
 
 ## Stage 2 — director triage (the judgment calls)
 

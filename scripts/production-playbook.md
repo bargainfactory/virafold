@@ -71,4 +71,24 @@ A single instruction anywhere is a wish, not a rule. E01's leaf-clad woman appea
 - **The sweep over-flags by design; triage is the director's job.** Remembering-circle imagery, Eden's walking LORD, Gen 1:27's "male and female", Noah's eight, staged builders — all legitimate and all flagged. Repainting a faithful frame is as much a defect as missing a broken one; every flag gets eyes and its direction text before any edit.
 - **A prompt rail phrased as a condition reads as an instruction.** "When the direction stages the LORD, paint Him ONLY as..." taught the painter to paint Him everywhere — the vivid description outweighed the 'when'. Conditional rails must pair the description with a blunt negative ("never add any radiant figure the direction does not stage"), and the audit exists because even that is probabilistic.
 
+## X. The Animator's Principles (Williams / Thomas & Johnston, mapped to this pipeline)
+*The classic craft (The Animator's Survival Kit; The Illusion of Life) audited against the engine 2026-11-10. Half the principles were already implemented unnamed; this section names them so scripts, critics and rails can invoke the vocabulary.*
+
+**What the ENGINE enforces (do not re-stage these in scripts):**
+- **Moving holds.** No still beat ever sits dead: every camera move opens with a short hold then eases in (smoothstep); "held-breath" night beats get the imperceptible creep; ambience drifts palindromically. The only true freeze is the editor's opt-in `freeze` FX.
+- **Slow-in / slow-out.** All directed camera moves are eased; magnitude follows scene mood (tension 0.06 → joy 0.16).
+- **Timing from performance.** Beat durations derive from the real voice take, with codified comic timing: 0.7s for a laugh to land, 2.5s call-and-response holds, 0.3s line gaps, breaths under 0.5s preserved.
+- **Secondary action & arcs & anticipation & follow-through (animated beats).** The i2v motion prompt now names them: eyes decide first; every large action begins with a small opposite preparation; movement travels on gentle arcs; when a body stops, hair/cloth/ears settle a beat later; walkers carry weight (head bob on journey beats); soft bouncy secondary motion + parallax.
+- **Staging & appeal (stills).** "Stage ONE readable action, the pose legible even in silhouette" is the Williams silhouette test as a prompt rail; rotating storyboard framing; act-aware color script; locked cast designs with catchlights, one readable emotion per pose.
+
+**What the DIRECTOR must stage (the engine can't invent these):**
+- **Anticipation is a beat, not a clause.** Every climax beat gets its preparation beat staged in the script: the sling whirls before the giant falls, the furnace is stoked before the three walk in, the knife-free hand reaches before the ram bleats. If the payoff beat has no wind-up beat before it, add one.
+- **Acting is objectives (Ed Hooks).** The ARC header's WANT drives every pose choice: write directions as what the character is trying to DO in the beat, never a mood word alone ("reaching to steady the jar she knows will fall", not "worried").
+- **Thinking precedes doing.** On turn beats, stage the decision on the face one beat before the body acts — the audit's reaction push-ins only land when the script gave the face its beat.
+- **Silhouette discipline.** One subject, one action per beat direction; two competing actions in one direction is a staging defect the sweep now flags (check G).
+
+**What we deliberately SKIP:** squash-and-stretch beyond "soft bouncy" (fights the painterly house style at child-safe dose), straight-ahead animation (the beat system is pose-to-pose by construction), literal walk-cycle mechanics (the i2v model owns frames; we own weight language).
+
+*Marketing note: this section is the craft/trust page — "directed on the classic principles of the Nine Old Men" is a true claim with receipts.*
+
 *Next review: after the first S2 render — promote any twice-paid lesson here.*

@@ -3,7 +3,8 @@
 // Checks: (A) unstaged radiant/glowing humanoid (story beats whose direction
 // does not stage the LORD), (B) non-trio person inside lamp-room frame beats,
 // (C) humans in no-people beats, (D) photoreal/3D style break, (E) painted
-// text/letters/speech bubbles, (F) same character duplicated in one frame.
+// text/letters/speech bubbles, (F) same character duplicated in one frame,
+// (G) unreadable staging — no clear single action, the Williams silhouette test.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -57,7 +58,8 @@ async function batch(items) {
     (nop.length ? `(C) frames ${nop.join(", ")} must contain NO person or human-like figure at all; ` : "") +
     `(D) photorealistic or 3D-render look instead of painted 2D cartoon; ` +
     `(E) visible text, letters, captions, speech bubbles or watermarks painted into the image; ` +
-    `(F) the same character appearing twice in one frame. ` +
+    `(F) the same character appearing twice in one frame; ` +
+    `(G) unreadable staging — FAIL only when you genuinely cannot tell what the single main action of the frame is (subject lost in clutter, two competing focal actions, or the key pose would be illegible as a silhouette); a calm establishing scene with no action PASSES. ` +
     `Minor imperfections PASS. Return STRICT JSON: {"results":[{"index":<n>,"verdict":"pass"|"fail","reason":"<check letter and what you saw>"}]}` });
   try {
     const resp = await fetch("https://api.x.ai/v1/chat/completions", {
