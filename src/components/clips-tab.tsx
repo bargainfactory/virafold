@@ -107,6 +107,89 @@ function EditableTitle({ id, title, onSaved }: { id: string; title: string; onSa
   );
 }
 
+/** The director's frame review: every painted beat of a finished render in
+ *  one grid, the render QA note up top, and "fix this frame" on each still —
+ *  the operator repaint loop, productized. A fix auto-queues the GPU
+ *  re-master so it reaches the finished film. */
+function FrameReview({ clipId, title, onClose }: { clipId: string; title: string; onClose: () => void }) {
+  const [beats, setBeats] = useState<{ i: number }[]>([]);
+  const [qaNote, setQaNote] = useState<string | null>(null);
+  const [sel, setSel] = useState<number | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [bust, setBust] = useState<Record<number, number>>({});
+  useEffect(() => {
+    fetch(`/api/clips/${clipId}/beats`)
+      .then((r) => r.json())
+      .then((d) => { setBeats(d.beats ?? []); setQaNote(d.qaNote ?? null); })
+      .catch(() => {});
+  }, [clipId]);
+  const fix = async () => {
+    if (sel === null || note.trim().length < 5 || busy) return;
+    setBusy(true);
+    setMsg("");
+    const res = await fetch(`/api/clips/${clipId}/beats`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ beat: sel, instruction: note.trim() }),
+    });
+    const d = await res.json().catch(() => null);
+    setBusy(false);
+    if (res.ok) {
+      setBust((p) => ({ ...p, [sel]: Date.now() }));
+      setMsg("Frame repainted — the HD re-master is queued and will fold it into the film.");
+      setNote("");
+    } else setMsg(d?.error ?? "The repaint failed — try rephrasing.");
+  };
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
+      <div
+        className="bg-cyber-darker border border-cyber-border rounded-2xl w-full max-w-5xl max-h-[88vh] overflow-y-auto p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="text-sm font-semibold text-foreground">Frame review — {title}</h3>
+          <button onClick={onClose} className="text-cyber-muted hover:text-foreground"><X className="w-4 h-4" /></button>
+        </div>
+        {qaNote && <p className="text-[11px] text-success mb-3">{qaNote}</p>}
+        {msg && <p className="text-[11px] text-electric-blue mb-2">{msg}</p>}
+        {sel !== null && (
+          <div className="flex gap-2 mb-3">
+            <input
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={`Fix frame ${sel}: what should change? (e.g. "remove the second person on the right")`}
+              className="flex-1 px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-electric-blue/50"
+            />
+            <button
+              onClick={fix}
+              disabled={busy || note.trim().length < 5}
+              className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
+            >
+              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Fix frame
+            </button>
+          </div>
+        )}
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          {beats.map((b) => (
+            <button
+              key={b.i}
+              onClick={() => { setSel(b.i); setMsg(""); }}
+              className={`relative rounded-lg overflow-hidden border ${sel === b.i ? "border-electric-blue ring-2 ring-electric-blue/50" : "border-cyber-border hover:border-electric-blue/40"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/clips/${clipId}/beats?img=${b.i}${bust[b.i] ? `&v=${bust[b.i]}` : ""}`} alt={`frame ${b.i}`} className="w-full aspect-video object-cover" loading="lazy" />
+              <span className="absolute bottom-1 right-1.5 text-[10px] text-white/90 bg-black/50 rounded px-1">#{b.i}</span>
+            </button>
+          ))}
+        </div>
+        {!beats.length && <p className="text-xs text-cyber-muted py-8 text-center">No painted frames on this video.</p>}
+      </div>
+    </div>
+  );
+}
+
 /** Dub target languages — labels stay in their native names on purpose
  *  (universally recognizable, no translation needed). */
 /** Native name of a clip's own language for the "original" option. */
@@ -821,6 +904,7 @@ export default function ClipsTab({
   // The GPU master queue: works from ANY device — the job waits for the
   // studio laptop's master-agent, which runs the actual GPU pass.
   const [masterJobs, setMasterJobs] = useState<Record<string, { status: string; busy?: boolean }>>({});
+  const [reviewClip, setReviewClip] = useState<ClipRow | null>(null);
   const queueMaster = useCallback(async (clip: ClipRow) => {
     setMasterJobs((p) => ({ ...p, [clip.id]: { ...(p[clip.id] ?? { status: "" }), busy: true } }));
     const res = await fetch(`/api/clips/${clip.id}/master`, { method: "POST" });
@@ -1188,6 +1272,13 @@ export default function ClipsTab({
                           ? "Retry master"
                           : "GPU master"}
                     </button>
+                    <button
+                      onClick={() => setReviewClip(clip)}
+                      title="Review every painted frame — and fix any of them"
+                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors flex items-center gap-1.5"
+                    >
+                      <Film className="w-3.5 h-3.5" /> Frames
+                    </button>
                   </div>
                   {schedPosts[clip.id] && (
                     <p className="text-[11px] text-success">
@@ -1360,6 +1451,13 @@ export default function ClipsTab({
                           : masterJobs[clip.id]?.status === "error"
                             ? "Retry master"
                             : "GPU master"}
+                      </button>
+                      <button
+                        onClick={() => setReviewClip(clip)}
+                        title="Review every painted frame — and fix any of them"
+                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors flex items-center gap-1.5"
+                      >
+                        <Film className="w-3.5 h-3.5" /> Frames
                       </button>
                       {/* One-click dub: same video, another language. */}
                       <select
@@ -1608,6 +1706,10 @@ export default function ClipsTab({
           </div>
         )}
       </div>
+
+      {reviewClip && (
+        <FrameReview clipId={reviewClip.id} title={reviewClip.title} onClose={() => setReviewClip(null)} />
+      )}
 
       {preview && (
         <ClipPreviewModal

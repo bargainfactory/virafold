@@ -49,8 +49,31 @@ const PRONOUNCE: [RegExp, string][] = [
   [/\bShinar\b/g, "SHY-nar"],
   [/\bCananaean\b/g, "Kay-nuh-NEE-un"],
 ];
+// Custom pronunciations: the voiceover integration's `lexicon` field (JSON,
+// {"Term":"say it like this", …}) extends the built-ins at runtime — the
+// settings UI edits it live, no deploy needed. Bad JSON simply adds nothing.
+let customCache: { raw: string; rules: [RegExp, string][] } | null = null;
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function customPronunciations(): [RegExp, string][] {
+  const raw = resolveField("voiceover", "lexicon") ?? "";
+  if (customCache && customCache.raw === raw) return customCache.rules;
+  const rules: [RegExp, string][] = [];
+  try {
+    const obj = JSON.parse(raw) as Record<string, unknown>;
+    for (const [term, say] of Object.entries(obj)) {
+      if (term.trim() && typeof say === "string" && say.trim()) {
+        rules.push([new RegExp(`\\b${escRe(term.trim())}\\b`, "gi"), say.trim()]);
+      }
+    }
+  } catch {
+    /* no custom lexicon configured */
+  }
+  customCache = { raw, rules };
+  return rules;
+}
 export const applyPronunciations = (s: string): string => {
   let out = s;
+  for (const [re, sub] of customPronunciations()) out = out.replace(re, sub);
   for (const [re, sub] of PRONOUNCE) out = out.replace(re, sub);
   return out;
 };
