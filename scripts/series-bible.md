@@ -115,6 +115,9 @@ God may be DEPICTED in Old Testament scenes, in exactly one form: a tall majesti
 ### The One Mary (locked — director's identification)
 In this series, MARY MAGDALENE and MARY OF BETHANY are the same woman (the ancient Western-church reading): the sister of Martha and Lazarus, the one who chose the better part at His feet, the anointer of John 12 (pure nard, dried with her long hair), the last at the cross and the first at the tomb. One face, one registered design, everywhere — her long dark hair and deep-red scarf are her signature. Scripts always cast her under the single cast-book entry "MARY MAGDALENE (THE ONE MARY)".
 
+### Episode titles (locked — director's amendment)
+Every episode title names its main character(s): "Sarah and the Laughter of Promise", "Moses and the Night of the Lamb", "Ruth and Boaz: The Kinsman". The evocative half stays; the name(s) lead. Applies to all unrendered episodes from E09 on, and to Season 2 (retitle pass pending).
+
 ### The closing call (locked — director's wording)
 Every episode's final narrator line is: "Like and follow for the next Lamplight story." (The series finale adds it after its "Follow the light.") The end-card visual stays the lamp + Thread grammar.
 
