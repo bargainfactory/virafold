@@ -109,11 +109,17 @@ for (let i = 0; i < vids.length; i++) {
 }
 console.log(`   GPU time ${(Date.now() - t0) / 60000 | 0} min`);
 
-// 4. Push the upscaled sources back either way — the server keeps them so
-// beat-audit repaints can re-encode server-side later.
-console.log("4/6 pushing upscaled sources…");
-const ups = fs.readdirSync(OUTD).filter((f) => f.startsWith("up_"));
-sh("bash", ["-c", `tar -C "${posix(OUTD)}" -czf - ${ups.map((f) => `'${f}'`).join(" ")} | ssh -i "${posix(KEY)}" ${HOST} "tar --no-same-owner -xzf - -C ${RDIR} && chown -R echoforge:echoforge ${RDIR}"`]);
+// 4. Push the upscaled sources back only on request (--push-ups): the local
+// GPU re-upscales from source beats on every pass, so server-side up_ copies
+// only serve the legacy server-side re-encode path and cost ~200MB/episode
+// on a 60GB disk.
+if (process.argv.includes("--push-ups")) {
+  console.log("4/6 pushing upscaled sources…");
+  const ups = fs.readdirSync(OUTD).filter((f) => f.startsWith("up_"));
+  sh("bash", ["-c", `tar -C "${posix(OUTD)}" -czf - ${ups.map((f) => `'${f}'`).join(" ")} | ssh -i "${posix(KEY)}" ${HOST} "tar --no-same-owner -xzf - -C ${RDIR} && chown -R echoforge:echoforge ${RDIR}"`]);
+} else {
+  console.log("4/6 skipping up_ push (local-encode era; pass --push-ups to restore)");
+}
 
 if (SERVER_MODE) {
   // The pre-local-encode path: server re-encodes the touched segments and

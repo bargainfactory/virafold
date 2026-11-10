@@ -78,12 +78,23 @@ export const applyPronunciations = (s: string): string => {
   return out;
 };
 
+/**
+ * The scripts use ALL-CAPS for emphasis ("the LORD will FIGHT for you"), but
+ * TTS engines sometimes read short caps tokens as acronyms — "US" becomes
+ * "you-ess", "NOW" becomes "en-oh-double-you". Title-casing them synthesizes
+ * identically while killing the spelling glitch. Runs BEFORE the lexicon so
+ * phonetic respellings ("Mel-KIZ-eh-dek") keep their stress caps. Captions
+ * derive from the raw script text and keep the true emphasis caps.
+ */
+const deAcronym = (s: string): string =>
+  s.replace(/\b([A-Z])([A-Z]+(?:'[A-Z]+)?)\b/g, (_, a: string, rest: string) => a + rest.toLowerCase());
+
 export async function synthesizeSpeech(
   text: string,
   language = "en",
   customVoiceId?: string | null
 ): Promise<{ bytes: Buffer; provider: string } | null> {
-  const input = applyPronunciations(text.trim()).slice(0, MAX_TTS_CHARS);
+  const input = applyPronunciations(deAcronym(text.trim())).slice(0, MAX_TTS_CHARS);
   if (!input) return null;
 
   const elevenKey = resolveField("voiceover", "elevenlabsApiKey");

@@ -149,7 +149,7 @@ export const VIDEO_STYLES: Record<string, VideoStyle> = {
       (cast
         ? ` Recurring characters present in THIS scene — keep each one's design EXACTLY the same as in every other scene where they appear: ${cast}.`
         : "") +
-      ` Show only the people and things this scene describes — no mascots, no invented animal companions, no extra recurring characters. Vertical 9:16 composition, ${NO_TEXT}.`;
+      ` Show only the people and things this scene describes — no mascots, no invented animal companions, no extra recurring characters. Each character appears EXACTLY ONCE in the frame: never two copies of the same person, the same child, or the same lamb. Vertical 9:16 composition, ${NO_TEXT}.`;
     },
     // Image-to-video rule: describe motion, emotion and ONE camera move only —
     // never re-describe the scene the still already fixes. The camera's
