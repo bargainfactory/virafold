@@ -2326,7 +2326,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // King of Sodom walked right into the room).
           const frameGuard =
             beatFrame === true
-              ? " The lamp room holds ONLY the familiar storytelling cast — the elderly storyteller, her young listeners, and their small lamb. The people and events her words describe are NEVER in the room: no story character, visitor, king, soldier, or stranger may appear here; story imagery may appear ONLY inside a floating golden dream-vignette when one is explicitly staged."
+              ? " The lamp room holds ONLY the familiar storytelling cast — the elderly storyteller, her young listeners, and their small lamb (exactly ONE lamb, never two). The people and events her words describe are NEVER in the room: no story character, visitor, king, soldier, or stranger may appear here; story imagery may appear ONLY inside a floating golden dream-vignette when one is explicitly staged."
               : "";
           const beatExtra =
             (beatFrame === true ? "" : propExtra) +
