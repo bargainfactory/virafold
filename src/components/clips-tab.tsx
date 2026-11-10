@@ -725,7 +725,10 @@ export default function ClipsTab({
   const hasActive = clips.some((c) => c.status === "queued" || c.status === "rendering");
   useEffect(() => {
     if (!hasActive) return;
-    const iv = setInterval(load, 5000);
+    // 15s: progress only changes per finished segment, and a multi-hour
+    // render with an open dashboard at 5s was 720 dynamic hits/hour on the
+    // box exactly while it is busiest.
+    const iv = setInterval(load, 15000);
     return () => clearInterval(iv);
   }, [hasActive, load]);
 

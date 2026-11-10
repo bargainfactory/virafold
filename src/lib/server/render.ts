@@ -754,6 +754,14 @@ export interface FilmPlan {
 
 /** Output canvas for a plan — vertical Short or widescreen feature. */
 function planResOf(plan: FilmPlan): PlayRes {
+  // RENDER_DRAFT_RES=1: the server renders draft-resolution segments (half
+  // size, quarter the pixel work) because the laptop GPU master rebuilds full
+  // HD from the painted frames anyway — the server mp4 is an interim preview
+  // until the master replaces it. Off by default: flip only while the GPU
+  // master agent is reliably online, or published files stay SD.
+  if (process.env.RENDER_DRAFT_RES === "1") {
+    return plan.wide ? { w: 960, h: 540 } : { w: 540, h: 960 };
+  }
   return plan.wide ? { w: 1920, h: 1080 } : { w: 1080, h: 1920 };
 }
 
@@ -785,8 +793,17 @@ export const CREEP_RE = /\b(breathing in the dark|golden eyes|crept|creeping|sil
 
 function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string {
   const W = R.w, H = R.h;
-  const OW = 2 * Math.round((W * 1.08) / 2);
-  const OH = 2 * Math.round((H * 1.08) / 2);
+  // The 8% oversized canvas exists ONLY for moves that use its margin: the
+  // tension tilt, the impact jolt, and the edge-travelling pans (shots 0/4).
+  // Centered push/pull/rise moves render at final size — zoompan rescales its
+  // input EVERY output frame, so the 16.6% extra pixels were pure overhead.
+  const shotPre = b.i % 5;
+  const needsMargin =
+    shotPre === 0 || shotPre === 4 ||
+    (mood === "tension" && (shotPre === 1 || shotPre === 2)) ||
+    IMPACT_RE.test(b.text);
+  const OW = needsMargin ? 2 * Math.round((W * 1.08) / 2) : W;
+  const OH = needsMargin ? 2 * Math.round((H * 1.08) / 2) : H;
   const hold = Math.min(15, Math.floor(frames / 4));
   const span = Math.max(1, frames - 1 - hold);
   const P = `min(1,max(0,(on-${hold})/${span}))`;
@@ -828,8 +845,10 @@ function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
       : "";
   const jolt = IMPACT_RE.test(b.text)
     ? `crop=${W}:${H}:x='(iw-${W})/2+if(lt(n,12),9*sin(n*12.9),0)':y='(ih-${H})/2+if(lt(n,12),6*sin(n*17.3),0)'`
-    : `crop=${W}:${H}:x='(iw-${W})/2':y='(ih-${H})/2'`;
-  return `${scale2},${zp},${tilt}${jolt}`;
+    : needsMargin
+      ? `crop=${W}:${H}:x='(iw-${W})/2':y='(ih-${H})/2'`
+      : ""; // already at final size — no crop pass needed
+  return [scale2, zp, tilt.replace(/,$/, ""), jolt].filter(Boolean).join(",");
 }
 
 /**
@@ -842,17 +861,17 @@ function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
  */
 function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string {
   const W = R.w, H = R.h;
-  const OW = 2 * Math.round((W * 1.08) / 2);
-  const OH = 2 * Math.round((H * 1.08) / 2);
-  const scale2 = `scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH}`;
-  const centerCrop = `crop=${W}:${H}:x='(iw-${W})/2':y='(ih-${H})/2'`;
+  // All v3 moves are perfectly centered — render at final size (no oversize
+  // canvas, no crop pass): zoompan rescales its input every output frame, so
+  // the old 1.08x canvas cost 16.6% extra pixels for margin nothing used.
+  const scale2 = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`;
   const t = b.text || "";
   const gag = b.frame === true && !b.song && /[!?]["']?\s*$/.test(t.trim()) && t.length < 90;
 
   if (gag) {
     // Crash zoom: a fast comedic punch-in over 8 frames, then hold the look.
-    const zp = `zoompan=z='if(lt(on,8),1+0.16*on/8,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${OW}x${OH}:fps=30`;
-    return `${scale2},${zp},${centerCrop}`;
+    const zp = `zoompan=z='if(lt(on,8),1+0.16*on/8,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
+    return `${scale2},${zp}`;
   }
   if (REACTION_RE.test(t)) {
     // Spielberg push-in: slow, committed, onto the realization.
@@ -860,21 +879,21 @@ function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
     const span = Math.max(1, frames - 1 - hold);
     const P = `min(1,max(0,(on-${hold})/${span}))`;
     const E = `(${P}*${P}*(3-2*${P}))`;
-    const zp = `zoompan=z='1+0.20*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${OW}x${OH}:fps=30`;
-    return `${scale2},${zp},${centerCrop}`;
+    const zp = `zoompan=z='1+0.20*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
+    return `${scale2},${zp}`;
   }
   if (REVEAL_RE.test(t)) {
     // Pull-back reveal: tight on the small thing, widening into the scale.
     const span = Math.max(1, frames - 1);
     const P = `min(1,on/${span})`;
     const E = `(${P}*${P}*(3-2*${P}))`;
-    const zp = `zoompan=z='1.22-0.22*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${OW}x${OH}:fps=30`;
-    return `${scale2},${zp},${centerCrop}`;
+    const zp = `zoompan=z='1.22-0.22*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
+    return `${scale2},${zp}`;
   }
   if ((mood === "night" || mood === "tension" || mood === "storm") && frames > 200 && (CREEP_RE.test(t) || VULNERABLE_RE.test(t))) {
     // The imperceptible creep: so slow a child only feels it.
-    const zp = `zoompan=z='1+0.035*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${OW}x${OH}:fps=30`;
-    return `${scale2},${zp},${centerCrop}`;
+    const zp = `zoompan=z='1+0.035*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
+    return `${scale2},${zp}`;
   }
   return cameraV2(b, frames, R, mood);
 }
@@ -956,7 +975,9 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
       const OW = 2 * Math.round((R.w * 1.08) / 2);
       const OH = 2 * Math.round((R.h * 1.08) / 2);
       fc =
-        `[0:v]scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH},fps=30,` +
+        // fps BEFORE scale: a 60fps source would otherwise scale every frame
+        // and throw half away.
+        `[0:v]fps=30,scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH},` +
         `crop=${R.w}:${R.h}:x='if(lt(n,6),(iw-${R.w})*(1-n/6),(iw-${R.w})/2)':y='(ih-${R.h})/2',` +
         `${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else {
@@ -964,7 +985,8 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
       // frames before the scene forms — a 0.55s fade-in hides it without
       // moving the audio a millisecond (lipsync stays intact).
       const speakFade = b.kind === "speak" ? "fade=t=in:d=0.55," : "";
-      fc = `[0:v]${scale},fps=30,${speedFx}${speakFade}${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
+      // fps BEFORE scale — see whip-slide note above.
+      fc = `[0:v]fps=30,${scale},${speedFx}${speakFade}${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
     }
   } else if (b.kind === "image" || b.kind === "arch") {
     inputs = ["-i", b.file];
@@ -980,19 +1002,19 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
         `:x='(iw-iw/zoom)*(${Math.max(0, Math.min(1, k.x0)).toFixed(3)}+${(Math.max(0, Math.min(1, k.x1)) - Math.max(0, Math.min(1, k.x0))).toFixed(4)}*on/${frames})'` +
         `:y='(ih-ih/zoom)*(${Math.max(0, Math.min(1, k.y0)).toFixed(3)}+${(Math.max(0, Math.min(1, k.y1)) - Math.max(0, Math.min(1, k.y0))).toFixed(4)}*on/${frames})'` +
         `:d=${frames}:s=${R.w}x${R.h}:fps=30`;
-      fc = `[0:v]${kb},${look}vignette=PI/5,noise=alls=5:allf=t,${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${kb},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v3") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,noise=alls=5:allf=t,${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v2") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,noise=alls=5:allf=t,${fades},setsar=1,ass=${assName}[v]`;
+      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
     } else {
       const zoom =
         b.i % 2 === 0
           ? `zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=${R.w}x${R.h}:fps=30`
           : `zoompan=z='if(eq(on,1),1.12,max(zoom-0.0012,1.0))':d=${frames}:s=${R.w}x${R.h}:fps=30`;
-      fc = `[0:v]${scale},${zoom},${look}vignette=PI/5,noise=alls=5:allf=t,${fades},setsar=1,ass=${assName}[v]`;
+      fc = `[0:v]${scale},${zoom},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
     }
   } else {
     inputs = ["-loop", "1", "-t", (dur + 0.3).toFixed(2), "-framerate", "30", "-i", b.file];
@@ -1003,7 +1025,7 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
   const res = await run(
     "ffmpeg",
     ["-y", ...inputs, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames),
-     "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-an",
+     "-c:v", "libx264", "-preset", "superfast", "-crf", "22", "-pix_fmt", "yuv420p", "-an",
      `seg_${b.i}.mp4`],
     planDir
   );
@@ -1066,7 +1088,7 @@ export async function makeFilmCards(
     const small = Math.round(big * 0.45);
     const lead = 3.5, tail = 4.5;
     const common = [
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-an",
+      "-c:v", "libx264", "-preset", "superfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-an",
     ];
     // Cast-art open: when the render built a cast sheet, the title card plays
     // over the heroes themselves — blurred and dimmed so the type still reads —
@@ -1085,9 +1107,10 @@ export async function makeFilmCards(
        (sheet
          ? // Supersampled with lanczos: the cast sheet is smaller than the
            // frame, and zoompan on a bilinear upscale pixelates the opening —
-           // work at 2x and lanczos back down so the first shot is sharp.
-           `scale=${R.w * 2}:${R.h * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${R.w * 2}:${R.h * 2},boxblur=8,` +
-           `zoompan=z='min(1.10,1+0.0011*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${R.w * 2}x${R.h * 2}:fps=30,` +
+           // work at 1.5x and lanczos back down (sharpness holds; 2x cost 4x
+           // the pixel work of final size, 1.5x costs 2.25x).
+           `scale=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)}:force_original_aspect_ratio=increase:flags=lanczos,crop=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)},boxblur=8,` +
+           `zoompan=z='min(1.10,1+0.0011*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${Math.round(R.w * 1.5)}x${Math.round(R.h * 1.5)}:fps=30,` +
            `scale=${R.w}:${R.h}:flags=lanczos,` +
            `eq=brightness='-0.42+0.04*sin(2*PI*t/2.2)':saturation=0.8,`
          : "") +
@@ -1173,10 +1196,10 @@ export async function makeHook(
       "ffmpeg",
       ["-y", "-loop", "1", "-t", hookDur.toFixed(2), "-i", hero.file,
        "-vf",
-       `scale=${R.w * 2}:${R.h * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${R.w * 2}:${R.h * 2},` +
-       `zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${R.w * 2}x${R.h * 2}:fps=30,` +
+       `scale=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)}:force_original_aspect_ratio=increase:flags=lanczos,crop=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)},` +
+       `zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${Math.round(R.w * 1.5)}x${Math.round(R.h * 1.5)}:fps=30,` +
        `scale=${R.w}:${R.h}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
-       "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-an",
+       "-c:v", "libx264", "-preset", "superfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-an",
        "hook.mp4"],
       planDir
     );
@@ -1195,12 +1218,9 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
     ...(plan.endCard ? [plan.endCard] : []),
   ];
   fs.writeFileSync(path.join(planDir, "list.txt"), files.map((f) => `file '${f}'`).join("\n"), "utf8");
-  const cat = await run(
-    "ffmpeg",
-    ["-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy", "silent.mp4"],
-    planDir
-  );
-  if (cat.code !== 0) throw new Error(`splice concat failed: ${cat.err.slice(-200)}`);
+  // Single pass: the mux below reads the concat list directly (-f concat as
+  // input 0, video stream-copied). The old flow wrote silent.mp4 then read it
+  // straight back — two whole-film disk passes per feature on a shared VPS.
 
   const lead = plan.lead ?? 0;
   const tail = plan.tail ?? 0;
@@ -1219,7 +1239,7 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
     duck: clamp(plan.mix?.duck, 1, 12, 6),
   };
 
-  const args = ["-y", "-i", "silent.mp4", "-i", plan.voiceFile,
+  const args = ["-y", "-f", "concat", "-safe", "0", "-i", "list.txt", "-i", plan.voiceFile,
     "-f", "lavfi", "-t", String(total),
     "-i", "anoisesrc=colour=brown:sample_rate=44100,lowpass=f=300"];
   let fc: string;
@@ -3397,6 +3417,9 @@ export function kickRenderWorker(): void {
   (async () => {
     try {
       for (;;) {
+        // Cheap check first: an empty queue costs one SELECT and we're out —
+        // the statfs disk guard below only runs when there is actual work.
+        if (!listQueuedClips()[0]) break;
         // Disk guard: a render onto a full disk produces a truncated mp4 that
         // ffmpeg may not even flag. Leave the queue intact (jobs retry next
         // tick once space returns) and alert admins instead of failing jobs.

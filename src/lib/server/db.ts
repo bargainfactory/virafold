@@ -2157,7 +2157,11 @@ export function listPublishedWithExternalId(): (ScheduledPost & { userEmail: str
   return (
     getDb()
       .prepare(
-        "SELECT * FROM scheduled_posts WHERE status = 'published' AND external_id IS NOT NULL"
+        // 30-day window: metrics ingestion re-polls every row returned here
+        // each 6h forever; without a cutoff the scan grows unbounded as the
+        // catalog publishes, and old posts crowd fresh ones out of the
+        // per-pass API batch caps.
+        "SELECT * FROM scheduled_posts WHERE status = 'published' AND external_id IS NOT NULL AND scheduled_at >= datetime('now','-30 days')"
       )
       .all() as Record<string, unknown>[]
   ).map((row) => ({ ...mapScheduled(row), userEmail: row.user_email as string }));

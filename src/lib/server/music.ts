@@ -468,8 +468,15 @@ const SOUNDFONTS = [
 function sh(cmd: string, args: string[], cwd?: string): Promise<number> {
   return new Promise((resolve) => {
     const p = spawn(cmd, args, { cwd, stdio: "ignore" });
-    p.on("error", () => resolve(-1));
-    p.on("close", (code) => resolve(code ?? -1));
+    // Hard timeout: a hung child here once burned 5.5 CPU-hours (a fluidsynth
+    // that never reached end-of-input) AND wedged the awaiting render, since
+    // this promise only settled on 'close'. No cue or synth pass has any
+    // business running two minutes.
+    const killer = setTimeout(() => {
+      try { p.kill("SIGKILL"); } catch { /* already gone */ }
+    }, 120_000);
+    p.on("error", () => { clearTimeout(killer); resolve(-1); });
+    p.on("close", (code) => { clearTimeout(killer); resolve(code ?? -1); });
   });
 }
 

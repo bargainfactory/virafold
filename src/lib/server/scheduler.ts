@@ -473,15 +473,21 @@ export function startScheduler(): void {
     publishDuePosts().catch(() => {
       /* a bad tick must never kill the interval */
     });
-    try {
-      kickRenderWorker();
-    } catch {
-      /* render worker is best-effort */
-    }
-    try {
-      kickSiteAuditWorker();
-    } catch {
-      /* audit worker is best-effort */
+    // Crash-recovery nets only: every enqueue route already kicks its worker
+    // directly, so the periodic kick exists just to resurrect work after a
+    // process restart. Every 5 minutes is plenty — the per-minute
+    // statfs+SELECT was idle heat on a 1-vCPU box.
+    if (tick % 5 === 1) {
+      try {
+        kickRenderWorker();
+      } catch {
+        /* render worker is best-effort */
+      }
+      try {
+        kickSiteAuditWorker();
+      } catch {
+        /* audit worker is best-effort */
+      }
     }
     if (tick % METRICS_EVERY_TICKS === 0) {
       ingestMetrics().catch(() => {});
