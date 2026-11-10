@@ -84,21 +84,19 @@ export async function POST(
   // 400s retried with backoff.
   const bak = path.join(dir, `beat${beat}.user.bak.png`);
   if (!fs.existsSync(bak)) fs.copyFileSync(src, bak);
-  const framesDir = path.join(process.cwd(), "data", "renders", "frames");
-  fs.mkdirSync(framesDir, { recursive: true });
-  const origin = process.env.PUBLIC_ORIGIN || "https://virafold.ai";
   const prompt =
     `${instruction}. Keep the hand-painted illustration style, composition, lighting, colors and every other element exactly identical. No text or letters anywhere.`;
+  // The source frame ships inline as a data URL: xAI's downloader kept timing
+  // out against this box under render load (image_download_interrupted on
+  // every attempt), and inlining removes the fetch-back entirely.
+  const dataUrl = `data:image/png;base64,${fs.readFileSync(bak).toString("base64")}`;
   let painted = false;
   for (let a = 1; a <= 3 && !painted; a++) {
-    const t = crypto.randomBytes(16).toString("hex");
-    const tf = path.join(framesDir, `${t}.png`);
-    fs.copyFileSync(bak, tf);
     try {
       const r = await fetch("https://api.x.ai/v1/images/edits", {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, image: { url: `${origin}/api/frames/${t}` } }),
+        body: JSON.stringify({ prompt, image: { url: dataUrl } }),
         signal: AbortSignal.timeout(120_000),
       });
       if (!r.ok) continue;
@@ -112,8 +110,6 @@ export async function POST(
       }
     } catch {
       /* transient — retry */
-    } finally {
-      fs.rmSync(tf, { force: true });
     }
   }
   if (!painted) return NextResponse.json({ error: "The repaint did not take — try rephrasing" }, { status: 502 });
