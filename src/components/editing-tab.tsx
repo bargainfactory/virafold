@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
+import { orderEpisodes } from "@/lib/clip-order";
 import CuttingRoom from "@/components/cutting-room";
 import { Clock, Loader2, Scissors } from "lucide-react";
 
@@ -33,9 +34,12 @@ export default function EditingTab() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d?.clips) return;
+        // Same order as the Clips tab: a season's episodes together, E01 first.
         setClips(
-          (d.clips as EditableClip[]).filter(
-            (c) => c.status === "ready" && Boolean(c.hasPlan)
+          orderEpisodes(
+            (d.clips as EditableClip[]).filter(
+              (c) => c.status === "ready" && Boolean(c.hasPlan)
+            )
           )
         );
       })

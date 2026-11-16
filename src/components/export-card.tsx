@@ -9,12 +9,14 @@
 import { useEffect, useState } from "react";
 import { Download, FileJson, FileText, HardDrive } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { orderEpisodes } from "@/lib/clip-order";
 
 interface ClipLite {
   id: string;
   title: string;
   kind: string;
   status: string;
+  lang?: string | null;
 }
 
 export default function ExportCard() {
@@ -26,8 +28,9 @@ export default function ExportCard() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!d?.clips) return;
+        // Same order as the Clips tab: a season's episodes together, E01 first.
         setVideos(
-          (d.clips as ClipLite[]).filter((c) => c.status === "ready")
+          orderEpisodes((d.clips as ClipLite[]).filter((c) => c.status === "ready"))
         );
       })
       .catch(() => {});

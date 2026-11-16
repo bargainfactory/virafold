@@ -10,6 +10,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useApp } from "@/lib/context";
 import { useTranslation } from "@/lib/i18n";
+import { orderEpisodes } from "@/lib/clip-order";
 import {
   useConnections,
   isConnected,
@@ -968,7 +969,9 @@ export default function ClipsTab({
   const projClips = clips.filter(
     (c) => c.kind !== "script" && c.kind !== "ambient" && (!selProject || c.projectId === selProject)
   );
-  const svClips = clips.filter((c) => c.kind === "script" || c.kind === "caption");
+  // Newest first as the server sends them - except that the episodes of a
+  // season stay together, in episode order (see lib/clip-order.ts).
+  const svClips = orderEpisodes(clips.filter((c) => c.kind === "script" || c.kind === "caption"));
   const ambClips = clips.filter((c) => c.kind === "ambient");
 
   // Caption-only render of the selected project's full source video.
