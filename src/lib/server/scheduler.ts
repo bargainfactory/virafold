@@ -35,6 +35,7 @@ import {
   listUsersDueBrief,
   markAbGroupDecided,
   requeueStuckRenders,
+  requeueStuckRestorations,
   setLastBriefAt,
   setPostVerified,
   setScheduledExternalId,
@@ -45,6 +46,7 @@ import {
 import { deliverPost, deliverVideo, freshToken } from "./connect";
 import { kickRenderWorker } from "./render";
 import { kickSiteAuditWorker } from "./site-audit";
+import { kickRestoreWorker } from "./restore";
 import { sendEmail, emailConfigured } from "./email";
 import { resolveField } from "./integrations";
 
@@ -480,6 +482,7 @@ export function startScheduler(): void {
   // Renders interrupted by a restart go back in the queue.
   try {
     requeueStuckRenders();
+    requeueStuckRestorations();
   } catch {
     /* table may not exist yet on very first boot */
   }
@@ -504,6 +507,11 @@ export function startScheduler(): void {
         kickSiteAuditWorker();
       } catch {
         /* audit worker is best-effort */
+      }
+      try {
+        kickRestoreWorker();
+      } catch {
+        /* restore worker is best-effort */
       }
     }
     if (tick % METRICS_EVERY_TICKS === 0) {

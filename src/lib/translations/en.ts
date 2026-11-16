@@ -1,6 +1,7 @@
 export const en: Record<string, string> = {
   // Nav
   "nav.services": "Product",
+  "nav.restore": "Photo Restore",
   "nav.portfolio": "Examples",
   "nav.howItWorks": "How It Works",
   "nav.pricing": "Pricing",
@@ -243,6 +244,8 @@ export const en: Record<string, string> = {
 
   // Success Stories
   "stories.title1": "Creator",
+  "stories.bandTitle": "What the engine delivers",
+  "stories.bandDesc": "Measured on the product today — capabilities, not testimonials.",
   "stories.title2": "Success Stories",
   "stories.description": "Real creators, real numbers, real growth — all powered by AI content repurposing.",
   "stories.creatorsServed": "Creators Served",

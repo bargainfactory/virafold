@@ -323,6 +323,19 @@ export function getDb(): DatabaseSync {
       created_at   TEXT NOT NULL,
       completed_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS restorations (
+      id           TEXT PRIMARY KEY,
+      user_email   TEXT NOT NULL,
+      status       TEXT NOT NULL DEFAULT 'queued',
+      colorize     INTEGER NOT NULL DEFAULT 0,
+      note         TEXT,
+      likeness     INTEGER,
+      qa           TEXT,
+      provenance   TEXT,
+      error        TEXT,
+      created_at   TEXT NOT NULL,
+      completed_at TEXT
+    );
     CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_email);
     CREATE INDEX IF NOT EXISTS idx_assets_user ON assets(user_email);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_email);
@@ -354,6 +367,8 @@ export function getDb(): DatabaseSync {
     "ALTER TABLE projects ADD COLUMN approve_token TEXT",
     "ALTER TABLE users ADD COLUMN audit_credits INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN bonus_projects INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN restore_credits INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE restorations ADD COLUMN kind TEXT NOT NULL DEFAULT 'restore'",
     "ALTER TABLE users ADD COLUMN report_brand TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE clips ADD COLUMN tight INTEGER NOT NULL DEFAULT 1",
     "ALTER TABLE assets ADD COLUMN flags TEXT",
@@ -3377,6 +3392,173 @@ export function updateSiteAudit(
   if (!sets.length) return;
   vals.push(id);
   getDb().prepare(`UPDATE site_audits SET ${sets.join(", ")} WHERE id = ?`).run(...(vals as never[]));
+}
+
+// --- Photo restorations (the faithful-repair product) ---
+
+export interface RestorationRow {
+  id: string;
+  userEmail: string;
+  /** queued → processing → ready | rejected (likeness gate refused) | failed */
+  status: "queued" | "processing" | "ready" | "rejected" | "failed";
+  /** 'restore' repairs a damaged photo; 'headshot' makes a certified 4-style set. */
+  kind: "restore" | "headshot";
+  colorize: boolean;
+  note: string | null;
+  /** 0–100 likeness score from the identity gate; null until judged. */
+  likeness: number | null;
+  qa: string | null; // JSON fidelity report
+  provenance: string | null; // JSON signed manifest
+  error: string | null;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function rowToRestoration(r: any): RestorationRow {
+  return {
+    id: r.id,
+    userEmail: r.user_email,
+    status: r.status,
+    kind: r.kind === "headshot" ? "headshot" : "restore",
+    colorize: Boolean(r.colorize),
+    note: r.note ?? null,
+    likeness: r.likeness ?? null,
+    qa: r.qa ?? null,
+    provenance: r.provenance ?? null,
+    error: r.error ?? null,
+    createdAt: r.created_at,
+    completedAt: r.completed_at ?? null,
+  };
+}
+
+export function insertRestoration(
+  email: string,
+  id: string,
+  opts: { colorize?: boolean; note?: string; kind?: "restore" | "headshot" } = {}
+): void {
+  getDb()
+    .prepare(
+      `INSERT INTO restorations (id, user_email, status, kind, colorize, note, created_at)
+       VALUES (?, ?, 'queued', ?, ?, ?, ?)`
+    )
+    .run(
+      id,
+      email.toLowerCase(),
+      opts.kind === "headshot" ? "headshot" : "restore",
+      opts.colorize ? 1 : 0,
+      opts.note ?? null,
+      new Date().toISOString()
+    );
+}
+
+export function getRestoration(email: string, id: string): RestorationRow | null {
+  const r = getDb()
+    .prepare("SELECT * FROM restorations WHERE id = ? AND user_email = ?")
+    .get(id, email.toLowerCase());
+  return r ? rowToRestoration(r) : null;
+}
+
+export function getRestorationById(id: string): RestorationRow | null {
+  const r = getDb().prepare("SELECT * FROM restorations WHERE id = ?").get(id);
+  return r ? rowToRestoration(r) : null;
+}
+
+export function listQueuedRestorations(): RestorationRow[] {
+  return (
+    getDb()
+      .prepare("SELECT * FROM restorations WHERE status = 'queued' ORDER BY created_at")
+      .all() as unknown[]
+  ).map(rowToRestoration);
+}
+
+export function listRestorations(email: string): RestorationRow[] {
+  return (
+    getDb()
+      .prepare(
+        "SELECT * FROM restorations WHERE user_email = ? ORDER BY created_at DESC LIMIT 50"
+      )
+      .all(email.toLowerCase()) as unknown[]
+  ).map(rowToRestoration);
+}
+
+export function updateRestoration(
+  id: string,
+  fields: {
+    status?: RestorationRow["status"];
+    likeness?: number;
+    qa?: string;
+    provenance?: string;
+    error?: string | null;
+    completedAt?: string;
+  }
+): void {
+  const sets: string[] = [];
+  const vals: unknown[] = [];
+  if (fields.status !== undefined) { sets.push("status = ?"); vals.push(fields.status); }
+  if (fields.likeness !== undefined) { sets.push("likeness = ?"); vals.push(fields.likeness); }
+  if (fields.qa !== undefined) { sets.push("qa = ?"); vals.push(fields.qa); }
+  if (fields.provenance !== undefined) { sets.push("provenance = ?"); vals.push(fields.provenance); }
+  if (fields.error !== undefined) { sets.push("error = ?"); vals.push(fields.error); }
+  if (fields.completedAt !== undefined) { sets.push("completed_at = ?"); vals.push(fields.completedAt); }
+  if (!sets.length) return;
+  vals.push(id);
+  getDb().prepare(`UPDATE restorations SET ${sets.join(", ")} WHERE id = ?`).run(...(vals as never[]));
+}
+
+/** Startup recovery: a crash mid-restore leaves 'processing' rows nobody owns. */
+export function requeueStuckRestorations(): void {
+  getDb()
+    .prepare("UPDATE restorations SET status = 'queued' WHERE status = 'processing'")
+    .run();
+}
+
+/** Atomically requeue a finished job (redo). Returns false if it was already
+ *  in flight — the caller must then refund the credit it consumed. */
+export function requeueRestoration(email: string, id: string): boolean {
+  const res = getDb()
+    .prepare(
+      `UPDATE restorations SET status = 'queued', error = NULL, qa = NULL,
+         likeness = NULL, provenance = NULL, completed_at = NULL
+       WHERE id = ? AND user_email = ? AND status IN ('ready','rejected','failed')`
+    )
+    .run(id, email.toLowerCase());
+  return Number(res.changes) > 0;
+}
+
+/** How many of this user's jobs the fidelity gate rejected in the window —
+ *  the refund-abuse throttle reads this. */
+export function countRecentRejections(email: string, windowMs: number): number {
+  const since = new Date(Date.now() - windowMs).toISOString();
+  const r = getDb()
+    .prepare(
+      "SELECT COUNT(*) AS n FROM restorations WHERE user_email = ? AND status = 'rejected' AND completed_at >= ?"
+    )
+    .get(email.toLowerCase(), since) as { n: number } | undefined;
+  return r?.n ?? 0;
+}
+
+export function getRestoreCredits(email: string): number {
+  const r = getDb()
+    .prepare("SELECT restore_credits FROM users WHERE email = ?")
+    .get(email.toLowerCase()) as { restore_credits: number } | undefined;
+  return r?.restore_credits ?? 0;
+}
+
+export function addRestoreCredits(email: string, n: number): void {
+  getDb()
+    .prepare("UPDATE users SET restore_credits = restore_credits + ? WHERE email = ?")
+    .run(n, email.toLowerCase());
+}
+
+/** Atomic decrement-if-positive — the same metering pattern as audit credits. */
+export function consumeRestoreCredit(email: string): boolean {
+  const res = getDb()
+    .prepare(
+      "UPDATE users SET restore_credits = restore_credits - 1 WHERE email = ? AND restore_credits > 0"
+    )
+    .run(email.toLowerCase());
+  return Number(res.changes) > 0;
 }
 
 // --- On-demand content translation cache ---

@@ -20,13 +20,38 @@ const PACKS: Record<string, { name: string; description: string; cents: number }
     description: "One bonus project: one episode → clips, chapters, notes, newsletter",
     cents: 2900,
   },
+  restoreSingle: {
+    name: "Faithful Photo Restoration",
+    description: "1 photo restoration with likeness check and signed fidelity record",
+    cents: 900,
+  },
+  restorePack10: {
+    name: "Photo Restoration — Family Pack",
+    description: "10 photo restorations with likeness checks and signed fidelity records",
+    cents: 4900,
+  },
+  restorePack50: {
+    name: "Photo Restoration — Archive Pack",
+    description: "50 photo restorations — for scanning projects and whole shoeboxes",
+    cents: 14900,
+  },
+};
+
+const RESTORE_GRANTS: Record<string, number> = {
+  restoreSingle: 1,
+  restorePack10: 10,
+  restorePack50: 50,
 };
 
 /** Current balances, so the UI can show what a signed-in user already owns. */
 export async function GET() {
   const user = await getRealSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  return NextResponse.json(getUserCredits(user.email));
+  const { getRestoreCredits } = await import("@/lib/server/db");
+  return NextResponse.json({
+    ...getUserCredits(user.email),
+    restoreCredits: getRestoreCredits(user.email),
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -55,7 +80,10 @@ export async function POST(req: NextRequest) {
   // before and after Stripe goes live.
   if (isAdminEmail(user.email)) {
     if (packId === "auditPack") addAuditCredits(user.email, 10);
-    else addBonusProjects(user.email, 1);
+    else if (RESTORE_GRANTS[packId]) {
+      const { addRestoreCredits } = await import("@/lib/server/db");
+      addRestoreCredits(user.email, RESTORE_GRANTS[packId]);
+    } else addBonusProjects(user.email, 1);
     insertAudit(user.email, "pack.operator", packId);
     return NextResponse.json({ granted: true, operator: true }, { status: 201 });
   }
@@ -69,8 +97,8 @@ export async function POST(req: NextRequest) {
   const params = new URLSearchParams({
     mode: "payment",
     customer_email: user.email,
-    success_url: `${origin}/dashboard`,
-    cancel_url: `${origin}/#pricing`,
+    success_url: RESTORE_GRANTS[packId] ? `${origin}/restore` : `${origin}/dashboard`,
+    cancel_url: RESTORE_GRANTS[packId] ? `${origin}/restore` : `${origin}/#pricing`,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(pack.cents),

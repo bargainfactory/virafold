@@ -112,6 +112,23 @@ export async function POST(req: NextRequest) {
         type: "success",
       });
       insertAudit("stripe-webhook", "pack.audit10", email);
+    } else if (
+      email &&
+      (pack === "restoreSingle" || pack === "restorePack10" || pack === "restorePack50")
+    ) {
+      const grants = { restoreSingle: 1, restorePack10: 10, restorePack50: 50 } as const;
+      const n = grants[pack as keyof typeof grants];
+      const { addRestoreCredits } = await import("@/lib/server/db");
+      addRestoreCredits(email, n);
+      insertNotification(email, {
+        id: `n-${crypto.randomUUID()}`,
+        title: "Restoration credits added",
+        message: `${n} photo restoration${n > 1 ? "s" : ""} ready to use — every one is likeness-checked before delivery.`,
+        time: "Just now",
+        read: false,
+        type: "success",
+      });
+      insertAudit("stripe-webhook", `pack.${pack}`, email);
     } else if (email && pack === "episodeKit") {
       const { addBonusProjects } = await import("@/lib/server/db");
       addBonusProjects(email, 1);

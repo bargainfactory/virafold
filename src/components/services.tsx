@@ -25,7 +25,7 @@ export default function Services() {
       description: t("services.youtubeDesc"),
       stats: "3+ script variants per idea",
       href: "/create/youtube-shorts",
-      color: "from-red-500 to-red-600",
+      color: "text-red-400",
     },
     {
       icon: Music,
@@ -33,7 +33,7 @@ export default function Services() {
       description: t("services.tiktokDesc"),
       stats: "Hook-first, sub-60s scripts",
       href: "/create/tiktok",
-      color: "from-cyan-400 to-cyan-500",
+      color: "text-cyan-400",
     },
     {
       icon: Briefcase,
@@ -41,7 +41,7 @@ export default function Services() {
       description: t("services.linkedinDesc"),
       stats: "Hook + takeaways structure",
       href: "/create/linkedin",
-      color: "from-blue-500 to-blue-600",
+      color: "text-blue-400",
     },
     {
       icon: Mail,
@@ -49,7 +49,7 @@ export default function Services() {
       description: t("services.emailDesc"),
       stats: "Full edition per upload",
       href: "/create/newsletter",
-      color: "from-neon-purple to-neon-purple-light",
+      color: "text-neon-purple",
     },
     {
       icon: MessageSquare,
@@ -57,7 +57,7 @@ export default function Services() {
       description: t("services.threadsDesc"),
       stats: "8–10 tweets, hook-first",
       href: "/create/thread",
-      color: "from-sky-400 to-sky-500",
+      color: "text-sky-400",
     },
     {
       icon: LayoutGrid,
@@ -65,7 +65,7 @@ export default function Services() {
       description: t("services.carouselDesc"),
       stats: "9 slides, ready to design",
       href: "/create/carousel",
-      color: "from-pink-500 to-pink-600",
+      color: "text-pink-400",
     },
   ];
 
@@ -99,10 +99,8 @@ export default function Services() {
                 href={service.href}
                 className="group block h-full bg-cyber-card border border-cyber-border rounded-2xl p-6 card-hover hover:border-neon-purple/50 transition-colors"
               >
-                <div
-                  className={`w-12 h-12 rounded-xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-4`}
-                >
-                  <service.icon className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-xl bg-neon-purple/10 border border-cyber-border flex items-center justify-center mb-4">
+                  <service.icon className={`w-6 h-6 ${service.color}`} />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">
                   {service.title}

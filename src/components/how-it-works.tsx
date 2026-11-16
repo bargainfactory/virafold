@@ -135,8 +135,8 @@ export default function HowItWorks() {
             >
               <div className="shrink-0">
                 <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-purple to-electric-blue flex items-center justify-center">
-                    <step.icon className="w-6 h-6 text-white" />
+                  <div className="w-14 h-14 rounded-2xl bg-neon-purple/10 border border-neon-purple/30 flex items-center justify-center">
+                    <step.icon className="w-6 h-6 text-neon-purple" />
                   </div>
                   <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-background border-2 border-neon-purple flex items-center justify-center text-xs font-bold text-neon-purple">
                     {i + 1}

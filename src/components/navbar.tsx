@@ -20,6 +20,7 @@ export default function Navbar() {
     { href: "/product", label: t("nav.services") },
     { href: "/how-it-works", label: t("nav.howItWorks") },
     { href: "/examples", label: t("nav.portfolio") },
+    { href: "/restore", label: t("nav.restore") },
     { href: "/tools", label: t("footer.freeTools") },
     { href: "/pricing", label: t("nav.pricing") },
     { href: "/blog", label: t("nav.blog") },
@@ -129,6 +130,8 @@ export default function Navbar() {
 
           <button
             onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
             className="md:hidden p-2 text-cyber-muted"
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

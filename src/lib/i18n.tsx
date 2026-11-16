@@ -14,15 +14,21 @@ export { locales, type Locale, type LocaleInfo } from "./locales";
 import { locales, type Locale } from "./locales";
 
 type TranslationDict = Record<string, string>;
-type AllTranslations = Record<string, TranslationDict>;
+type AllTranslations = Partial<Record<string, TranslationDict>>;
 
-let translationsCache: AllTranslations | null = null;
+// Per-locale lazy loading: the old combined bundle shipped ~1.5MB of all 19
+// dictionaries to every visitor; now only the active locale's chunk downloads
+// (English is already in the main bundle and never fetches anything).
+const dictCache: AllTranslations = { en };
 
-async function loadTranslations(): Promise<AllTranslations> {
-  if (translationsCache) return translationsCache;
-  const mod = await import("./translations/all");
-  translationsCache = mod.translations;
-  return translationsCache;
+async function loadLocale(code: Locale): Promise<TranslationDict> {
+  const cached = dictCache[code];
+  if (cached) return cached;
+  const mod = (await import(`./translations/${code}`)) as Record<string, TranslationDict>;
+  // Each locale file exports its dict under its own name (zh-TW → zhTW).
+  const dict = mod[code.replace("-", "")] ?? Object.values(mod)[0];
+  dictCache[code] = dict;
+  return dict;
 }
 
 interface I18nContextValue {
@@ -53,35 +59,46 @@ export function I18nProvider({
   initialDict?: TranslationDict;
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale ?? "en");
-  const [translations, setTranslations] = useState<AllTranslations | null>(
-    initialLocale && initialDict
-      ? ({ [initialLocale]: initialDict } as AllTranslations)
-      : null
+  const [translations, setTranslations] = useState<AllTranslations>(() =>
+    initialLocale && initialDict ? { en, [initialLocale]: initialDict } : { en }
   );
 
   useEffect(() => {
     const saved = localStorage.getItem("ef_locale") as Locale | null;
-    // Apply the saved locale inside the async callback (not synchronously in
-    // the effect body) so React doesn't flag a cascading-render setState.
-    loadTranslations().then((tr) => {
-      setTranslations(tr);
-      if (saved && locales.some((l) => l.code === saved)) {
+    if (!saved || saved === locale || !locales.some((l) => l.code === saved)) return;
+    // Switch only after the dictionary arrives — no raw-key flash. Applied in
+    // the async callback so React doesn't flag a cascading-render setState.
+    loadLocale(saved)
+      .then((dict) => {
+        setTranslations((prev) => ({ ...prev, [saved]: dict }));
         setLocaleState(saved);
-      }
-    });
+      })
+      // A stale chunk URL after a redeploy must not kill the switcher —
+      // switch anyway and let t() fall back to English until a reload.
+      .catch(() => setLocaleState(saved));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
+    // The root-layout provider (no initialLocale, still at "en") must not
+    // clobber the lang/dir a nested locale-routed provider already applied —
+    // child effects run first, so without this guard /ar ends up LTR.
+    if (!initialLocale && locale === "en" && document.documentElement.lang !== "en") return;
     const info = locales.find((l) => l.code === locale);
     if (info) {
       document.documentElement.dir = info.dir;
       document.documentElement.lang = locale;
     }
-  }, [locale]);
+  }, [locale, initialLocale]);
 
   const setLocale = useCallback((l: Locale) => {
-    setLocaleState(l);
     localStorage.setItem("ef_locale", l);
+    loadLocale(l)
+      .then((dict) => {
+        setTranslations((prev) => ({ ...prev, [l]: dict }));
+        setLocaleState(l);
+      })
+      .catch(() => setLocaleState(l));
   }, []);
 
   const t = useCallback(

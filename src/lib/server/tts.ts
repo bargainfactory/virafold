@@ -9,6 +9,11 @@ import { resolveField } from "./integrations";
 
 // ElevenLabs "Rachel" — a neutral, widely-liked narration voice.
 const ELEVENLABS_VOICE = "21m00Tcm4TlvDq8ikWAM";
+declare global {
+  // eslint-disable-next-line no-var
+  var __elQuotaDead: boolean | undefined;
+}
+
 const MAX_TTS_CHARS = 4800;
 
 /**
@@ -20,10 +25,56 @@ const MAX_TTS_CHARS = 4800;
  * engines get the tags stripped so they are never read aloud.
  */
 const EMOTION_TAG_RE =
-  /\[(whisper(?:s|ing)?|softly|gentl[ey]|excited(?:ly)?|awe|amazed|laughs?|laughing|giggles?|sighs?|sadly?|solemn(?:ly)?|serious(?:ly)?|urgent(?:ly)?|cheerful(?:ly)?|tender(?:ly)?|playful(?:ly)?|curious(?:ly)?|warm(?:ly)?|slowly|brightly)\]/gi;
-export const stripEmotionTags = (s: string) => s.replace(EMOTION_TAG_RE, " ").replace(/\s{2,}/g, " ").trim();
+  /\[(whisper(?:s|ing)?|softly|gentl[ey]|excited(?:ly)?|awe|amazed|laughs?|laughing|giggles?|sighs?|gasps?|exhales?|gulps?|sadly?|solemn(?:ly)?|serious(?:ly)?|urgent(?:ly)?|cheerful(?:ly)?|tender(?:ly)?|playful(?:ly)?|curious(?:ly)?|warm(?:ly)?|slowly|brightly)\]/gi;
 // A global regex is stateful under .test(); detection uses a fresh non-global copy.
 const EMOTION_TEST_RE = new RegExp(EMOTION_TAG_RE.source, "i");
+
+/**
+ * Bracketed cues are acting direction, never words — but only ElevenLabs'
+ * v3-family models PERFORM them. Every other engine, and EL's standard model,
+ * reads them aloud: "[warm giggle]" and "[taking her hand; a long breath]"
+ * shipped as spoken words (and burned-in captions) across all of Season 1.
+ * So cues are resolved at the synthesis boundary, never passed through raw:
+ * a cue that names a performable delivery collapses to its canonical tag
+ * (which routes the line to the expressive model); stage business is dropped.
+ * First match wins, so the specific sounds precede the broad moods.
+ */
+const CUE_MAP: [RegExp, string][] = [
+  [/\bwhisper|\bhush/i, "[whispers]"],
+  [/\bgiggl/i, "[giggles]"],
+  [/\blaugh|\bchuckl/i, "[laughs]"],
+  [/\bsigh|\bgroan/i, "[sighs]"],
+  [/\bgasp/i, "[gasps]"],
+  [/\bexhal/i, "[exhales]"],
+  [/\bgulp/i, "[gulps]"],
+  [/\bawed?\b|\bmarvel|\bamaz|\bstunned|\bastonish|\bbreathless|\bwonder(?!ing)/i, "[awe]"],
+  [/\bexcit|\bdelight|\bthrill|\beager|\bglee|\bjoy/i, "[excited]"],
+  [/\btender|\bloving/i, "[tenderly]"],
+  [/\bsad|\bsorrow|\bgrie|\baching|\bmourn|\bbroken|\btroubled/i, "[sadly]"],
+  [/\bsolemn|\bgrave|\breveren/i, "[solemnly]"],
+  [/\bserious|\bsober|\bfirm|\bstern/i, "[seriously]"],
+  [/\burgent|\balarm|\bafraid|\bscared|\bpanic/i, "[urgently]"],
+  [/\bplayful|\bteas|\bmischiev|\bcheek/i, "[playfully]"],
+  [/\bcheer|\bbright|\bbubbl|\bhappy|\bglad|\bgrin|\bsmil/i, "[cheerfully]"],
+  [/\bcurious|\bpuzzl|\bwondering|\bconfus/i, "[curious]"],
+  [/\bwarm/i, "[warmly]"],
+  [/\bsoft|\bquiet|\bgentl|\bhushed|\bmurmur|\blow\b|\bsmall\b|\btiny\b|\bbarely/i, "[softly]"],
+  [/\bslow/i, "[slowly]"],
+];
+export function normalizeCues(s: string): string {
+  return s
+    .replace(/\[\[[^\]]*\]\]/g, " ")
+    .replace(/\[([^[\]]*)\]/g, (tag: string, inner: string) => {
+      if (EMOTION_TEST_RE.test(tag)) return tag;
+      const hit = CUE_MAP.find(([re]) => re.test(inner));
+      return hit ? hit[1] : " ";
+    })
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+/** For engines that cannot perform cues: every bracketed cue is removed. */
+export const stripEmotionTags = (s: string) =>
+  s.replace(/\[\[[^\]]*\]\]/g, " ").replace(/\[[^[\]]*\]/g, " ").replace(/\s{2,}/g, " ").trim();
 
 /**
  * Pronunciation lexicon: biblical names every TTS engine reliably mangles,
@@ -137,6 +188,7 @@ export async function synthesizeSpeech(
       /* no per-voice settings configured */
     }
     if (elVoice) {
+      const elInput = normalizeCues(input);
       // A mapped character voice must NOT silently fall through to xAI: the
       // engine's names (luna/helix) are female xAI voices, so one 429 mid-film
       // used to flip a boy's line into a woman's voice with no trace. Retry
@@ -155,8 +207,8 @@ export async function synthesizeSpeech(
               // change is a deliberate act at a season boundary, never a
               // silent mid-season voice shift.
               body: JSON.stringify({
-                text: input,
-                model_id: EMOTION_TEST_RE.test(input)
+                text: elInput,
+                model_id: EMOTION_TEST_RE.test(elInput)
                   ? resolveField("voiceover", "elevenTagsModel") || "eleven_v3"
                   : resolveField("voiceover", "elevenModel") || "eleven_multilingual_v2",
                 // Per-character delivery: the voiceover integration's
@@ -175,6 +227,16 @@ export async function synthesizeSpeech(
             };
           }
           lastErr = `HTTP ${resp.status}`;
+          // A dead quota poisons EVERY subsequent line: without this flag the
+          // whole film silently ships on fallback voices (E03's "altered"
+          // voice of God was exactly this). The render loop checks the flag
+          // and halts cleanly instead.
+          if (resp.status === 401) {
+            try {
+              const body = await resp.text();
+              if (/quota_exceeded/.test(body)) globalThis.__elQuotaDead = true;
+            } catch { /* flag is best-effort */ }
+          }
           // Only transient statuses earn a retry; a 401/404 never will succeed.
           if (![429, 500, 502, 503, 504].includes(resp.status)) break;
         } catch (e) {

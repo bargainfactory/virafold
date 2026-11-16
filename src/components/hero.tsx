@@ -6,15 +6,15 @@ import { motion } from "framer-motion";
 import { BadgeCheck, Fingerprint, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import DemoModal from "@/components/demo-modal";
-import AuditTeaser from "@/components/audit-teaser";
-import WebsiteScoreTeaser from "@/components/website-score-teaser";
+import ServicesGlance from "@/components/services-glance";
 import TransformationVisual from "@/components/transformation-visual";
 import { track } from "@/lib/track";
 
 /**
- * Centered single-flow hero: promise → CTAs → honest trust chips → the free
- * audit as instant proof → the recording-to-assets transformation. One story,
- * top to bottom; no sample metrics, no unbacked claims.
+ * One-screen hero: promise → CTAs → honest trust chips → the recording-to-
+ * assets transformation as immediate proof. The headline block is static
+ * (no framer entrance) so the LCP element paints before hydration; the two
+ * lead-gen teasers moved to their own section further down the page.
  */
 export default function Hero() {
   const { t } = useTranslation();
@@ -35,21 +35,18 @@ export default function Hero() {
       </div>
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+        {/* Static block: this is the LCP — it must not wait for JS. */}
+        <div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neon-purple/10 border border-neon-purple/20 text-neon-purple text-sm mb-6">
             <Sparkles className="w-3.5 h-3.5" />
             {t("hero.badge")}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-5 max-w-3xl mx-auto">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] mb-5 max-w-4xl mx-auto [text-wrap:balance]">
             {t("hero.title1")}{" "}
             <span className="gradient-text">{t("hero.title2")}</span>
             <br />
-            <span className="text-fuchsia-400">{t("hero.title3")}</span>
+            {t("hero.title3")}
           </h1>
           <p className="text-lg text-cyber-muted max-w-2xl mx-auto mb-7">
             {t("hero.description")}
@@ -87,35 +84,18 @@ export default function Hero() {
               </span>
             ))}
           </div>
-        </motion.div>
 
-        {/* Instant proof, twin widgets: website score first, channel audit
-            below it — same frame, same rhythm, two doors into the funnel. */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          className="max-w-3xl mx-auto mt-12"
-        >
-          <WebsiteScoreTeaser />
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="max-w-3xl mx-auto mt-8"
-          id="audit"
-        >
-          <AuditTeaser embedded />
-        </motion.div>
+          {/* Every offering at first glance, each as a miniature of the
+              deliverable itself — the primary CTA above keeps hierarchy. */}
+          <ServicesGlance />
+        </div>
 
         {/* Show, don't tell: one recording → the month of content */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-14"
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="mt-12"
         >
           <TransformationVisual />
         </motion.div>

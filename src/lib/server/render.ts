@@ -184,7 +184,9 @@ export function buildAss(
     if (!chunk.length) return;
     const start = Math.max(0, chunk[0].s - clipStart);
     const end = Math.min(clipEnd - clipStart, chunk[chunk.length - 1].e - clipStart);
-    if (end > start) {
+    // A word straddling the segment boundary leaves a tail of a frame or two
+    // in the next segment — shown, it is a caption that flashes and vanishes.
+    if (end - start >= 0.08) {
       if (chunk[0].k) {
         // Sing-along karaoke: song words fill word-by-word as they're sung
         // (ASS \k sweeps SecondaryColour → PrimaryColour), slightly enlarged,
@@ -218,9 +220,11 @@ export function buildAss(
   // the punchy 3-word chunks tuned for vertical Shorts.
   const chunkWords = res.w > res.h ? cfg.wordsPerChunk + 3 : cfg.wordsPerChunk;
   for (const w of inRange) {
-    // A speaker change (diarized interviews) always starts a fresh caption,
-    // and song words never share a caption with spoken ones (karaoke chunks).
-    if (chunk.length && w.sp !== undefined && w.sp !== chunk[chunk.length - 1].sp) flush();
+    // A speaker change always starts a fresh caption — including the change
+    // from a tinted cast voice back to the untinted narrator, which otherwise
+    // rides along in the cast member's colour — and song words never share a
+    // caption with spoken ones (karaoke chunks).
+    if (chunk.length && w.sp !== chunk[chunk.length - 1].sp) flush();
     if (chunk.length && (w.k ? 1 : 0) !== (chunk[chunk.length - 1].k ? 1 : 0)) flush();
     chunk.push(w);
     const dur = chunk[chunk.length - 1].e - chunk[0].s;
@@ -1650,6 +1654,35 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               );
             }
             fs.writeFileSync(path.join(jobDir, f), tts.bytes);
+            // Casting guard: once ElevenLabs reports quota_exceeded, every
+            // further mapped character voice would silently ship on a
+            // different-sounding fallback. A film with the wrong voices is
+            // worse than a failed render — halt cleanly; the clip can be
+            // re-queued after a top-up.
+            if (globalThis.__elQuotaDead && (v ?? defaultVoice)) {
+              throw new Error(
+                "ElevenLabs quota exhausted mid-render — halted to protect voice casting. Top up ElevenLabs credits and re-queue this render."
+              );
+            }
+            // Truncation guard: a provider can return a VALID mp3 holding only
+            // part of the line (E03's 41-word command came back as 5.3s — God's
+            // order cut off mid-sentence). No natural voice beats ~5.5 words/s,
+            // so an impossibly short clip means partial audio: re-synthesize
+            // once, keep the longer take.
+            const wc = spokenText.split(/\s+/).length;
+            if (wc >= 8) {
+              const d0 = await probeDuration(path.join(jobDir, f));
+              if (d0 && d0 < wc / 5.5) {
+                console.warn(`[tts] line ${i} suspiciously short (${d0.toFixed(1)}s for ${wc} words) — re-synthesizing`);
+                const retry = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice);
+                if (retry) {
+                  const ftmp = `line${i}_retry.mp3`;
+                  fs.writeFileSync(path.join(jobDir, ftmp), retry.bytes);
+                  const d1 = await probeDuration(path.join(jobDir, ftmp));
+                  if (d1 && d1 > d0) fs.copyFileSync(path.join(jobDir, ftmp), path.join(jobDir, f));
+                }
+              }
+            }
           }
         }
         // The divine voice: God's lines (VOICE/GOD speakers) get gently
@@ -1832,14 +1865,30 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // with each word re-assigned its line's speaker for the caption tints.
       const aligned = await alignNarration(jobDir, voiceFile);
       if (aligned && aligned.length >= words.length * 0.5) {
-        const windows: { s: number; e: number; sp?: number; k?: number }[] = [];
+        const windows: { s: number; e: number; sp?: number; k?: number; fix?: string[] }[] = [];
         let wt = 0;
         for (const seg of segs) {
           const gap = seg.gap ?? LINE_GAP;
-          windows.push({ s: wt, e: wt + seg.dur + gap, sp: seg.sp, ...(seg.song ? { k: 1 } : {}) });
+          // God's lines ship through the divine effect (pitched down, heavy
+          // low end, cathedral echo), and STT mis-hears that audio — "You may
+          // surely eat of every tree" came back as "You may share this with
+          // every tree". Scripture must never be misquoted on screen, so a
+          // divine line keeps the SCRIPT's own words and borrows only the
+          // timing from alignment.
+          const divine = /^(voice|god|the voice)$/i.test(seg.line.speaker.trim());
+          const fix = divine
+            ? stripEmotionTags(spokenOf(seg.line.text)).split(/\s+/).filter(Boolean)
+            : null;
+          windows.push({
+            s: wt,
+            e: wt + seg.dur + gap,
+            sp: seg.sp,
+            ...(seg.song ? { k: 1 } : {}),
+            ...(fix?.length ? { fix } : {}),
+          });
           wt += seg.dur + gap;
         }
-        words = aligned.map((w) => {
+        let mapped = aligned.map((w) => {
           const mid = (w.s + w.e) / 2;
           const win = windows.find((x) => mid >= x.s && mid < x.e);
           if (!win) return w;
@@ -1849,6 +1898,29 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             ...(win.k ? { k: 1 } : {}),
           };
         });
+        const inWindow = (w: TranscriptWord, x: { s: number; e: number }) => {
+          const mid = (w.s + w.e) / 2;
+          return mid >= x.s && mid < x.e;
+        };
+        for (const win of windows) {
+          if (!win.fix) continue;
+          const heard = mapped.filter((w) => inWindow(w, win));
+          // Span the scripture evenly across the audio the aligner actually
+          // found for this line (falling back to the whole slot if it found
+          // none), so the words still land under the voice.
+          const s0 = heard.length ? heard[0].s : win.s;
+          const e0 = heard.length ? heard[heard.length - 1].e : win.e;
+          const per = Math.max(0.12, (e0 - s0) / win.fix.length);
+          const scripture: TranscriptWord[] = win.fix.map((t, i) => ({
+            w: t,
+            s: s0 + i * per,
+            e: s0 + (i + 1) * per,
+            ...(win.sp !== undefined ? { sp: win.sp } : {}),
+          }));
+          mapped = mapped.filter((w) => !inWindow(w, win)).concat(scripture);
+        }
+        mapped.sort((a, b) => a.s - b.s);
+        words = mapped;
       }
     } else {
       const tts = await synthesizeSpeech(spokenOf(clip.script), clip.lang || "en", defaultVoice);
@@ -2079,10 +2151,31 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const { getStoryCastRegistry, upsertStoryCharacter } = await import("./db");
           const regDir = path.join(RENDERS_DIR, "storycast");
           fs.mkdirSync(regDir, { recursive: true });
+          // The LLM writes ages in WORDS ("a teenager of about fifteen"), so a
+          // digits-only parse returned null for nearly every registered design
+          // — which collapsed the era gate and let E38's 85-year-old Daniel
+          // reuse the E36 teenager's face sheet. Words count now.
+          const WORD_NUM: Record<string, number> = {
+            one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+            eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
+            fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+            nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+            sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100,
+          };
           const ageOf = (d: string) => {
-            const m =
+            const dig =
               d.match(/(?:about|of about|aged?)\s+(\d{1,3})/i) ?? d.match(/\b(\d{1,3})[\s-]*years?[\s-]*old/i);
-            return m ? Number(m[1]) : null;
+            if (dig) return Number(dig[1]);
+            const w = d.toLowerCase().match(/(?:about|aged?)\s+([a-z]+(?:[-\s][a-z]+){0,2})/);
+            if (!w) return null;
+            let n = 0, any = false;
+            for (const p of w[1].replace(/\s+/g, "-").split("-")) {
+              const v = WORD_NUM[p];
+              if (v === undefined) break; // ignore non-number tail ("fifty warm…")
+              any = true;
+              n = v === 100 ? (n || 1) * 100 : n + v;
+            }
+            return any && n > 0 && n < 150 ? n : null;
           };
           const eraOf = (a: number | null) => (a === null ? -1 : Math.round(a / 15));
           const registry = getStoryCastRegistry(clip.userEmail);

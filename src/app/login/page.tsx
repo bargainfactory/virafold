@@ -15,6 +15,15 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  // Where to land after login — same-origin paths only ("/restore" yes,
+  // "//evil.com" and absolute URLs no).
+  const [next] = useState(() => {
+    if (typeof window === "undefined") return "/dashboard";
+    const raw = new URLSearchParams(window.location.search).get("next");
+    return raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")
+      ? raw
+      : "/dashboard";
+  });
   const [error, setError] = useState(() => {
     if (typeof window === "undefined") return "";
     const e = new URLSearchParams(window.location.search).get("error");
@@ -34,7 +43,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const ok = await login(email, password);
-      if (ok) router.push("/dashboard");
+      if (ok) router.push(next);
       else setError(t("auth.loginFailed"));
     } catch {
       setError(t("auth.loginFailed"));

@@ -66,7 +66,7 @@ export default function AuditTeaser({ embedded = false }: { embedded?: boolean }
   return (
     <section
       className={embedded ? "w-full pt-6 pb-2" : "py-20 px-4 sm:px-6 lg:px-8"}
-      id="audit"
+      id={embedded ? undefined : "audit"}
     >
       <div className="max-w-4xl mx-auto">
         <motion.div

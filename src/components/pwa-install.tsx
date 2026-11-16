@@ -82,14 +82,32 @@ export default function PwaInstallButton({ compact = false }: { compact?: boolea
 
   return (
     <>
+      {/* App-store-style badge: the real app icon sells the install. */}
       <button
         onClick={click}
         title={t("pwa.getApp")}
         aria-label={t("pwa.getApp")}
-        className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-cyber-border text-cyber-muted hover:text-foreground hover:border-electric-blue/60 transition-colors"
+        className={`group flex items-center rounded-xl border border-cyber-border bg-cyber-card/70 hover:border-electric-blue/70 hover:shadow-[0_0_18px_rgba(59,130,246,0.25)] transition-all ${
+          compact ? "p-1" : "gap-2 pl-1.5 pr-3 py-1.5"
+        }`}
       >
-        <Download className="w-4 h-4" />
-        {!compact && <span className="hidden sm:inline text-xs font-medium">{t("pwa.getApp")}</span>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/icons/icon-512-maskable.png"
+          alt=""
+          width={28}
+          height={28}
+          className="w-7 h-7 rounded-[7px] shadow-sm group-hover:scale-105 transition-transform"
+        />
+        {!compact && (
+          <span className="hidden sm:flex flex-col items-start leading-tight text-left">
+            <span className="text-[9px] uppercase tracking-wider text-cyber-muted">Virafold</span>
+            <span className="text-xs font-semibold text-foreground flex items-center gap-1">
+              {t("pwa.getApp")}
+              <Download className="w-3 h-3 text-electric-blue" />
+            </span>
+          </span>
+        )}
       </button>
 
       {guideOpen &&
@@ -104,7 +122,17 @@ export default function PwaInstallButton({ compact = false }: { compact?: boolea
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base font-bold">{t("pwa.installTitle")}</h3>
+                <div className="flex items-center gap-2.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/icons/icon-512-maskable.png"
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="w-9 h-9 rounded-[9px] shadow"
+                  />
+                  <h3 className="text-base font-bold">{t("pwa.installTitle")}</h3>
+                </div>
                 <button
                   onClick={() => setGuideOpen(false)}
                   aria-label={t("pwa.close")}

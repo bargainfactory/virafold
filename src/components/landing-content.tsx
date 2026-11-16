@@ -2,7 +2,8 @@ import Navbar from "@/components/navbar";
 import Hero from "@/components/hero";
 import TryGenerator from "@/components/try-generator";
 import HowItWorks from "@/components/how-it-works";
-import Portfolio from "@/components/portfolio";
+import ProofTools from "@/components/proof-tools";
+import RestoreShowcase from "@/components/restore-showcase";
 import Services from "@/components/services";
 import SuccessStories from "@/components/success-stories";
 import Pricing from "@/components/pricing";
@@ -10,6 +11,13 @@ import TrustPillars from "@/components/trust-pillars";
 import FinalCta from "@/components/final-cta";
 import BlogPreview from "@/components/blog-preview";
 import Footer from "@/components/footer";
+import MotionProvider from "@/components/motion-provider";
+
+/** Visible seam between major beats — the old 2% luminance alternation read
+ *  as one continuous black scroll. */
+const Seam = () => (
+  <div aria-hidden className="h-px max-w-5xl mx-auto bg-gradient-to-r from-transparent via-neon-purple/20 to-transparent" />
+);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -60,20 +68,28 @@ export default function LandingContent() {
         Skip to content
       </a>
       <Navbar />
-      {/* Narrative order: promise → how → feel it → see it → what's inside →
-          why trust it → who wins with it → price → close. One CTA per beat. */}
-      <main id="main">
-        <Hero />
-        <HowItWorks />
-        <TryGenerator />
-        <Portfolio />
-        <Services />
-        <TrustPillars />
-        <SuccessStories />
-        <Pricing />
-        <FinalCta />
-        <BlogPreview />
-      </main>
+      {/* Narrative order: promise + proof visual → how → try it → wow moment →
+          what's inside → why trust it → capabilities → price → read more →
+          close. The close is the LAST thing before the footer. */}
+      <MotionProvider>
+        <main id="main">
+          <Hero />
+          <Seam />
+          <HowItWorks />
+          <ProofTools />
+          <TryGenerator />
+          <Seam />
+          <RestoreShowcase />
+          <Seam />
+          <Services />
+          <TrustPillars />
+          <SuccessStories />
+          <Seam />
+          <Pricing />
+          <BlogPreview />
+          <FinalCta />
+        </main>
+      </MotionProvider>
       <Footer />
     </>
   );

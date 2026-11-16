@@ -1,15 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useApp } from "@/lib/context";
 import { useTranslation } from "@/lib/i18n";
-import { Zap, Eye, EyeOff, Check } from "lucide-react";
+import { Eye, EyeOff, Check } from "lucide-react";
 import GoogleButton from "@/components/google-button";
 
-export default function SignupPage() {
+/** Same-origin path only — "/restore" yes, "//evil.com" or absolute URLs no. */
+function safeNext(raw: string | null): string {
+  return raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")
+    ? raw
+    : "/dashboard";
+}
+
+function SignupInner() {
   const router = useRouter();
+  const sp = useSearchParams();
+  const next = safeNext(sp.get("next"));
+  // A plan chosen on the pricing page rides through signup straight into
+  // checkout, instead of being forgotten at the moment of highest intent.
+  const plan = (sp.get("plan") ?? "").slice(0, 40);
   const { signup } = useApp();
   const { t } = useTranslation();
   const [name, setName] = useState("");
@@ -36,8 +48,25 @@ export default function SignupPage() {
     setSubmitting(true);
     try {
       const ok = await signup(name, email, password, company);
-      if (ok) router.push("/dashboard");
-      else setError(t("auth.signupFailed"));
+      if (ok) {
+        if (plan) {
+          try {
+            const r = await fetch("/api/checkout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ priceId: plan }),
+            });
+            const d = await r.json().catch(() => null);
+            if (d?.checkoutUrl) {
+              window.location.assign(String(d.checkoutUrl));
+              return;
+            }
+          } catch {
+            /* fall through to the dashboard — the plan can be bought there */
+          }
+        }
+        router.push(next);
+      } else setError(t("auth.signupFailed"));
     } catch {
       setError(t("auth.signupFailed"));
     } finally {
@@ -150,12 +179,23 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-cyber-muted">
             {t("auth.hasAccount")}{" "}
-            <Link href="/login" className="text-neon-purple hover:underline">
+            <Link
+              href={next === "/dashboard" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
+              className="text-neon-purple hover:underline"
+            >
               {t("auth.signInLink")}
             </Link>
           </p>
         </form>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignupInner />
+    </Suspense>
   );
 }

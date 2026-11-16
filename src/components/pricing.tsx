@@ -70,14 +70,25 @@ export default function Pricing() {
       return;
     }
     if (!user) {
+      // Carry the chosen plan through signup — the decision made at peak
+      // intent used to be thrown away at this exact moment.
       addToast(t("pricing.signUpFirst"), "info");
-      router.push("/signup");
+      router.push(`/signup?plan=${encodeURIComponent(plan.priceId)}`);
       return;
     }
+    // Signed in: straight to real checkout (honest demo note when Stripe is off).
     addToast(t("pricing.planSelected", { plan: t(plan.nameKey) }));
-    setTimeout(() => {
-      addToast(t("pricing.demoMode"), "info");
-    }, 1500);
+    fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ priceId: plan.priceId }),
+    })
+      .then((r) => r.json().catch(() => null))
+      .then((d) => {
+        if (d?.checkoutUrl) window.location.assign(String(d.checkoutUrl));
+        else addToast(t("pricing.demoMode"), "info");
+      })
+      .catch(() => addToast(t("pricing.demoMode"), "info"));
   }
 
   const oneoffKey = (id: string, part: "Name" | "Items") =>
@@ -102,7 +113,7 @@ export default function Pricing() {
       });
       const data = await res.json().catch(() => null);
       if (data?.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+        window.location.assign(String(data.checkoutUrl));
       } else if (data?.granted) {
         addToast(`${t(oneoffKey(pkg.id, "Name"))} added to your account.`, "success");
       } else if (data?.demo) {
@@ -338,6 +349,16 @@ export default function Pricing() {
                   <p className="text-sm text-cyber-muted">{t(oneoffKey(pkg.id, "Items"))}</p>
                 </button>
               ))}
+              {/* Photo restoration & headshots live on their own product page,
+                  like the single audit — this is the "small purchase" shelf. */}
+              <button
+                onClick={() => router.push("/restore")}
+                className="bg-cyber-card border border-amber-400/30 rounded-xl p-6 text-center card-hover cursor-pointer"
+              >
+                <p className="font-medium text-foreground mb-1">Photo Restoration &amp; Headshots</p>
+                <p className="text-2xl font-bold text-amber-300 mb-1">$9</p>
+                <p className="text-sm text-cyber-muted">Likeness-guaranteed · first one free</p>
+              </button>
             </div>
           </motion.div>
         )}
