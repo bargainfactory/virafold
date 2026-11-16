@@ -61,6 +61,26 @@ The fireside trio (Naomi, Eli, Pip) are platform personas, not story cast.
 # GROUP — THE THREE FRIENDS: Hananiah, Mishael and Azariah — three steadfast young Judeans in matching Babylonian court tunics, standing shoulder to shoulder; faces resolute and calm ("our God is able… but even if not" — Dan 3:17-18). Aliases — "Shadrach, Meshach and Abednego", "the three".
 # CAST — NEBUCHADNEZZAR: Physical — the towering king of Babylon, square oiled black beard in ringlets, gold-crusted blue robes, ziggurat crown. Personality — thunder and pride, dreams that terrify him; learns by degrees that Heaven rules (Dan 4:34-37). Aliases — "the king of Babylon".
 
+# ERA LOCK — DANIEL (two forms, NEVER mixed — paid for by E38's first render, which drew the 80-year-old as a boy across four beats):
+- E36 ("Daniel Faithful in Babylon") uses ONLY the youth: ~15, dark neat hair, no beard, Babylonian trainee tunic.
+- E38 ("The Lions' Den") and E39 ("The Son of Man") use ONLY the elder: about 85, LONG SILVER-WHITE BEARD, deep-lined kind face, straight-backed, fine Persian robes worn simply. In these episodes a young or dark-haired Daniel is ALWAYS wrong, in every frame, including visions and circle-vignettes of the present day (only an explicit flashback to his youth may show the youth, and must say so in the direction).
+- Registry rule: the two eras take TWO separate face sheets (daniel-youth / daniel-elder) — one sheet must never serve both, exactly as ABRAM (era-5) and ABRAHAM (era-7) are separate registered faces.
+- Script rule: every E38/E39 direction that shows Daniel SAYS "old Daniel" or "the silver-bearded old counselor" — never bare "Daniel".
+
+# ERA LOCK — THE KINGS OF THE DANIEL ARC (one look per king, every episode, every frame):
+- NEBUCHADNEZZAR (E36, E37): exactly the central profile above — square OILED BLACK beard in ringlets, gold-crusted BLUE robes, stepped ziggurat crown. Never grey, never purple-robed.
+- DARIUS the Mede (E38): about 62, RINGED DARK beard shot with grey, robes of ROYAL BLUE AND SILVER, the heavy signet ring always on his hand; carries worry in his face, not cruelty. Never confused with Nebuchadnezzar's gold-crusted look.
+- The two kings never appear in the same episode; if a frame seems to need both, the script is wrong.
+- (BELSHAZZAR — Dan 5 — is not told in S1; profile to be written if/when the feast of the writing on the wall is scripted.)
+
+# PLACE — THE LIONS' DEN (locked geometry — identical in EVERY beat that shows it):
+A deep bottle-shaped hollow cut in living stone beneath the palace floor. ONE round mouth at the top — the only opening — sealed by ONE great disc-shaped stone rolled over it; a single pale shaft of light falls from that mouth to the sandy floor far below. Rough-hewn tawny stone walls curving inward toward the top; bone-dry floor of pale sand strewn with old bones at the edges of the light. SEVEN great Mesopotamian lions — tawny coats, heavy DARK manes, amber eyes — powerful and calm as sculpture. NO stairs, NO side door, NO bars or cage: people enter and leave only by ropes through the mouth. The same den, same mouth, same shaft of light, same seven lions, in every single frame.
+
+
+# CANON — THE JESUS VIGNETTE (the one text every episode copies VERBATIM into its closing lamp beat): "Jesus — deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face" + the episode's own emblem in His hands/at His feet + "soft golden radiance all around Him; the fireside cast gaze up at it in wonder." Any edit to this wording happens HERE first, then is re-pasted to the scripts — never drifted per-episode.
+# PROP — THE PROMISE-LIGHT / THE GOLDEN THREAD: a small warm golden spark of light that never flickers, born at Gen 3:15 (E03); as a travelling motif it is a THIN GOLDEN THREAD of light passing hand to hand and age to age, ending S1 as the thread-river into the Son of Man's hands (E39). Always warm gold, always small and steady, never white or cold.
+# NOTE — FIRESIDE CAST (why no CAST blocks in episode scripts): NAOMI, ELI and PIP are PLATFORM PERSONAS — their faces ride every render as the three locked persona props (per- ids in the queue recipe), not as script-header profiles. Scripts must NOT redescribe them; the registry + props are authoritative. (Name collisions are deliberate-avoided: Ruth's mother-in-law is NAOMI OF BETHLEHEM, the prophet is ELIJAH.)
+
 ## Registry rules reminder
 - charname = the ALL-CAPS name above; era is derived from the stated age, so DAVID the boy and DAVID the king register separately (as do Joseph's and Daniel's two eras).
 - Aliases are episode-local for casting; cross-episode recall matches charname only.
