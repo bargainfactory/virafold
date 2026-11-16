@@ -9,6 +9,9 @@
  *    Clip Studio (its assets and transcript survive).
  *  - Orphans: files nothing references (deleted projects, crashed render
  *    temp dirs) go after a 2-day safety margin.
+ *  - Shared assets that belong to no single clip are never orphans: the
+ *    story-cast registry's sheets and plates, the generated motifs and sound
+ *    effects, the feature register, and customers' photo restorations.
  */
 
 import fs from "node:fs";
@@ -23,6 +26,26 @@ import {
 
 const RENDERS_DIR = path.join(process.cwd(), "data", "renders");
 const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
+
+/**
+ * Entries of data/renders that no clip row points at and that must outlive
+ * every clip. The orphan rule below once took them for leftovers: a folder's
+ * age is the last time something was ADDED to it, so two quiet days were
+ * enough to delete the whole story-cast registry — every character's locked
+ * identity sheet and every location plate, the series bible that each later
+ * render reads — together with the paid-for leitmotifs, the feature register
+ * and customers' restored photos.
+ *  - storycast: registry sheets and plates (rows in story_cast point here).
+ *  - music: generated motifs, leitmotifs and the sound-effect cache.
+ *  - register.json: how many features the series has told (title-card stars).
+ *  - restore: photo-restoration jobs — originals, results, provenance.
+ */
+export const DURABLE_RENDER_ENTRIES: ReadonlySet<string> = new Set([
+  "storycast",
+  "music",
+  "register.json",
+  "restore",
+]);
 
 const DAY = 24 * 60 * 60 * 1000;
 const RENDER_TTL = 30 * DAY;
@@ -69,9 +92,11 @@ export function runRetentionSweep(): { removed: number } {
   }
 
   // 3. Orphan sweep in renders/: anything no clip or image row points at.
-  const known = new Set(
-    listRenderedClips().map((c) => path.resolve(process.cwd(), c.outputPath))
-  );
+  const live = listRenderedClips();
+  const known = new Set(live.map((c) => path.resolve(process.cwd(), c.outputPath)));
+  // Films that still exist after step 1. Their working files and poster live
+  // exactly as long as they do.
+  const liveIds = new Set(live.map((c) => c.id));
   if (fs.existsSync(RENDERS_DIR)) {
     for (const name of fs.readdirSync(RENDERS_DIR)) {
       const abs = path.join(RENDERS_DIR, name);
@@ -89,7 +114,16 @@ export function runRetentionSweep(): { removed: number } {
       // orphan would silently re-bill every animated re-render. Edit plans
       // and default thumbnails follow the render TTL, not the orphan TTL.
       if (name === "vidcache" || name === "frames") continue;
+      // Shared assets every later render (or a customer) still needs.
+      if (DURABLE_RENDER_ENTRIES.has(name)) continue;
       if (name.startsWith("plan-") || name.endsWith("-thumb.jpg")) {
+        // The same mistake as the registry folder, in small: an entry's age
+        // is the last time something was ADDED to it, so a film re-cut or
+        // re-mastered last week could lose its working files and its poster
+        // at day 30 while the film itself lived on. While the film exists,
+        // they stay; once it has expired they follow the render TTL as before.
+        const id = name.startsWith("plan-") ? name.slice(5) : name.slice(0, -"-thumb.jpg".length);
+        if (liveIds.has(id)) continue;
         if (age > RENDER_TTL) {
           rm(abs);
           removed++;

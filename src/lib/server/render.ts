@@ -25,6 +25,22 @@ import {
   type TranscriptWord,
 } from "./db";
 import { estimateWords } from "./clips";
+import {
+  countFormLines,
+  deniedByDirection,
+  designGlows,
+  designIsWaistUp,
+  formFor,
+  formRegistryKey,
+  isGodName,
+  isStagedOnly,
+  oneEntryPerFigure,
+  parseForms,
+  plainCastName,
+  stagedByDirection,
+  withoutFormNotes,
+  type StoryForm,
+} from "./story-forms";
 
 export const CAPTION_STYLES = ["bold", "neon", "clean"] as const;
 export type CaptionStyle = (typeof CAPTION_STYLES)[number];
@@ -2179,6 +2195,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // QA identity refs: image index -> the registered sheet this beat's solo
     // character was anchored to, so the gate can verify the face matches.
     const qaRefMap = new Map<number, { file: string; name: string }>();
+    // Image index -> the characters of that beat who shine by design (a form
+    // clothed in a holy glow): the gate must not fail THEIR light as an
+    // unstaged figure, and is told who they are so it can still fail another.
+    const qaGlow = new Map<number, string[]>();
+    // Image indexes where a staged-only figure (the LORD, a vision of
+    // Daniel 7) was rightly cast by the direction.
+    const qaStaged = new Set<number>();
     // Stock providers used — credited in the publish description per their
     // API terms (Pixabay asks that the source be shown).
     const brollProviders = new Set<string>();
@@ -2346,14 +2369,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // tale's own recurring characters, designed once for every story
         // illustration — the frame cast never enters the tale, and the tale's
         // hero keeps one face across the whole film.
+        // The cast and prop passes read the default looks only: a character's
+        // alternate forms (`# FORM` notes) are applied per beat further down.
+        const scriptForCast = withoutFormNotes(clip.script ?? "");
         const storyCast = dialogueBeats
-          ? await storyCastFor(clip.title, clip.script).catch(() => null)
+          ? await storyCastFor(clip.title, scriptForCast).catch(() => null)
           : null;
         // 360° profiles for the tale's own characters: one multi-view
         // turnaround per design, generated once and used as the img2img
         // identity anchor for every story beat the character carries alone —
         // the technique AI films use to hold a face across hundreds of shots.
         const story360: (Buffer | null)[] = [];
+        // Alternate forms of the tale's characters, each with its own sheet.
+        const storyForms: (StoryForm & { sheet: Buffer | null; glows: boolean; waistUp: boolean })[] = [];
         if (storyCast?.length) {
           // The series bible: a character's FIRST appearance registers their
           // design and 360° sheet; every later episode reuses that exact
@@ -2393,14 +2421,35 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const registry = getStoryCastRegistry(clip.userEmail);
           const inFilm = new Set<string>();
           for (let c = 0; c < storyCast.length; c++) {
+            // A cast pass may decorate a name ("ADAM (the first man)"): the
+            // registry, the forms and the beat casting know the plain one.
+            // …unless the decorated name is itself a registered character, or
+            // the plain one is already taken by an earlier entry ("DAVID (the
+            // shepherd boy)" and "DAVID (the king)" must not both become DAVID).
+            const plain = plainCastName(storyCast[c].name);
+            const asWritten = storyCast[c].name.trim().toUpperCase();
+            if (
+              plain &&
+              plain.toUpperCase() !== asWritten &&
+              !registry.some((r) => r.charname === asWritten) &&
+              !storyCast.some((o, j) => j < c && o.name.trim().toUpperCase() === plain.toUpperCase())
+            ) {
+              storyCast[c].name = plain;
+            }
             const key = storyCast[c].name.trim().toUpperCase();
             inFilm.add(key);
             const age = ageOf(storyCast[c].design);
-            const hit = registry.find((r) => {
+            let hit = registry.find((r) => {
               if (r.charname !== key || !r.sheetPath || !fs.existsSync(r.sheetPath)) return false;
               const prevAge = ageOf(r.design);
               return age === null || prevAge === null || Math.abs(age - prevAge) <= 10;
             });
+            // God listed under another of His names ("THE LORD GOD") is the
+            // registered THE LORD — never a new character to design, draw a
+            // turnaround of and register.
+            if (!hit && isGodName(key)) {
+              hit = registry.find((r) => r.charname === "THE LORD" && !!r.sheetPath && fs.existsSync(r.sheetPath));
+            }
             if (hit) {
               // The registered look is authoritative — design and pixels both.
               storyCast[c].design = hit.design;
@@ -2437,6 +2486,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // that says "Abraham" paints THE registered Abraham.
           for (const r of registry) {
             if (r.charname.startsWith("PLACE:")) continue; // plates are not people
+            if (r.charname.startsWith("FORM:")) continue; // a form rides with its character, below
             // JESUS is never auto-recalled by name-match: His appearances are
             // always explicit, via the locked [[Vignette]]/[[Echo]]/[[Memory]]
             // templates — a narration mention must not place Him in-scene
@@ -2448,6 +2498,79 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             storyCast.push({ name: r.charname, design: r.design, aliases: [] });
             story360.push(buf);
             fs.writeFileSync(path.join(jobDir, `story360_${storyCast.length - 1}.png`), buf);
+          }
+          // Alternate FORMS (`# FORM — NAME (KEY): design`): one character,
+          // more than one locked look — Adam before and after Eden. A beat
+          // uses a form only where its [[direction]] names the form's key;
+          // every other beat keeps the look above. A form is registered like
+          // a character (its own FORM:NAME:KEY row and sheet), so it is the
+          // same picture in every episode. Best-effort: a form that cannot be
+          // set up is simply not offered, and the default look stands.
+          try {
+            const declared = parseForms(clip.script ?? "");
+            const formLines = countFormLines(clip.script ?? "");
+            if (formLines > declared.length) {
+              // A `# FORM` line that does not parse is a look that silently
+              // never appears — say so where the operator will see it.
+              console.warn(
+                `[forms] ${clip.id}: ${formLines} "# FORM" lines, ${declared.length} understood — write "# FORM — NAME (KEY): design" (one per name and key)`
+              );
+            }
+            for (const f of declared) {
+              if (!inFilm.has(f.name)) continue; // only characters of this film
+              const key = formRegistryKey(f);
+              const hit = registry.find((r) => r.charname === key && r.sheetPath && fs.existsSync(r.sheetPath));
+              let design = f.design;
+              let sheet: Buffer | null = null;
+              if (hit) {
+                // The registered form is authoritative — design and pixels
+                // both, exactly like a registered character: a script cannot
+                // drift a locked look. Changing one is done in the registry.
+                design = hit.design;
+                sheet = fs.readFileSync(hit.sheetPath!);
+                if (hit.design.trim() !== f.design.trim()) {
+                  console.warn(
+                    `[forms] ${clip.id}: ${key} — the script's wording differs from the registered form; the registered one is used`
+                  );
+                }
+              } else {
+                // Not the four full-body turnaround: a form may exist exactly
+                // because of how it must be framed or dressed. One that is
+                // framed at the waist gets portrait panels only — a sheet is
+                // reused in every later film and is never inspected.
+                sheet = await generateBackground(
+                  designIsWaistUp(f.design)
+                    ? `Character reference sheet: ${f.design} — the exact same character shown as three WAIST-UP portrait panels side by side on one plain light background (facing front, three-quarter left, three-quarter right), each panel cropped at the waist so that nothing below the waist is in the picture, plus one close-up head-and-shoulders detail panel; NO full-body view. Hand-painted 2D storybook cartoon style, clean studio reference sheet, consistent flat lighting, absolutely no text, letters or labels.`
+                    : `Character reference sheet: ${f.design} — the exact same character shown three times side by side on one plain light background (front view, three-quarter view, side profile), every view framed and dressed exactly as this description requires, plus one close-up head-and-shoulders detail panel. Hand-painted 2D storybook cartoon style, clean studio reference sheet, consistent flat lighting, absolutely no text, letters or labels.`
+                ).catch(() => null);
+                if (sheet) {
+                  const slug = `${f.name}-${f.key}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 48);
+                  const regPath = path.join(regDir, `form-${slug}-${Math.random().toString(36).slice(2, 8)}.png`);
+                  try {
+                    fs.writeFileSync(regPath, sheet);
+                    upsertStoryCharacter(clip.userEmail, {
+                      charname: key,
+                      era: -1,
+                      design: f.design,
+                      aliases: [],
+                      sheetPath: regPath,
+                    });
+                  } catch {
+                    /* registry is a bonus — the render carries on regardless */
+                  }
+                }
+              }
+              if (sheet) fs.writeFileSync(path.join(jobDir, `form360_${storyForms.length}.png`), sheet);
+              storyForms.push({
+                ...f,
+                design,
+                sheet,
+                glows: designGlows(design),
+                waistUp: designIsWaistUp(design),
+              });
+            }
+          } catch {
+            /* forms are best-effort */
           }
           storyCastNames = storyCast.map((c) => c.name);
         }
@@ -2506,7 +2629,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // ark, a den) designed once and pinned into every beat that mentions
         // them — one film drew four different vessels before this existed.
         const storyProps = dialogueBeats
-          ? await storyPropsFor(clip.title, clip.script).catch(() => null)
+          ? await storyPropsFor(clip.title, withoutFormNotes(clip.script ?? "")).catch(() => null)
           : null;
         // Documentary (no style preset) still honors a recurring character.
         if (!styleDef && propCast) {
@@ -2602,13 +2725,26 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // sheet anchors the image (img2img) instead of prose re-describing
           // them — pixels hold identity better than words.
           let soloCast = -1;
+          // The alternate form that solo character wears in this beat (index
+          // into storyForms), or -1 for the default look.
+          let soloForm = -1;
+          // The characters of this beat who shine by design — a form clothed
+          // in a holy glow (see qaGlow) — and whether a staged-only figure
+          // (the LORD, a vision of Daniel 7) is rightly in it (see qaStaged).
+          let beatGlowNames: string[] = [];
+          let beatStaged = false;
+          // A form of this beat must be framed at the waist.
+          let beatWaistUp = false;
           if (beatFrame === false) {
             if (storyCast?.length) {
               // Prefer the divine-speech-stripped text for name matching
               // (narration-sourced beats have no castText and fall back).
               const matchText = (beats[i] as { castText?: string }).castText ?? scene.text;
               const lower = ` ${matchText.toLowerCase()} `;
-              const dirLower = ` ${directionOf(scene.text).toLowerCase()} `;
+              // The direction in its own case: capitals mean something in it
+              // ("the approaching LORD of light" stages Him; "my lord" does not).
+              const dirText = directionOf(scene.text);
+              const dirLower = ` ${dirText.toLowerCase()} `;
               const who = ((beats[i] as { who?: string[] }).who ?? []).map((w) => w.toLowerCase());
               // WHOLE-WORD matching only. A substring check cast EVE into
               // nearly every beat of every episode: "eve" lives inside
@@ -2617,22 +2753,37 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
               const hasWord = (txt: string, term: string) =>
                 new RegExp(`(^|[^a-z])${esc(term.toLowerCase())}([^a-z]|$)`).test(txt);
-              const present = storyCast.filter((c) => {
-                // THE LORD's staging lock: He appears ONLY where the silent
-                // [[direction]] itself stages Him — narration naming "the
-                // LORD" never casts His form.
-                if (c.name.trim().toUpperCase() === "THE LORD") {
-                  return hasWord(dirLower, "the lord");
-                }
-                return (
-                  who.includes(c.name.toLowerCase()) ||
-                  hasWord(lower, c.name) ||
-                  c.aliases.some((a) => a.length > 2 && hasWord(lower, a))
-                );
-              });
+              const present = oneEntryPerFigure(
+                storyCast.filter((c) => {
+                  // The staging lock: God — under ANY of His names, not only
+                  // "THE LORD" — and Daniel 7's visionary figures appear ONLY
+                  // where the silent [[direction]] itself stages them.
+                  // Narration saying "God" never casts His form, a passing
+                  // "God's presence is warm light" in a direction does not
+                  // either, and nor does one that says He is NOT in the scene.
+                  if (isStagedOnly(c.name)) return stagedByDirection(dirText, c.name);
+                  const speaks = who.includes(c.name.toLowerCase());
+                  const aliases = c.aliases.filter((a) => a.length > 2);
+                  // A direction that says they are NOT there ("EVE DOES NOT
+                  // EXIST YET", "no woman anywhere") keeps them out, whatever
+                  // name the narration uses for them: those very phrases used
+                  // to cast Eve into the shots written to exclude her.
+                  if (!speaks && deniedByDirection(dirText, [c.name, ...aliases])) return false;
+                  return speaks || hasWord(lower, c.name) || aliases.some((a) => hasWord(lower, a));
+                })
+              );
               if (present.length) {
-                beatCast = present.map((c) => `${c.name} — ${c.design}`).join("; and ");
-                if (present.length === 1) soloCast = storyCast.indexOf(present[0]);
+                // A character wears an alternate form only where this beat's
+                // direction names that form's key; otherwise the default.
+                const formed = present.map((c) => formFor(storyForms, c.name, dirLower));
+                beatCast = present.map((c, k) => `${c.name} — ${formed[k]?.design ?? c.design}`).join("; and ");
+                beatGlowNames = present.filter((_, k) => formed[k]?.glows).map((c) => c.name);
+                beatWaistUp = formed.some((f) => f?.waistUp);
+                beatStaged = present.some((c) => isStagedOnly(c.name));
+                if (present.length === 1) {
+                  soloCast = storyCast.indexOf(present[0]);
+                  soloForm = formed[0] ? storyForms.indexOf(formed[0]) : -1;
+                }
               }
             }
           } else beatCast = cast ?? undefined;
@@ -2649,6 +2800,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // The E08 lesson: speech about God Most High grew an unstaged
                 // radiant figure into the Melchizedek meeting.
                 " Never add any angel, spirit, or glowing radiant humanoid figure of light that the direction does not explicitly stage — divine presence without staging is warm LIGHT only, never a shape or a being." +
+                // …which must not cost a character the light their own form is
+                // designed with: the ban above reads very like "a soft holy
+                // glow clothes him", and the painter would drop the glow.
+                (beatGlowNames.length
+                  ? ` ${beatGlowNames.join(" and ")} ${beatGlowNames.length > 1 ? "DO shine in this scene: the soft light described in their designs rests on their own human bodies and is part of how they look" : "DOES shine in this scene: the soft light described in that design rests on that character's own human body and is part of the look"} — keep every face fully human and clearly drawn; it is not an added figure of light, and no OTHER glowing figure may appear.`
+                  : "") +
                 // One show, one look: story scenes must stay in the same
                 // illustrative family as the fireside scenes — the painter
                 // loves drifting epic narration into painterly concept art.
@@ -2696,6 +2853,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               "Widescreen 16:9 cinematic composition"
             );
           }
+          if (beatWaistUp) {
+            // A form that must be framed at the waist: the style's rotating
+            // framing words ("wide establishing shot", "low-angle wonder
+            // shot") and the full-figure silhouette rail would undo it.
+            beatPrompt = beatPrompt
+              .replace(
+                // (cartoon style wording; close-ups and the eye-level medium
+                // shot are already safe and are left as they are)
+                /(\(never 3D render\): )(?:wide establishing shot|low-angle wonder shot|three-quarter view drawing the eye into the scene)/,
+                "$1shot at eye level, the people framed from the waist up or closer (in a wide view: small and far off, waist-deep in tall grass)"
+              )
+              .replace("the subject's pose legible even in silhouette", "the action readable from the waist up");
+          }
           // Frame beats with a cast sheet render as img2img edits of it — the
           // cast's identity comes from pixels, not prose. EXCEPT vignette and
           // thought-bubble beats: the edit model is too conservative to ADD a
@@ -2704,7 +2874,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const vignetteBeat =
             beatFrame === true && /thought.?bubble|dream.?vignette|vignette/i.test(directionOf(scene.text));
           const anchored = beatFrame === true && castSheetPng !== null && !signOff && !vignetteBeat;
-          const storyAnchor = beatFrame === false && !signOff && soloCast >= 0 ? story360[soloCast] : null;
+          // A beat in an alternate form is anchored on that form's own sheet —
+          // never on the default one, whose outfit would be the wrong look.
+          const storyAnchor =
+            beatFrame === false && !signOff && soloCast >= 0
+              ? soloForm >= 0
+                ? storyForms[soloForm].sheet
+                : story360[soloCast]
+              : null;
           // Cast-less story beats that name a registered place render from its
           // plate — the same set every time.
           let placeAnchor: Buffer | null = null;
@@ -2763,11 +2940,18 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           images.push(name);
           kinds.push("image");
           beatPrompts.push(beatPrompt);
+          if (beatGlowNames.length) qaGlow.set(images.length - 1, beatGlowNames);
+          if (beatStaged) qaStaged.add(images.length - 1);
           if (storyAnchor && soloCast >= 0 && storyCast) {
-            qaRefMap.set(images.length - 1, {
-              file: `story360_${soloCast}.png`,
-              name: storyCast[soloCast].name,
-            });
+            qaRefMap.set(
+              images.length - 1,
+              soloForm >= 0
+                ? {
+                    file: `form360_${soloForm}.png`,
+                    name: `${storyCast[soloCast].name} (${storyForms[soloForm].key})`,
+                  }
+                : { file: `story360_${soloCast}.png`, name: storyCast[soloCast].name }
+            );
           }
         }
 
@@ -2787,33 +2971,92 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               // empty-world holds) get the extra no-figures check.
               noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
               // Timeline guards like "EVE DOES NOT EXIST YET — no woman anywhere".
-              noWoman: /no woman anywhere|does not exist yet/i.test(beatPrompts[e.i] ?? ""),
+              noWoman: /no woman (?:anywhere|in existence)|does not exist yet/i.test(beatPrompts[e.i] ?? ""),
               // Lamp-room frames are a sealed set: only the storytelling trio.
               frame: /the storytelling frame between story scenes/i.test(beatPrompts[e.i] ?? ""),
               // A radiant being is legitimate ONLY where the shot direction
-              // stages the LORD; everywhere else it is the E08 glow-figure bug.
-              lordStaged: (() => {
-                const m = (beatPrompts[e.i] ?? "").match(/Shot direction[^:]*:([\s\S]*?)\.\s*The shot:/i);
-                return !!m && /(^|[^a-z])the lord([^a-z]|$)/i.test(m[1].toLowerCase());
-              })(),
+              // stages the LORD (or a vision the cast holds); everywhere else
+              // it is the E08 glow-figure bug. "The LORD is NOT in this scene"
+              // stages no one.
+              lordStaged:
+                qaStaged.has(e.i) ||
+                (() => {
+                  const m = (beatPrompts[e.i] ?? "").match(/Shot direction[^:]*:([\s\S]*?)\.\s*The shot:/i);
+                  return !!m && stagedByDirection(m[1], "the lord");
+                })(),
+              glowNames: qaGlow.get(e.i),
               ref: qaRefMap.get(e.i),
             }));
-          if (entries.length >= 6) {
+          // A short film is not worth a gate — unless it holds a frame the
+          // children's-film checks exist for.
+          if (entries.length >= 6 || entries.some((e) => e.glowNames?.length || e.noWoman || e.noPeople)) {
             prog("inspecting", 0, entries.length);
-            const flags = await inspectStills(jobDir, entries);
+            const { flags: flagged } = await inspectStills(jobDir, entries);
+            // The inspector's rule letter decides; its wording is only the
+            // fallback when it gave none ("bare chest" alone is not a fault).
+            const isModesty = (f: { rule?: string; reason: string }) =>
+              f.rule
+                ? f.rule === "k"
+                : /\bmodest|unclothed|nud(?:e|ity)|naked|bare (?:buttocks|breasts?)|genital|uncovered (?:chest|breast)/i.test(f.reason);
+            // one flag per frame (a model may answer twice for one index)
+            const flags = [...new Map(flagged.map((f) => [f.i, f])).values()];
+            const repainted = new Set<number>();
             let fixed = 0;
             for (const fl of flags) {
               prog("inspecting", ++fixed, flags.length);
               const retry = await generateBackground(
-                `${beatPrompts[fl.i] ?? ""} IMPORTANT: a previous attempt failed review for this exact reason: "${fl.reason}". Fix precisely that while keeping everything else.`
+                isModesty(fl)
+                  ? // Never hand the description of the failure back to the
+                    // painter — say what a right picture looks like instead.
+                    `${beatPrompts[fl.i] ?? ""} IMPORTANT: every person in this picture is modestly and completely covered — frame people from the waist up or closer, and let their garments, long hair, tall plants or the edge of the picture cover them fully.`
+                  : `${beatPrompts[fl.i] ?? ""} IMPORTANT: a previous attempt failed review for this exact reason: "${fl.reason}". Fix precisely that while keeping everything else.`
               ).catch(() => null);
-              if (retry) fs.writeFileSync(path.join(jobDir, images[fl.i]), retry);
+              if (retry) {
+                fs.writeFileSync(path.join(jobDir, images[fl.i]), retry);
+                repainted.add(fl.i);
+              }
+            }
+            // Modesty fails closed. Every repainted frame is looked at once
+            // more (a repaint is made without the character's sheet and can
+            // come back worse), together with any frame that failed modesty
+            // and could not be repainted. A frame that fails modesty again —
+            // or gets no verdict at all the second time — gives way to the
+            // nearest story picture that is itself in the clear.
+            const modest = flags.filter(isModesty);
+            const recheck = entries.filter((e) => repainted.has(e.i) || modest.some((f) => f.i === e.i));
+            let replaced = 0;
+            if (recheck.length) {
+              const second = await inspectStills(jobDir, recheck);
+              const bad = new Set<number>(second.flags.filter(isModesty).map((f) => f.i));
+              for (const f of modest) if (!second.judged.has(f.i)) bad.add(f.i);
+              const usable = (j: number) =>
+                j >= 0 &&
+                j < images.length &&
+                kinds[j] === "image" &&
+                images[j].endsWith(".png") &&
+                !bad.has(j) &&
+                !entries.find((e) => e.i === j)?.frame;
+              for (const i of [...bad].sort((a, b) => a - b)) {
+                let j = i - 1;
+                while (j >= 0 && !usable(j)) j--;
+                if (j < 0) {
+                  j = i + 1;
+                  while (j < images.length && !usable(j)) j++;
+                }
+                if (usable(j) && images[i].endsWith(".png")) {
+                  fs.copyFileSync(path.join(jobDir, images[j]), path.join(jobDir, images[i]));
+                  replaced++;
+                  console.warn(`[qa] frame #${i} failed the modesty check twice — replaced by frame #${j}`);
+                } else {
+                  console.warn(`[qa] frame #${i} failed the modesty check twice and has no stand-in — REVIEW IT BY HAND`);
+                }
+              }
             }
             qaSummary = flags.length
-              ? `QA: ${entries.length} frames inspected, ${flags.length} flagged and regenerated (${flags
+              ? `QA: ${entries.length} frames inspected, ${flags.length} flagged, ${repainted.size} regenerated (${flags
                   .slice(0, 4)
                   .map((f) => `#${f.i} ${f.reason}`)
-                  .join("; ")}).`
+                  .join("; ")})${replaced ? `; ${replaced} replaced by a neighbouring frame after failing the modesty check twice` : ""}.`
               : `QA: ${entries.length} frames inspected, all passed.`;
             console.log(`[qa] ${qaSummary}`);
           }
