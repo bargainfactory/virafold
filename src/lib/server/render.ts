@@ -1571,6 +1571,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   if (!clip.script?.trim()) throw new Error("script text is missing");
 
   const { synthesizeSpeech, stripEmotionTags } = await import("./tts");
+  type TtsReport = import("./tts").TtsReport;
   const { getCustomVoiceId, getPersona } = await import("./db");
   const { parseScreenplay, castVoices, isFrameLine } = await import("./dialogue");
 
@@ -1688,10 +1689,17 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         song?: boolean;
         gap?: number;
       }[] = [];
-      // The casting guard below only acts on a quota failure reported while
-      // THIS film is being voiced — never on a flag left over from an earlier
-      // render (see __elQuotaDead in tts.ts).
-      const voicingStarted = Date.now();
+      // Casting guard. When ElevenLabs refuses a line for quota, the line
+      // comes back in a different-sounding fallback voice — a character's or
+      // the narrator's — and so would every ElevenLabs line after it. A film
+      // with the wrong voices is worse than a failed render: halt cleanly;
+      // the clip can be re-queued after a top-up. Each call carries its own
+      // report, so the answer is about that call alone. (A process-wide flag
+      // that was never cleared once halted every later render until the
+      // server was restarted; one cleared on any ElevenLabs success could be
+      // wiped by another request, or by the next line, before it was read.)
+      const QUOTA_HALT =
+        "ElevenLabs quota exhausted mid-render — halted to protect voice casting. Top up ElevenLabs credits and re-queue this render.";
       for (let i = 0; i < dialogue.length; i++) {
         prog("voicing", i + 1, dialogue.length);
         const line = dialogue[i];
@@ -1754,30 +1762,17 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             );
             if (sil.code !== 0) throw new Error(`silence synth failed for direction-only line ${i}`);
           } else {
-            const tts = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice);
+            const report: TtsReport = {};
+            const tts = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice, report);
+            // Before the "no provider" check: a refusal for quota is the real
+            // reason even when every fallback failed as well.
+            if (report.elQuotaRefused) throw new Error(QUOTA_HALT);
             if (!tts) {
               throw new Error(
                 "no voiceover provider — connect an ElevenLabs, xAI, or OpenAI key in the Operator Console"
               );
             }
             fs.writeFileSync(path.join(jobDir, f), tts.bytes);
-            // Casting guard: once ElevenLabs reports quota_exceeded, every
-            // further mapped character voice would silently ship on a
-            // different-sounding fallback. A film with the wrong voices is
-            // worse than a failed render — halt cleanly; the clip can be
-            // re-queued after a top-up. (The flag clears itself on the next
-            // ElevenLabs success, and a failure older than this film's
-            // voicing does not count: a stale flag once would have halted
-            // every later render until the server was restarted.)
-            if (
-              globalThis.__elQuotaDead &&
-              (globalThis.__elQuotaDeadAt ?? 0) >= voicingStarted &&
-              (v ?? defaultVoice)
-            ) {
-              throw new Error(
-                "ElevenLabs quota exhausted mid-render — halted to protect voice casting. Top up ElevenLabs credits and re-queue this render."
-              );
-            }
             // Truncation guard: a provider can return a VALID mp3 holding only
             // part of the line (E03's 41-word command came back as 5.3s — God's
             // order cut off mid-sentence). No natural voice beats ~5.5 words/s,
@@ -1788,7 +1783,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const d0 = await probeDuration(path.join(jobDir, f));
               if (d0 && d0 < wc / 5.5) {
                 console.warn(`[tts] line ${i} suspiciously short (${d0.toFixed(1)}s for ${wc} words) — re-synthesizing`);
-                const retry = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice);
+                // The second take can be the one that runs into the quota: its
+                // fallback audio is longer, and would replace the line.
+                const retryReport: TtsReport = {};
+                const retry = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice, retryReport);
+                if (retryReport.elQuotaRefused) throw new Error(QUOTA_HALT);
                 if (retry) {
                   const ftmp = `line${i}_retry.mp3`;
                   fs.writeFileSync(path.join(jobDir, ftmp), retry.bytes);

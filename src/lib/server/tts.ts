@@ -9,11 +9,16 @@ import { resolveField } from "./integrations";
 
 // ElevenLabs "Rachel" — a neutral, widely-liked narration voice.
 const ELEVENLABS_VOICE = "21m00Tcm4TlvDq8ikWAM";
-declare global {
-  // eslint-disable-next-line no-var
-  var __elQuotaDead: boolean | undefined;
-  var __elQuotaDeadAt: number | undefined;
-}
+/**
+ * What a caller may want to know about how one line was served. The caller
+ * passes its own object and reads it after the call, so the answer belongs to
+ * that call alone: nothing is kept in the process that could go stale between
+ * renders or be changed by another request.
+ */
+export type TtsReport = {
+  /** ElevenLabs refused this line because the account's quota is used up. */
+  elQuotaRefused?: boolean;
+};
 
 const MAX_TTS_CHARS = 4800;
 
@@ -144,7 +149,8 @@ const deAcronym = (s: string): string =>
 export async function synthesizeSpeech(
   text: string,
   language = "en",
-  customVoiceId?: string | null
+  customVoiceId?: string | null,
+  report?: TtsReport
 ): Promise<{ bytes: Buffer; provider: string } | null> {
   const input = applyPronunciations(deAcronym(text.trim())).slice(0, MAX_TTS_CHARS);
   if (!input) return null;
@@ -222,29 +228,28 @@ export async function synthesizeSpeech(
             }
           );
           if (resp.ok) {
-            // ElevenLabs is answering, so the quota is alive (a top-up, a new
-            // billing month). Clear the flag here — nothing else does, and a
-            // flag left standing kept halting every later render until the
-            // server was restarted.
-            globalThis.__elQuotaDead = false;
             return {
               bytes: Buffer.from(await resp.arrayBuffer()),
               provider: "elevenlabs:multilingual-v2",
             };
           }
           lastErr = `HTTP ${resp.status}`;
-          // A dead quota poisons EVERY subsequent line: without this flag the
-          // whole film silently ships on fallback voices (E03's "altered"
-          // voice of God was exactly this). The render loop checks the flag
-          // and halts cleanly instead.
+          // A dead quota poisons EVERY subsequent line: unless the caller is
+          // told, the whole film silently ships on fallback voices (E03's
+          // "altered" voice of God was exactly this). The render loop reads
+          // the report after its call and halts cleanly instead.
           if (resp.status === 401) {
+            let quota: boolean;
             try {
-              const body = await resp.text();
-              if (/quota_exceeded/.test(body)) {
-                globalThis.__elQuotaDead = true;
-                globalThis.__elQuotaDeadAt = Date.now();
-              }
-            } catch { /* flag is best-effort */ }
+              quota = /quota_exceeded/.test(await resp.text());
+            } catch {
+              // The reason could not be read (the connection dropped
+              // mid-body). A 401 never succeeds on retry, and a halted film
+              // can be re-queued while a film in the wrong voices cannot be
+              // unshipped: assume the quota.
+              quota = true;
+            }
+            if (quota && report) report.elQuotaRefused = true;
           }
           // Only transient statuses earn a retry; a 401/404 never will succeed.
           if (![429, 500, 502, 503, 504].includes(resp.status)) break;
