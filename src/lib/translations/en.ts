@@ -19,6 +19,11 @@ export const en: Record<string, string> = {
   "pwa.iosStep2": "Choose “Add to Home Screen” — Virafold installs like a native app.",
   "pwa.desktopStep1": "Open this site in Chrome or Edge and look for the install icon at the right end of the address bar.",
   "pwa.desktopStep2": "Click “Install Virafold” — it opens in its own window and appears with your other apps.",
+  "pwa.installNow": "Install Virafold",
+  "pwa.alreadyInstalled": "Virafold is already installed on this device. Open it from your apps: the Start menu on Windows, Launchpad on a Mac, or your home screen.",
+  "pwa.maybeInstalled": "Already installed? Then open Virafold from your apps: the Start menu on Windows, Launchpad on a Mac, or your home screen.",
+  "pwa.menuStep": "Otherwise open the browser menu and choose “Install Virafold”. In Chrome it is under “Cast, save and share”; in Edge it is under “Apps”. A private or incognito window cannot install apps.",
+  "pwa.safariMac": "In Safari on a Mac, open the File menu and choose “Add to Dock”. Virafold then opens in its own window.",
   "pwa.worksEverywhere": "One app, every device: iPhone, iPad, Android, Windows, Mac and Linux.",
 
   // YouTube cloud-save (save private now, publish with one flip later)

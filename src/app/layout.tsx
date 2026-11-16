@@ -4,6 +4,7 @@ import { AppProvider } from "@/lib/context";
 import { I18nProvider } from "@/lib/i18n";
 import ToastContainer from "@/components/toast";
 import { PwaRegister } from "@/components/pwa-install";
+import { PWA_EARLY_SCRIPT } from "@/lib/pwa-early";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -101,6 +102,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        {/* First thing in the document, before any bundle: catches the
+            browser's one-shot install offer (see lib/pwa-early.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: PWA_EARLY_SCRIPT }} />
         <I18nProvider>
           <AppProvider>
             {children}

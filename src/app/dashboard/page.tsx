@@ -506,6 +506,11 @@ export default function Dashboard() {
               <p className="text-sm text-cyber-muted">{t("dash.welcomeBack", { name: user.name })}</p>
             </div>
             <div className="flex items-center gap-2">
+              {/* On a phone the sidebar - and the install button in it - is
+                  hidden, and this is the page the app opens on. */}
+              <span className="md:hidden">
+                <PwaInstallButton compact />
+              </span>
               <ClientSwitcher />
               <button
                 onClick={() => setShowUploadModal(true)}

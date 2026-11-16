@@ -4,7 +4,11 @@
  * the landing shell and icons are kept as an offline fallback. /api is never
  * touched — live data stays live. */
 const CACHE = "virafold-shell-v1";
-const SHELL = ["/", "/icons/icon-192.png", "/icons/icon-512.png"];
+// Kept small on purpose: the worker is registered as the page starts to load
+// (the browser's install offer waits for it), so this precache downloads
+// alongside the page itself. The 512px icon (229 KB) is not in it - no page
+// shows that file, and the browser fetches it by itself when it installs.
+const SHELL = ["/", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
