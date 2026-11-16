@@ -12,6 +12,7 @@ const ELEVENLABS_VOICE = "21m00Tcm4TlvDq8ikWAM";
 declare global {
   // eslint-disable-next-line no-var
   var __elQuotaDead: boolean | undefined;
+  var __elQuotaDeadAt: number | undefined;
 }
 
 const MAX_TTS_CHARS = 4800;
@@ -221,6 +222,11 @@ export async function synthesizeSpeech(
             }
           );
           if (resp.ok) {
+            // ElevenLabs is answering, so the quota is alive (a top-up, a new
+            // billing month). Clear the flag here — nothing else does, and a
+            // flag left standing kept halting every later render until the
+            // server was restarted.
+            globalThis.__elQuotaDead = false;
             return {
               bytes: Buffer.from(await resp.arrayBuffer()),
               provider: "elevenlabs:multilingual-v2",
@@ -234,7 +240,10 @@ export async function synthesizeSpeech(
           if (resp.status === 401) {
             try {
               const body = await resp.text();
-              if (/quota_exceeded/.test(body)) globalThis.__elQuotaDead = true;
+              if (/quota_exceeded/.test(body)) {
+                globalThis.__elQuotaDead = true;
+                globalThis.__elQuotaDeadAt = Date.now();
+              }
             } catch { /* flag is best-effort */ }
           }
           // Only transient statuses earn a retry; a 401/404 never will succeed.

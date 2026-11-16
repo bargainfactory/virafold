@@ -428,6 +428,59 @@ export async function probeDuration(absPath: string): Promise<number | null> {
 }
 
 /**
+ * Exact DECODED length of an audio file, by counting the samples it decodes to.
+ * A container's duration over-reports any MP3 that carries encoder-delay
+ * metadata — every ElevenLabs line decodes ~40ms shorter than ffprobe says —
+ * and the dialogue stitch concatenates decoded audio. A timeline summed from
+ * container durations therefore slid one MP3 frame later than the voice per
+ * line: picture cuts landed over a second late by the end of an 8-minute film
+ * (2.4s on a 13-minute one). Timelines must be summed from this, never from
+ * probeDuration.
+ */
+async function decodedDuration(absPath: string): Promise<number | null> {
+  return new Promise((resolve) => {
+    let bytes = 0;
+    let child: ReturnType<typeof spawn>;
+    try {
+      // stdin and stderr are discarded, never piped. Nothing here reads them,
+      // and a file damaged all the way through makes ffmpeg log an error per
+      // frame: an unread stderr pipe fills at 64KB, ffmpeg blocks on the write,
+      // "close" never fires — and with renders running one at a time that
+      // would stall the whole queue after the TTS money is already spent.
+      child = spawn(
+        "ffmpeg",
+        ["-nostdin", "-v", "error", "-i", absPath, "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "pipe:1"],
+        { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }
+      );
+    } catch {
+      resolve(null);
+      return;
+    }
+    // One line decodes in a fraction of a second. A decode still running after
+    // two minutes is stuck: stop it and let the caller fall back to the
+    // container duration rather than wait forever.
+    const guard = setTimeout(() => {
+      try {
+        child.kill("SIGKILL");
+      } catch {
+        /* already gone */
+      }
+      resolve(null);
+    }, 120_000);
+    child.stdout?.on("data", (d: Buffer) => (bytes += d.length));
+    child.on("error", () => {
+      clearTimeout(guard);
+      resolve(null);
+    });
+    // 8kHz mono s16 = 16000 bytes per second.
+    child.on("close", (code) => {
+      clearTimeout(guard);
+      resolve(code === 0 && bytes > 0 ? bytes / 16000 : null);
+    });
+  });
+}
+
+/**
  * Bolt-style tight cut: the speech runs inside the clip window, silences
  * longer than GAP removed, PAD kept around each run so words never clip.
  * Returns null when there's nothing worth cutting (or no usable words) —
@@ -1042,6 +1095,23 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
 const FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
 /**
+ * Rendered width in pixels of a one-line drawtext file at `size`, measured
+ * with ffmpeg's own rasteriser (the bbox filter) — per-character averages
+ * under-count titles rich in wide glyphs. Null when it cannot be measured.
+ */
+async function measureTextWidth(planDir: string, textfile: string, size: number): Promise<number | null> {
+  const r = await run(
+    "ffmpeg",
+    ["-v", "info", "-f", "lavfi", "-i", "color=black:s=9000x400:r=1",
+     "-vf", `drawtext=fontfile=${FONT}:textfile=${textfile}:fontsize=${size}:fontcolor=white:x=20:y=60,bbox`,
+     "-frames:v", "1", "-f", "null", "-"],
+    planDir
+  );
+  const m = /x1:(\d+) x2:(\d+)/.exec(r.err);
+  return m ? Number(m[2]) - Number(m[1]) + 1 : null;
+}
+
+/**
  * Branded title and end cards: indigo night cards with the series name and
  * episode title, encoded with the segments' exact codec params so the
  * stream-copy concat accepts them. Returns the lead/tail they add, or null
@@ -1104,8 +1174,13 @@ export async function makeFilmCards(
     const open = await run(
       "ffmpeg",
       ["-y",
+       // -framerate 30 is load-bearing: a looped image defaults to 25fps, and
+       // zoompan (d=1) emits one 30fps-stamped frame per INPUT frame — so a
+       // 3.5s card came out 88 frames (2.93s) while the voice was delayed the
+       // full 3.5s. Picture and burned-in captions then ran ahead of the voice
+       // for the whole film.
        ...(sheet
-         ? ["-loop", "1", "-t", String(lead), "-i", "castsheet.png"]
+         ? ["-loop", "1", "-framerate", "30", "-t", String(lead), "-i", "castsheet.png"]
          : ["-f", "lavfi", "-t", String(lead), "-i", `color=c=0x15112a:s=${R.w}x${R.h}:r=30`]),
        "-vf",
        (sheet
@@ -1121,6 +1196,7 @@ export async function makeFilmCards(
        `drawtext=fontfile=${FONT}:textfile=card_brand.txt:fontsize=${small}:fontcolor=0xf2b63c:borderw=3:bordercolor=black@0.7:x=(w-text_w)/2:y=h*0.30:alpha='min(1,t*2.5)',` +
        `drawtext=fontfile=${FONT}:textfile=card_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=4:bordercolor=black@0.75:x=(w-text_w)/2:y=(h-text_h)/2:alpha='min(1,max(0,(t-0.55)*2))',` +
        `fade=t=in:d=0.4,fade=t=out:st=${(lead - 0.5).toFixed(1)}:d=0.5,setsar=1`,
+       "-frames:v", String(Math.round(lead * 30)),
        ...common, "card_open.mp4"],
       planDir
     );
@@ -1145,6 +1221,18 @@ export async function makeFilmCards(
 }
 
 /**
+ * The end card (the closing "lamp close and warm" beat) is painted like a
+ * story beat, but it must never be chosen as the episode's hero still: it
+ * would open the film, and compose its thumbnail, on a picture of the lamp.
+ */
+function isEndCardBeat(plan: FilmPlan, b: FilmBeat): boolean {
+  return (
+    b.i === plan.beats.length - 1 &&
+    /end card|final image|like and follow/i.test(b.text || "")
+  );
+}
+
+/**
  * The Hook — the viral cold open: before the title card, 3.5-5 seconds of
  * the episode's most dramatic painted still (the ~70% tear-beat hero, same
  * selection as the key art) under a slow push-in, with the episode's
@@ -1162,8 +1250,15 @@ export async function makeHook(
     if (!m) return null;
     const line = m[1].trim().replace(/^"|"$/g, "").trim();
     if (!line) return null;
+    // Never the END CARD: it is a story beat too, and in an episode whose story
+    // beats all sit early (S1E19: 0,5,7,9,10) it was the nearest one to 70% —
+    // the film and its thumbnail opened on the lamp picture.
     const stills = plan.beats.filter(
-      (b) => b.frame !== true && /\.(png|jpe?g)$/i.test(b.file) && fs.existsSync(path.join(planDir, b.file))
+      (b) =>
+        b.frame !== true &&
+        !isEndCardBeat(plan, b) &&
+        /\.(png|jpe?g)$/i.test(b.file) &&
+        fs.existsSync(path.join(planDir, b.file))
     );
     if (!stills.length) return null;
     const target = Math.round((plan.beats.length - 1) * 0.7);
@@ -1176,7 +1271,11 @@ export async function makeHook(
       fs.writeFileSync(path.join(planDir, "hook_vo.mp3"), vo.bytes);
       voDur = (await probeDuration(path.join(planDir, "hook_vo.mp3"))) ?? 0;
     }
-    const hookDur = Math.min(5, Math.max(3.5, voDur + 1.4));
+    // Snapped to the 30fps frame grid: the hook's video is an exact number of
+    // frames, and plan.lead (the voice's delay) is summed from this value —
+    // any difference between the two shifts every caption in the film.
+    const hookFrames = Math.round(Math.min(5, Math.max(3.5, voDur + 1.4)) * 30);
+    const hookDur = hookFrames / 30;
     // Audio: a dark brown-noise riser swelling under the whisper (VO in at 0.5s).
     const aud = await run(
       "ffmpeg",
@@ -1198,11 +1297,15 @@ export async function makeHook(
     const R = planResOf(plan);
     const vid = await run(
       "ffmpeg",
-      ["-y", "-loop", "1", "-t", hookDur.toFixed(2), "-i", hero.file,
+      // -framerate 30: same trap as the title card — at the 25fps image
+      // default a 5s hook encodes as 4.17s and the whole film's picture leads
+      // its voice. -frames:v pins the exact length the plan's lead assumes.
+      ["-y", "-loop", "1", "-framerate", "30", "-t", (hookDur + 0.2).toFixed(2), "-i", hero.file,
        "-vf",
        `scale=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)}:force_original_aspect_ratio=increase:flags=lanczos,crop=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)},` +
        `zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${Math.round(R.w * 1.5)}x${Math.round(R.h * 1.5)}:fps=30,` +
        `scale=${R.w}:${R.h}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
+       "-frames:v", String(hookFrames),
        "-c:v", "libx264", "-preset", "superfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-an",
        "hook.mp4"],
       planDir
@@ -1585,6 +1688,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         song?: boolean;
         gap?: number;
       }[] = [];
+      // The casting guard below only acts on a quota failure reported while
+      // THIS film is being voiced — never on a flag left over from an earlier
+      // render (see __elQuotaDead in tts.ts).
+      const voicingStarted = Date.now();
       for (let i = 0; i < dialogue.length; i++) {
         prog("voicing", i + 1, dialogue.length);
         const line = dialogue[i];
@@ -1658,8 +1765,15 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             // further mapped character voice would silently ship on a
             // different-sounding fallback. A film with the wrong voices is
             // worse than a failed render — halt cleanly; the clip can be
-            // re-queued after a top-up.
-            if (globalThis.__elQuotaDead && (v ?? defaultVoice)) {
+            // re-queued after a top-up. (The flag clears itself on the next
+            // ElevenLabs success, and a failure older than this film's
+            // voicing does not count: a stale flag once would have halted
+            // every later render until the server was restarted.)
+            if (
+              globalThis.__elQuotaDead &&
+              (globalThis.__elQuotaDeadAt ?? 0) >= voicingStarted &&
+              (v ?? defaultVoice)
+            ) {
               throw new Error(
                 "ElevenLabs quota exhausted mid-render — halted to protect voice casting. Top up ElevenLabs credits and re-queue this render."
               );
@@ -1708,7 +1822,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             console.error(`[voice] DIVINE EFFECT FAILED on line ${i} — God's line ships unprocessed. Investigate ffmpeg filter.`);
           }
         }
-        const d = (await probeDuration(path.join(jobDir, f))) ?? Math.max(1, spokenOf(line.text).length / 15);
+        // The stitch concatenates DECODED audio, so the line's slot is its
+        // decoded length — the container duration runs ~40ms long per MP3.
+        const d =
+          (await decodedDuration(path.join(jobDir, f))) ??
+          (await probeDuration(path.join(jobDir, f))) ??
+          Math.max(1, spokenOf(line.text).length / 15);
         let sp: number | undefined;
         if (v !== null && v !== undefined) {
           if (!spIndex.has(line.speaker)) spIndex.set(line.speaker, spIndex.size);
@@ -1864,7 +1983,39 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // Forced alignment: true word timings from the stitched narration,
       // with each word re-assigned its line's speaker for the caption tints.
       const aligned = await alignNarration(jobDir, voiceFile);
-      if (aligned && aligned.length >= words.length * 0.5) {
+      // The script is the truth about the WORDS; recognition is only the clock.
+      // Recognised text captioned "Bethel" as "APPLE" and "manna" as "MANOR",
+      // dropped whole sung lines, and (assigning words to speakers by time
+      // window) tinted a line's first words in the previous speaker's colour.
+      // So caption the script's own words on the recogniser's timings; the
+      // window mapping below remains only as the fallback for a recognition
+      // too poor to act as a clock.
+      // English only. The aligner splits words on spaces and compares them in
+      // plain ASCII, so in a dubbed film it would drop accented words ("à",
+      // "é") and caption a Cyrillic, Arabic or CJK script with nothing but its
+      // digits and Latin names. Dubs keep the heard words, as before.
+      const scriptIsEnglish = (clip.lang || "en") === "en";
+      let scripted: TranscriptWord[] | null = null;
+      if (scriptIsEnglish && aligned && aligned.length >= words.length * 0.5) {
+        const { scriptCaptionWords } = await import("./caption-align");
+        let lt = 0;
+        const capLines = segs.map((seg) => {
+          const slot = {
+            tokens: stripEmotionTags(spokenOf(seg.line.text)).split(/\s+/).filter(Boolean),
+            s: lt,
+            e: lt + seg.dur,
+            ...(seg.sp !== undefined ? { sp: seg.sp } : {}),
+            ...(seg.song ? { k: 1 } : {}),
+          };
+          lt += seg.dur + (seg.gap ?? LINE_GAP);
+          return slot;
+        });
+        scripted = scriptCaptionWords(capLines, aligned);
+        if (!scripted) console.warn("[captions] recognition too far from the script — falling back to heard words");
+      }
+      if (scripted) {
+        words = scripted;
+      } else if (aligned && aligned.length >= words.length * 0.5) {
         const windows: { s: number; e: number; sp?: number; k?: number; fix?: string[] }[] = [];
         let wt = 0;
         for (const seg of segs) {
@@ -3366,6 +3517,7 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   const stills = plan.beats.filter(
     (b) =>
       b.frame !== true &&
+      !isEndCardBeat(plan, b) &&
       /\.(png|jpe?g)$/i.test(b.file) &&
       fs.existsSync(path.join(planDir, b.file))
   );
@@ -3386,12 +3538,17 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   }
   const MAIN = main.toUpperCase();
   // drawtext has no wrapping: size the headline so the longest line stays
-  // inside the frame (uppercase DejaVu Bold averages ~0.68em per char).
-  // All numbers are 2x — the canvas is supersampled 2560x1440.
-  const big = Math.min(170, Math.floor((2560 - 2 * 96) / Math.max(6, MAIN.length) / 0.68));
+  // inside the frame. All numbers are 2x — the canvas is supersampled
+  // 2560x1440. The 0.68em average is only a first guess: a title rich in wide
+  // glyphs (M, W, O, D, G) runs past it — "REHOBOAM AND THE TORN KINGDOM"
+  // shipped with its last letter cut off — so the real rendered width is
+  // measured and the size capped to keep the same 96px margin on both sides.
+  const guess = Math.min(170, Math.floor((2560 - 2 * 96) / Math.max(6, MAIN.length) / 0.68));
   const brandLine = [brand ? brand.toUpperCase() : null, ep || null].filter(Boolean).join("  ·  ");
   fs.writeFileSync(path.join(planDir, "thumb_main.txt"), MAIN || full.toUpperCase(), "utf8");
   fs.writeFileSync(path.join(planDir, "thumb_brand.txt"), brandLine || " ", "utf8");
+  const w200 = await measureTextWidth(planDir, "thumb_main.txt", 200);
+  const big = w200 ? Math.min(guess, Math.floor(((2560 - 2 * 96 - 16) * 200) / w200)) : guess;
   // Band layout, top to bottom: 44 pad, 54 brand line, 36 gap, headline, 56 pad.
   const band = 190 + big;
   const thumbAbs = path.join(RENDERS_DIR, `${clip.id}-thumb.jpg`);
