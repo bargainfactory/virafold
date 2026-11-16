@@ -42,7 +42,28 @@ function sh(cmd, args, opts = {}) {
   if (r.status !== 0) throw new Error(`${cmd} failed: ${String(r.stderr).slice(-300)}`);
   return r.stdout;
 }
-const ssh = (remote) => sh("ssh", ["-i", KEY, HOST, remote]);
+// A pull from the render box can stall mid-stream when the box is busy (a 23MB
+// voice track once sat at 13MB for 20 minutes with the far side already gone):
+// keep-alives make a dead link fail within a minute, and every transfer retries.
+const SSH_OPTS = ["-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"];
+const SSH_OPTS_STR = SSH_OPTS.join(" ");
+const ssh = (remote) => sh("ssh", ["-i", KEY, ...SSH_OPTS, HOST, remote]);
+// Blocking pause for the synchronous retry paths (spawnSync callers).
+const pauseSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// The render box resets new ssh connections in bursts when many clients connect
+// at once (sshd MaxStartups) — an immediate retry lands in the same burst, so
+// back off 20s, 40s, 60s… before trying again.
+function retry(label, fn, tries = 6) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return fn();
+    } catch (e) {
+      if (attempt >= tries) throw e;
+      console.log(`   ${label} failed (attempt ${attempt}/${tries}): ${String(e.message ?? e).slice(0, 140)} — retrying in ${20 * attempt}s`);
+      pauseSync(20000 * attempt);
+    }
+  }
+}
 // Git Bash tar needs forward slashes, not C:\ backslashes.
 const posix = (p) => p.replace(/\\/g, "/");
 // Async ffmpeg for the parallel segment pool.
@@ -70,15 +91,146 @@ async function pool(jobs, width) {
 
 // 1. The plan tells us which files the film actually shows.
 console.log("1/6 reading plan…");
-fs.writeFileSync(path.join(WORK, "plan.json"), ssh(`cat ${RDIR}/plan.json`));
+fs.writeFileSync(path.join(WORK, "plan.json"), retry("plan read", () => ssh(`cat ${RDIR}/plan.json`)));
 const plan = JSON.parse(fs.readFileSync(path.join(WORK, "plan.json"), "utf8"));
 let files = [...new Set(plan.beats.map((b) => b.file))].filter((f) => /\.(png|jpg|mp4)$/.test(f));
 if (files.length > LIMIT) files = files.slice(0, LIMIT);
 console.log(`   ${files.length} sources (${files.filter((f) => f.endsWith(".mp4")).length} videos)`);
 
-// 2. Pull them in one tar stream.
+// Only what changed crosses the wire. The render box's uplink collapses to
+// ~50KB/s whenever its shared vCPU is being throttled, and one film's stems
+// alone are ~300MB (score + ambience WAVs) that never change between passes.
+// tar preserves mtimes, so a local copy with the same size and mtime IS the
+// remote file — an interrupted transfer differs in size and is pulled again.
+function remoteStat(names) {
+  if (!names.length) return new Map();
+  const out = retry("remote listing", () =>
+    ssh(`cd ${RDIR} && stat -c '%n|%s|%Y' ${names.map((n) => `'${n}'`).join(" ")} 2>/dev/null; true`));
+  return new Map(out.trim().split("\n").filter(Boolean).map((l) => {
+    const [n, s, m] = l.split("|");
+    return [n, { size: Number(s), mtime: Number(m) }];
+  }));
+}
+function isCurrent(abs, st) {
+  if (!st) return false;
+  try {
+    const l = fs.statSync(abs);
+    return l.size === st.size && Math.abs(Math.round(l.mtimeMs / 1000) - st.mtime) <= 1;
+  } catch {
+    return false;
+  }
+}
+
+// While the render box's vCPU is throttled it paces EVERY TCP stream down to
+// ~30KB/s — per connection, not per link (measured 2026-11-14: one stream
+// 30KB/s, eight streams 204KB/s). So nothing crosses in a single stream: big
+// files go as parallel byte ranges, small ones as several tar streams.
+const PULL_WIDTH = 10; // 16 tripped sshd's MaxStartups when audits were also connecting
+const CHUNK = 4 * 1024 * 1024;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function run(cmd, args, stdout = "ignore") {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (code) => { if (!settled) { settled = true; resolve(code); } };
+    const p = spawn(cmd, args, { stdio: ["ignore", stdout, "ignore"] });
+    p.on("error", () => finish(-1));
+    p.on("close", (code) => finish(code));
+  });
+}
+// One byte range of a remote file into a local part file; true when it landed whole.
+async function pullRange(name, k, want, part) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const fd = fs.openSync(part, "w");
+    const code = await run("ssh", ["-i", KEY, ...SSH_OPTS, HOST,
+      `dd if='${RDIR}/${name}' bs=${CHUNK} skip=${k} count=1 iflag=fullblock status=none`], fd);
+    fs.closeSync(fd);
+    if (code === 0 && fs.statSync(part).size === want) return true;
+    if (attempt < 4) await sleep(5000 * attempt);
+  }
+  return false;
+}
+async function pullTar(list, destDir) {
+  const code = await run("bash", ["-c",
+    `set -o pipefail; ssh -i "${posix(KEY)}" ${SSH_OPTS_STR} ${HOST} "tar -C ${RDIR} -cf - ${list.map((f) => `'${f}'`).join(" ")}" | tar -xf - -C "${posix(destDir)}"`]);
+  return code === 0;
+}
+
+// Pull whatever of `names` differs from the local copy in `destDir` — and
+// RESUME rather than restart when a stream dies: each attempt re-lists and
+// asks only for what is still missing, and a byte range that already landed is
+// kept, so a 100MB ambience stem is never fetched twice. Returns the names
+// that exist remotely.
+async function pullChanged(label, names, destDir) {
+  for (let attempt = 1; ; attempt++) {
+    const st = remoteStat(names);
+    const present = names.filter((n) => st.has(n));
+    const need = present.filter((n) => !isCurrent(path.join(destDir, n), st.get(n)));
+    if (attempt === 1) console.log(`   ${need.length} of ${present.length} ${label} changed since the last pass`);
+    if (!need.length) return present;
+    if (attempt > 6) throw new Error(`${label}: ${need.length} files still missing after ${attempt - 1} attempts`);
+
+    const jobs = [];
+    // Big files: one job per byte range. Part names carry the remote size and
+    // mtime, so parts of an older version of the file can never be reused.
+    const big = need.filter((n) => st.get(n).size > CHUNK).map((n) => {
+      const { size, mtime } = st.get(n);
+      const stem = `${n}.${size}.${mtime}.part`;
+      for (const f of fs.readdirSync(destDir)) {
+        if (f.startsWith(`${n}.`) && /\.part\d+$/.test(f) && !f.startsWith(stem)) fs.rmSync(path.join(destDir, f), { force: true });
+      }
+      const count = Math.ceil(size / CHUNK);
+      const parts = Array.from({ length: count }, (_, k) => ({
+        file: path.join(destDir, `${stem}${k}`),
+        want: k === count - 1 ? size - k * CHUNK : CHUNK,
+      }));
+      parts.forEach((p, k) => {
+        let have = -1;
+        try { have = fs.statSync(p.file).size; } catch { /* not pulled yet */ }
+        if (have !== p.want) jobs.push(() => pullRange(n, k, p.want, p.file));
+      });
+      return { n, mtime, parts };
+    });
+    // Small files: tar streams balanced by size.
+    const small = need.filter((n) => st.get(n).size <= CHUNK).sort((a, b) => st.get(b).size - st.get(a).size);
+    const smallBytes = small.reduce((s, n) => s + st.get(n).size, 0);
+    const buckets = Array.from({ length: Math.max(1, Math.min(PULL_WIDTH, small.length, Math.ceil(smallBytes / 4e5))) },
+      () => ({ bytes: 0, list: [] }));
+    for (const n of small) {
+      const b = buckets.reduce((m, x) => (x.bytes < m.bytes ? x : m));
+      b.list.push(n);
+      b.bytes += st.get(n).size;
+    }
+    for (const b of buckets) if (b.list.length) jobs.push(() => pullTar(b.list, destDir));
+
+    const mb = (need.reduce((s, n) => s + st.get(n).size, 0) / 1048576).toFixed(0);
+    console.log(`   pulling ${mb}MB in ${jobs.length} stream(s), ${Math.min(PULL_WIDTH, jobs.length)} at a time${attempt > 1 ? ` (attempt ${attempt})` : ""}`);
+    // Stagger the first wave: sshd drops a burst of unauthenticated connections.
+    const ok = await pool(jobs.map((job, i) => async () => { if (i < PULL_WIDTH) await sleep(i * 400); return job(); }), PULL_WIDTH);
+    if (ok.some((x) => !x)) {
+      console.log(`   ${label}: ${ok.filter((x) => !x).length} stream(s) interrupted — resuming in ${15 * attempt}s`);
+      await sleep(15000 * attempt);
+    }
+
+    // Stitch every big file whose ranges all landed; stamp the remote mtime so
+    // the next pass recognises it as current.
+    for (const { n, mtime, parts } of big) {
+      const whole = parts.every((p) => { try { return fs.statSync(p.file).size === p.want; } catch { return false; } });
+      if (!whole) continue;
+      const dest = path.join(destDir, n);
+      const fd = fs.openSync(`${dest}.assembling`, "w");
+      for (const p of parts) fs.writeSync(fd, fs.readFileSync(p.file));
+      fs.closeSync(fd);
+      fs.renameSync(`${dest}.assembling`, dest);
+      fs.utimesSync(dest, mtime, mtime);
+      for (const p of parts) fs.rmSync(p.file, { force: true });
+    }
+  }
+}
+
+// 2. Pull the changed sources.
 console.log("2/6 pulling sources…");
-sh("bash", ["-c", `ssh -i "${posix(KEY)}" ${HOST} "tar -C ${RDIR} -czf - ${files.map((f) => `'${f}'`).join(" ")}" | tar -xzf - -C "${posix(IN)}"`]);
+const gotSrc = await pullChanged("sources", files, IN);
+if (gotSrc.length !== files.length) throw new Error(`${files.length - gotSrc.length} source files are missing on the server`);
 
 // 3. Upscale: stills straight through; videos via frame explode → GPU → reassemble.
 console.log("3/6 upscaling on GPU…");
@@ -113,9 +265,9 @@ console.log(`   GPU time ${(Date.now() - t0) / 60000 | 0} min`);
 // GPU re-upscales from source beats on every pass, so server-side up_ copies
 // only serve the legacy server-side re-encode path and cost ~200MB/episode
 // on a 60GB disk.
+const ups = fs.readdirSync(OUTD).filter((f) => f.startsWith("up_"));
 if (process.argv.includes("--push-ups")) {
   console.log("4/6 pushing upscaled sources…");
-  const ups = fs.readdirSync(OUTD).filter((f) => f.startsWith("up_"));
   sh("bash", ["-c", `tar -C "${posix(OUTD)}" -czf - ${ups.map((f) => `'${f}'`).join(" ")} | ssh -i "${posix(KEY)}" ${HOST} "tar --no-same-owner -xzf - -C ${RDIR} && chown -R echoforge:echoforge ${RDIR}"`]);
 } else {
   console.log("4/6 skipping up_ push (local-encode era; pass --push-ups to restore)");
@@ -154,16 +306,14 @@ const wantNames = [
   plan.voiceFile, plan.music, plan.ambience, "sfxtrack.mp3",
   plan.hook, plan.hookAudio, plan.openCard, plan.endCard,
 ].filter((n) => typeof n === "string" && n.length && !n.includes("/"));
-const present = ssh(
-  `cd ${RDIR} && for f in ${wantNames.map((n) => `'${n}'`).join(" ")}; do [ -f "$f" ] && echo "$f"; done`
-).trim().split("\n").filter(Boolean);
-sh("bash", ["-c", `ssh -i "${posix(KEY)}" ${HOST} "tar -C ${RDIR} -czf - ${present.map((f) => `'${f}'`).join(" ")}" | tar -xzf - -C "${posix(ENC)}"`]);
+await pullChanged("encode inputs", wantNames, ENC);
 const has = (n) => typeof n === "string" && fs.existsSync(path.join(ENC, n));
 // libass on Windows won't find the server's DejaVu face — ship it alongside.
 const FONTS = path.join(ENC, "fonts");
 fs.mkdirSync(FONTS, { recursive: true });
 if (!fs.existsSync(path.join(FONTS, "DejaVuSans-Bold.ttf"))) {
-  sh("bash", ["-c", `scp -q -i "${posix(KEY)}" ${HOST}:/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf "${posix(FONTS)}/DejaVuSans-Bold.ttf"`]);
+  retry("font pull", () =>
+    sh("bash", ["-c", `scp -q -i "${posix(KEY)}" ${SSH_OPTS_STR} ${HOST}:/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf "${posix(FONTS)}/DejaVuSans-Bold.ttf"`]));
 }
 for (const f of ups) fs.copyFileSync(path.join(OUTD, f), path.join(ENC, f));
 
@@ -248,7 +398,8 @@ r = await ff([...margs, "-filter_complex", fc2, "-map", "0:v", "-map", "[a]",
 if (r.code !== 0) { console.error("mux failed:", r.err.slice(-300)); process.exit(1); }
 
 console.log("6/6 pushing master…");
-sh("bash", ["-c", `scp -q -i "${posix(KEY)}" "${posix(path.join(ENC, "master.mp4"))}" ${HOST}:${OUT_REMOTE}.tmp`]);
-ssh(`mv ${OUT_REMOTE}.tmp ${OUT_REMOTE} && chown echoforge:echoforge ${OUT_REMOTE}`);
+retry("master push", () =>
+  sh("bash", ["-c", `scp -q -i "${posix(KEY)}" ${SSH_OPTS_STR} "${posix(path.join(ENC, "master.mp4"))}" ${HOST}:${OUT_REMOTE}.tmp`]));
+retry("master swap", () => ssh(`mv ${OUT_REMOTE}.tmp ${OUT_REMOTE} && chown echoforge:echoforge ${OUT_REMOTE}`));
 console.log(`MASTERED ${ID} ${total.toFixed(1)} (local encode, ${Math.round((Date.now() - t1) / 1000)}s)`);
 console.log("MASTER PASS COMPLETE");
