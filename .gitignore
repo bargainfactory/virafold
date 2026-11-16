@@ -46,3 +46,10 @@ next-env.d.ts
 # Internal strategy notes (repo is public)
 docs/strategy/
 build-*.log
+
+# local pre-deploy check logs
+tsc-*.log
+eslint-*.log
+
+# restore bake-off output (may hold private photos)
+bakeoff-*/
