@@ -8,16 +8,19 @@
  *   without anyone typing numbers in — and settle A/B hook tests
  * - Mondays: send each active creator their weekly operator brief
  *
- * Scheduled times come from a datetime-local input and are stored without a
- * timezone, so they are interpreted in the server's local time — acceptable
- * for a single-server deployment, and the tick is coarse (once a minute) by
- * design. Real platform delivery still depends on a connected publishing app;
- * without one this performs the same demo-mode publish as the manual button.
+ * Scheduled times are stored as absolute instants (ISO-8601, "Z") — the
+ * browser converts the person's local pick before sending. Rows written by
+ * older pages have no zone and keep their old meaning (the server's local
+ * time). The tick is coarse (once a minute) by design. A VIDEO post is only
+ * ever marked published when the platform took it; a text post without a
+ * connected account still performs the demo-mode publish of the manual button.
  */
 
 import path from "node:path";
 import {
   abGroupStats,
+  cancelPendingClipPosts,
+  claimScheduledPost,
   consumeSavedPost,
   createScheduledPost,
   expireTrials,
@@ -25,6 +28,7 @@ import {
   getClip,
   getSavedPost,
   getPlatformAccount,
+  getScheduledPost,
   insertAudit,
   insertNotification,
   listAllScheduledPending,
@@ -34,16 +38,19 @@ import {
   listRevenue,
   listUsersDueBrief,
   markAbGroupDecided,
+  recoverPublishingPosts,
+  releasePublishingPost,
   requeueStuckRenders,
   requeueStuckRestorations,
   setLastBriefAt,
   setPostVerified,
-  setScheduledExternalId,
-  setScheduledStatus,
+  settlePublishingPost,
   topPerformers,
   upsertPostMetrics,
+  type ScheduledPost,
 } from "./db";
-import { deliverPost, deliverVideo, freshToken } from "./connect";
+import { beginUpload, deliverPost, deliverVideo, endUpload, freshToken } from "./connect";
+import { filmIsBeingEdited } from "./film-edit";
 import { kickRenderWorker } from "./render";
 import { kickSiteAuditWorker } from "./site-audit";
 import { kickRestoreWorker } from "./restore";
@@ -56,126 +63,245 @@ const RECYCLE_DAYS = 14;
 const METRICS_EVERY_TICKS = 360; // 6 hours
 const BRIEF_CHECK_EVERY_TICKS = 60; // hourly
 
-function toLocalStamp(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
 declare global {
   // Survives Next.js dev-mode module reloads so only one interval ever runs.
   var __virafoldSchedulerStarted: boolean | undefined;
+  // True while a publishing pass is still delivering (uploads take minutes).
+  var __virafoldPublishing: boolean | undefined;
 }
 
+/**
+ * One publishing pass. At most one runs at a time: an upload takes minutes and
+ * the tick fires every minute, so without the guard the next tick found the
+ * same post still "scheduled" and uploaded the film again — and again.
+ */
 export async function publishDuePosts(): Promise<number> {
-  const now = Date.now();
+  if (globalThis.__virafoldPublishing) return 0;
+  globalThis.__virafoldPublishing = true;
+  try {
+    return await publishDuePostsOnce();
+  } finally {
+    globalThis.__virafoldPublishing = false;
+  }
+}
+
+type DuePost = ScheduledPost & { userEmail: string };
+
+/** When the saved-copy switch first failed for a reason that may pass
+ *  (post id → time). The 15 minutes of patience count from THAT moment, not
+ *  from the post's due time: a post that reached its turn late (a long upload
+ *  ahead of it, a deploy) used to be failed on its very first attempt. */
+const switchRetrySince = new Map<string, number>();
+
+/** A video post that did NOT reach the platform: closed as failed, with the
+ *  reason, and the person is told — never reported as published. */
+function failClipPost(post: DuePost, why: string): void {
+  settlePublishingPost(post.id, { status: "failed", note: why });
+  insertNotification(post.userEmail, {
+    id: `n-${crypto.randomUUID()}`,
+    title: "Scheduled Post Was Not Delivered",
+    message: `"${post.assetName}" did NOT go out to ${post.platform}: ${why}. Fix that, then schedule it again.`,
+    time: "Just now",
+    read: false,
+    type: "warning",
+  });
+}
+
+/**
+ * Deliver one video post that this pass has already taken (status
+ * 'publishing'). Every way out settles it: published, failed with the reason,
+ * or handed back to the queue for a later tick.
+ */
+async function deliverClipPost(post: DuePost, now: number): Promise<{ externalId?: string; note: string } | null> {
+  const clipId = post.clipId!;
+  const clip = getClip(post.userEmail, clipId);
+  // A film saved privately on YouTube goes public by switching THAT video —
+  // the one the owner has seen (and maybe dressed) in YouTube Studio. It needs
+  // no file here, so it is tried first, even for a film whose file has since
+  // passed its storage limit.
+  const saved = post.platform === "YouTube" ? getSavedPost(post.userEmail, clipId, "YouTube") : null;
+  if (saved?.externalId) {
+    if (!beginUpload(post.userEmail, clipId)) {
+      releasePublishingPost(post.id); // the save button is working on it: next tick
+      return null;
+    }
+    try {
+      const { setYouTubeVideoPrivacy } = await import("./connect");
+      const flip = await setYouTubeVideoPrivacy(post.userEmail, saved.externalId, "public");
+      if (flip.ok) {
+        switchRetrySince.delete(post.id);
+        consumeSavedPost(post.userEmail, clipId, "YouTube");
+        // It is live: another post still waiting to publish this film to
+        // YouTube would upload it a second time.
+        cancelPendingClipPosts(post.userEmail, clipId, "YouTube");
+        return { externalId: saved.externalId, note: ` ${flip.detail}.` };
+      }
+      if (flip.code !== "not_found") {
+        // Uploading the film again instead would put a SECOND copy on the
+        // channel and publish one the owner never looked at. So: no upload.
+        const since = switchRetrySince.get(post.id) ?? now;
+        if (!flip.code && now - since < 15 * 60 * 1000) {
+          switchRetrySince.set(post.id, since);
+          releasePublishingPost(post.id); // YouTube unreachable just now: try the switch again next tick
+          return null;
+        }
+        switchRetrySince.delete(post.id);
+        failClipPost(
+          post,
+          `${flip.detail}. The video is still saved privately on your channel — once that is sorted out, press Publish on its card`
+        );
+        return null;
+      }
+      // not_found: the saved video was deleted in YouTube Studio. The save
+      // points at nothing; retire it and upload the film fresh, below.
+      switchRetrySince.delete(post.id);
+      consumeSavedPost(post.userEmail, clipId, "YouTube");
+    } finally {
+      endUpload(post.userEmail, clipId);
+    }
+  }
+
+  if (!clip) {
+    failClipPost(post, "the video was deleted before its publish time");
+    return null;
+  }
+  if (clip.status === "queued" || clip.status === "rendering") {
+    // Not rendered yet — push the slot 10 minutes and let it retry.
+    releasePublishingPost(post.id, new Date(now + 10 * 60 * 1000).toISOString());
+    return null;
+  }
+  if (clip.status !== "ready" || !clip.outputPath) {
+    // The old code pushed these 10 minutes at a time, forever.
+    failClipPost(
+      post,
+      "the video is not available any more (its render failed, or its file passed the 30-day storage limit) — render it again"
+    );
+    return null;
+  }
+  // Never read a film that is being rebuilt, and never upload one that is
+  // already on its way up (the Save to YouTube button): next tick.
+  if (filmIsBeingEdited(clip.id) || !beginUpload(post.userEmail, clip.id)) {
+    releasePublishingPost(post.id);
+    return null;
+  }
+  let result: Awaited<ReturnType<typeof deliverVideo>> = null;
+  try {
+    // #Shorts only below YouTube's 3-minute line — long-form episodes and
+    // ambient loops publish as regular videos.
+    const abs = path.join(process.cwd(), clip.outputPath);
+    let isShort = clip.kind !== "ambient";
+    if (isShort) {
+      const { probeDuration } = await import("./render");
+      const dur = await probeDuration(abs).catch(() => null);
+      if (dur && dur > 178) isShort = false;
+    }
+    result = await deliverVideo(post.userEmail, post.platform, abs, clip.title, clip.reason, isShort);
+  } finally {
+    endUpload(post.userEmail, clip.id);
+  }
+
+  if (!result) {
+    failClipPost(
+      post,
+      `your ${post.platform} account is not connected — connect it under Settings → Connected accounts`
+    );
+    return null;
+  }
+  if (!result.ok) {
+    failClipPost(post, result.detail);
+    return null;
+  }
+  const externalId = result.externalId;
+  // Default thumbnail: the film's own, set right after a successful
+  // YouTube upload (a Lab pick / A-B test overrides it).
+  if (externalId && post.platform === "YouTube" && clip.thumbPath) {
+    try {
+      const fsx = await import("node:fs");
+      const { setYouTubeThumbnail } = await import("./connect");
+      const img = fsx.readFileSync(path.join(process.cwd(), clip.thumbPath));
+      await setYouTubeThumbnail(post.userEmail, externalId, img);
+    } catch {
+      /* best-effort — unverified channels can't set thumbnails */
+    }
+  }
+  // Closed captions: films persist a captions.srt sidecar next to
+  // their edit plan — uploaded as a real caption track (searchable,
+  // toggleable, auto-translatable) alongside the burned-in captions.
+  if (externalId && post.platform === "YouTube") {
+    try {
+      const fsx = await import("node:fs");
+      const { planDirFor } = await import("./render");
+      const srtPath = path.join(planDirFor(clip.id), "captions.srt");
+      if (fsx.existsSync(srtPath)) {
+        const { uploadYouTubeCaption } = await import("./connect");
+        await uploadYouTubeCaption(post.userEmail, externalId, fsx.readFileSync(srtPath), clip.lang || "en");
+      }
+    } catch {
+      /* captions are best-effort — the burned-in ones always exist */
+    }
+  }
+  return { externalId, note: ` ${result.detail}.` };
+}
+
+async function publishDuePostsOnce(): Promise<number> {
   let published = 0;
-  for (const post of listAllScheduledPending()) {
-    const due = new Date(post.scheduledAt).getTime();
+  for (const listed of listAllScheduledPending()) {
+    const now = Date.now();
+    const due = new Date(listed.scheduledAt).getTime();
     if (Number.isNaN(due) || due > now) continue;
+    // The list was read at the start of the pass; an earlier post in it may
+    // have taken minutes to upload. Take THIS post only if it is still
+    // waiting — cancelled, moved or already-published posts are left alone —
+    // and from here on it shows as "publishing" and cannot be changed.
+    if (!claimScheduledPost(listed.id)) continue;
+    // ...and deliver what the post says NOW: it may have been moved to another
+    // time or platform since the list was read (it was still "scheduled", so
+    // the change was accepted). Moved into the future: hand it back.
+    const fresh = getScheduledPost(listed.userEmail, listed.id);
+    if (!fresh) continue;
+    const post: DuePost = { ...fresh, userEmail: listed.userEmail };
+    const freshDue = new Date(post.scheduledAt).getTime();
+    if (Number.isNaN(freshDue) || freshDue > now) {
+      releasePublishingPost(post.id);
+      continue;
+    }
 
     let deliveryNote = "";
     let externalId: string | undefined;
 
-    if (post.clipId) {
-      // Rendered-clip post: upload the video to YouTube/TikTok when connected.
-      const clip = getClip(post.userEmail, post.clipId);
-      if (clip?.status === "ready" && clip.outputPath) {
-        // Cloud-saved first: when the clip was already uploaded as a PRIVATE
-        // YouTube save, publishing is a one-call privacy flip — instant, and
-        // immune to upload failures at the worst moment. The saved row is
-        // consumed so it can never double-publish or double-poll metrics.
-        let result: Awaited<ReturnType<typeof deliverVideo>> = null;
-        const saved =
-          post.platform === "YouTube" ? getSavedPost(post.userEmail, post.clipId, "YouTube") : null;
-        if (saved?.externalId) {
-          const { setYouTubeVideoPrivacy } = await import("./connect");
-          result = await setYouTubeVideoPrivacy(post.userEmail, saved.externalId, "public");
-          if (result.ok) consumeSavedPost(post.userEmail, post.clipId, "YouTube");
-          else result = null; // flip failed (token?) — fall through to a fresh upload
-        }
-        // #Shorts only below YouTube's 3-minute line — long-form episodes and
-        // ambient loops publish as regular videos.
-        const abs = path.join(process.cwd(), clip.outputPath);
-        if (!result) {
-          let isShort = clip.kind !== "ambient";
-          if (isShort) {
-            const { probeDuration } = await import("./render");
-            const dur = await probeDuration(abs).catch(() => null);
-            if (dur && dur > 178) isShort = false;
+    try {
+      if (post.clipId) {
+        const done = await deliverClipPost(post, now);
+        if (!done) continue; // settled inside: failed, or handed back for a later tick
+        deliveryNote = done.note;
+        externalId = done.externalId;
+      } else {
+        // Text post: real delivery when the creator has connected this platform;
+        // demo-mode publish (status only) otherwise — same contract as the
+        // manual button.
+        const asset = getAsset(post.userEmail, post.assetId);
+        if (asset?.content) {
+          const result = await deliverPost(post.userEmail, post.platform, asset.content);
+          if (result) {
+            deliveryNote = result.ok
+              ? ` Delivered to your connected account (${result.detail}).`
+              : ` Delivery to your connected account failed (${result.detail}) — marked published locally.`;
+            externalId = result.externalId;
           }
-          result = await deliverVideo(
-            post.userEmail,
-            post.platform,
-            abs,
-            clip.title,
-            clip.reason,
-            isShort
-          );
-        }
-        if (result) {
-          deliveryNote = result.ok
-            ? ` ${result.detail}.`
-            : ` Delivery failed (${result.detail}) — marked published locally.`;
-          externalId = result.externalId;
-          // Default thumbnail: the video's own first picture, set right after
-          // a successful YouTube upload (a Lab pick / A-B test overrides it).
-          if (result.ok && externalId && post.platform === "YouTube" && clip.thumbPath) {
-            try {
-              const fsx = await import("node:fs");
-              const { setYouTubeThumbnail } = await import("./connect");
-              const img = fsx.readFileSync(path.join(process.cwd(), clip.thumbPath));
-              await setYouTubeThumbnail(post.userEmail, externalId, img);
-            } catch {
-              /* best-effort — unverified channels can't set thumbnails */
-            }
-          }
-          // Closed captions: films persist a captions.srt sidecar next to
-          // their edit plan — uploaded as a real caption track (searchable,
-          // toggleable, auto-translatable) alongside the burned-in captions.
-          if (result.ok && externalId && post.platform === "YouTube") {
-            try {
-              const fsx = await import("node:fs");
-              const { planDirFor } = await import("./render");
-              const srtPath = path.join(planDirFor(clip.id), "captions.srt");
-              if (fsx.existsSync(srtPath)) {
-                const { uploadYouTubeCaption } = await import("./connect");
-                await uploadYouTubeCaption(
-                  post.userEmail,
-                  externalId,
-                  fsx.readFileSync(srtPath),
-                  clip.lang || "en"
-                );
-              }
-            } catch {
-              /* captions are best-effort — the burned-in ones always exist */
-            }
-          }
-        }
-      } else if (clip && clip.status !== "ready") {
-        // Not rendered yet — push the slot 10 minutes and let it retry.
-        const retry = new Date(now + 10 * 60 * 1000);
-        const { updateScheduledPost } = await import("./db");
-        updateScheduledPost(post.userEmail, post.id, { scheduledAt: toLocalStamp(retry) });
-        continue;
-      }
-    } else {
-      // Text post: real delivery when the creator has connected this platform;
-      // demo-mode publish (status only) otherwise — same contract as the
-      // manual button.
-      const asset = getAsset(post.userEmail, post.assetId);
-      if (asset?.content) {
-        const result = await deliverPost(post.userEmail, post.platform, asset.content);
-        if (result) {
-          deliveryNote = result.ok
-            ? ` Delivered to your connected account (${result.detail}).`
-            : ` Delivery to your connected account failed (${result.detail}) — marked published locally.`;
-          externalId = result.externalId;
         }
       }
+    } catch (e) {
+      // Nothing may leave a post stuck in "publishing".
+      if (post.clipId) {
+        failClipPost(post, `something went wrong on this site while delivering it (${String(e instanceof Error ? e.message : e).slice(0, 120)}) — check ${post.platform} before scheduling it again`);
+      } else {
+        releasePublishingPost(post.id, new Date(Date.now() + 10 * 60 * 1000).toISOString());
+      }
+      continue;
     }
 
-    setScheduledStatus(post.userEmail, post.id, "published");
-    if (externalId) setScheduledExternalId(post.userEmail, post.id, externalId);
+    // Nothing more is said or done for a post this pass did not settle itself.
+    if (!settlePublishingPost(post.id, { status: "published", externalId })) continue;
     insertNotification(post.userEmail, {
       id: `n-${crypto.randomUUID()}`,
       title: "Scheduled Post Published",
@@ -195,7 +321,7 @@ export async function publishDuePosts(): Promise<number> {
         assetId: post.assetId,
         assetName: post.assetName,
         platform: post.platform,
-        scheduledAt: toLocalStamp(next),
+        scheduledAt: next.toISOString(),
         status: "scheduled",
       });
       insertNotification(post.userEmail, {
@@ -311,7 +437,7 @@ export async function verifyRecentPublishes(): Promise<void> {
   if (!ytKey) return; // nothing to verify with — leave posts unchecked, not failed
 
   const since = new Date(Date.now() - 48 * 3600_000);
-  const posts = listPostsNeedingVerify(toLocalStamp(since)).filter((p) => {
+  const posts = listPostsNeedingVerify(since.toISOString()).filter((p) => {
     // Give uploads 10 minutes to settle before judging them.
     const t = new Date(p.scheduledAt).getTime();
     return !Number.isNaN(t) && Date.now() - t > 10 * 60 * 1000;
@@ -483,6 +609,23 @@ export function startScheduler(): void {
   try {
     requeueStuckRenders();
     requeueStuckRestorations();
+  } catch {
+    /* table may not exist yet on very first boot */
+  }
+  // A delivery interrupted by a restart is NOT repeated: whether the platform
+  // got the video cannot be known from here, and repeating it blindly is how
+  // a film ends up on a channel twice. It is closed as failed, and said.
+  try {
+    for (const post of recoverPublishingPosts()) {
+      insertNotification(post.userEmail, {
+        id: `n-${crypto.randomUUID()}`,
+        title: "Scheduled Post Was Interrupted",
+        message: `The site restarted while "${post.assetName}" was being delivered to ${post.platform}. It may or may not have gone out — check ${post.platform} before scheduling it again.`,
+        time: "Just now",
+        read: false,
+        type: "warning",
+      });
+    }
   } catch {
     /* table may not exist yet on very first boot */
   }

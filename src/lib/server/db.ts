@@ -412,6 +412,9 @@ export function getDb(): DatabaseSync {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (user_email, charname, era)
     )`,
+    // Why a delivery did not happen (shown on the card and in the schedule),
+    // for posts that end 'failed' instead of pretending to be published.
+    "ALTER TABLE scheduled_posts ADD COLUMN note TEXT",
     // The GPU master queue: the operator console (from any device) queues a
     // clip here; the studio laptop's master-agent picks jobs up whenever it
     // is online and runs the local GPU master pass.
@@ -423,6 +426,19 @@ export function getDb(): DatabaseSync {
       updated_at   TEXT NOT NULL,
       note         TEXT
     )`,
+    // When a GPU master last FINISHED for a film, by this server's clock. The
+    // laptop agent writes status/updated_at with ITS clock, and a later failed
+    // or queued pass overwrites both — neither can answer "is the film on disk
+    // the mastered one?". The trigger fires for whoever marks a job done.
+    "ALTER TABLE master_queue ADD COLUMN mastered_at TEXT",
+    `CREATE TRIGGER IF NOT EXISTS master_queue_done AFTER UPDATE OF status ON master_queue
+       WHEN NEW.status = 'done'
+       BEGIN
+         UPDATE master_queue SET mastered_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE clip_id = NEW.clip_id;
+       END`,
+    // Masters that finished before the column existed: their only timestamp
+    // is the laptop's, so they keep the 10 minutes of slack the old rule gave.
+    "UPDATE master_queue SET mastered_at = strftime('%Y-%m-%dT%H:%M:%fZ', updated_at, '+10 minutes') WHERE status = 'done' AND mastered_at IS NULL",
   ]) {
     try {
       conn.exec(stmt);
@@ -2105,10 +2121,15 @@ export interface ScheduledPost {
   // "saved": uploaded to the platform as PRIVATE (a cloud save, not
   // published) — external_id holds the video id; publishing later is a
   // privacy flip, never a re-upload.
-  status: "scheduled" | "published" | "canceled" | "draft" | "saved";
+  // "failed": the delivery was attempted (or could not even start) and did
+  // NOT reach the platform — never reported as published; `note` says why.
+  // "publishing": the scheduler has taken the post and is delivering it right
+  // now (an upload takes minutes) — it can no longer be moved or cancelled.
+  status: "scheduled" | "published" | "canceled" | "draft" | "saved" | "failed" | "publishing";
   createdAt: string;
   clipId?: string | null;
   externalId?: string | null;
+  note?: string | null;
 }
 
 /** The clip's private cloud-save on a platform, if one exists (status
@@ -2122,7 +2143,7 @@ export function getSavedPost(
     .prepare(
       "SELECT * FROM scheduled_posts WHERE user_email = ? AND clip_id = ? AND platform = ? AND status = 'saved' AND external_id IS NOT NULL ORDER BY created_at DESC LIMIT 1"
     )
-    .get(email, clipId, platform) as Record<string, unknown> | undefined;
+    .get(email.toLowerCase(), clipId, platform) as Record<string, unknown> | undefined;
   return row ? mapScheduled(row) : null;
 }
 
@@ -2133,7 +2154,7 @@ export function consumeSavedPost(email: string, clipId: string, platform: string
     .prepare(
       "UPDATE scheduled_posts SET status = 'canceled' WHERE user_email = ? AND clip_id = ? AND platform = ? AND status = 'saved'"
     )
-    .run(email, clipId, platform);
+    .run(email.toLowerCase(), clipId, platform);
 }
 
 function mapScheduled(row: Record<string, unknown>): ScheduledPost {
@@ -2147,7 +2168,99 @@ function mapScheduled(row: Record<string, unknown>): ScheduledPost {
     createdAt: row.created_at as string,
     clipId: (row.clip_id as string | null) ?? null,
     externalId: (row.external_id as string | null) ?? null,
+    note: (row.note as string | null) ?? null,
   };
+}
+
+/**
+ * Take a due post for delivery: scheduled → publishing, in one statement.
+ * False = it is no longer waiting (cancelled, moved, or published another way
+ * while an earlier post was uploading) and must be left alone. Without this
+ * the scheduler delivered from a list it had read minutes earlier.
+ */
+export function claimScheduledPost(id: string): boolean {
+  const res = getDb()
+    .prepare("UPDATE scheduled_posts SET status = 'publishing' WHERE id = ? AND status = 'scheduled'")
+    .run(id);
+  return Number(res.changes ?? 0) === 1;
+}
+
+/** Close a post the scheduler was delivering. Only a post still 'publishing'
+ *  is touched, so nothing the person did meanwhile is overwritten. */
+export function settlePublishingPost(
+  id: string,
+  outcome: { status: "published"; externalId?: string } | { status: "failed"; note: string }
+): boolean {
+  const res =
+    outcome.status === "published"
+      ? getDb()
+          .prepare(
+            "UPDATE scheduled_posts SET status = 'published', external_id = COALESCE(?, external_id) WHERE id = ? AND status = 'publishing'"
+          )
+          .run(outcome.externalId ?? null, id)
+      : getDb()
+          .prepare("UPDATE scheduled_posts SET status = 'failed', note = ? WHERE id = ? AND status = 'publishing'")
+          .run(outcome.note.slice(0, 400), id);
+  return Number(res.changes ?? 0) === 1;
+}
+
+/** The "publish now" button's claim: a waiting post OR a draft → publishing. */
+export function claimPostForDelivery(id: string): boolean {
+  const res = getDb()
+    .prepare("UPDATE scheduled_posts SET status = 'publishing' WHERE id = ? AND status IN ('scheduled', 'draft')")
+    .run(id);
+  return Number(res.changes ?? 0) === 1;
+}
+
+/** Hand a taken post back to the queue (not its turn yet), optionally later. */
+export function releasePublishingPost(id: string, scheduledAt?: string): void {
+  getDb()
+    .prepare(
+      "UPDATE scheduled_posts SET status = 'scheduled', scheduled_at = COALESCE(?, scheduled_at) WHERE id = ? AND status = 'publishing'"
+    )
+    .run(scheduledAt ?? null, id);
+}
+
+/**
+ * Posts left 'publishing' by a process that died mid-delivery. Whether the
+ * platform got the video is unknowable from here, so they are closed as
+ * failed with exactly that said — re-delivering blindly is how duplicates
+ * are made. Returns them so the owner can be told.
+ */
+export function recoverPublishingPosts(): (ScheduledPost & { userEmail: string })[] {
+  const conn = getDb();
+  const rows = conn.prepare("SELECT * FROM scheduled_posts WHERE status = 'publishing'").all() as Record<
+    string,
+    unknown
+  >[];
+  if (rows.length) {
+    conn
+      .prepare(
+        "UPDATE scheduled_posts SET status = 'failed', note = 'the site restarted while this was being delivered — it may or may not have gone out: check the platform before scheduling it again' WHERE status = 'publishing'"
+      )
+      .run();
+  }
+  return rows.map((row) => ({ ...mapScheduled(row), userEmail: row.user_email as string }));
+}
+
+/** A clip's posts that are waiting or being delivered right now. */
+export function hasPublishingPost(email: string, clipId: string): boolean {
+  return Boolean(
+    getDb()
+      .prepare("SELECT 1 FROM scheduled_posts WHERE user_email = ? AND clip_id = ? AND status = 'publishing' LIMIT 1")
+      .get(email.toLowerCase(), clipId)
+  );
+}
+
+/** Cancel a clip's still-pending posts on one platform (it just went live
+ *  another way, so a second delivery would be a duplicate). Returns how many. */
+export function cancelPendingClipPosts(email: string, clipId: string, platform: string): number {
+  const res = getDb()
+    .prepare(
+      "UPDATE scheduled_posts SET status = 'canceled', note = 'published another way first' WHERE user_email = ? AND clip_id = ? AND platform = ? AND status = 'scheduled'"
+    )
+    .run(email.toLowerCase(), clipId, platform);
+  return Number(res.changes ?? 0);
 }
 
 export function listScheduledPosts(email: string): ScheduledPost[] {
@@ -2360,12 +2473,15 @@ export function updateScheduledPost(
   }
   if (sets.length > 0) {
     values.push(id, email.toLowerCase());
-    conn
+    const res = conn
       .prepare(
         `UPDATE scheduled_posts SET ${sets.join(", ")}
          WHERE id = ? AND user_email = ? AND status = 'scheduled'`
       )
       .run(...values);
+    // Nothing changed: the post is unknown, or already went out / was
+    // cancelled. Returning it anyway had the card say "Schedule updated".
+    if (Number(res.changes ?? 0) === 0) return null;
   }
   const row = conn
     .prepare("SELECT * FROM scheduled_posts WHERE id = ? AND user_email = ?")
@@ -2762,6 +2878,131 @@ export function listProjectsWithMedia(email: string): { id: string; title: strin
       "SELECT id, title FROM projects WHERE user_email = ? AND storage_path IS NOT NULL ORDER BY sort DESC"
     )
     .all(email.toLowerCase()) as unknown as { id: string; title: string }[];
+}
+
+/** What the video library needs to know about a film's GPU master. */
+export interface ClipMasterInfo {
+  status: string;
+  updatedAt: string;
+  /** When a master last FINISHED for this film (server clock); null = never. */
+  masteredAt: string | null;
+  note: string | null;
+  /** The film on the server was rebuilt AFTER the last finished master: what
+   *  is being served is the standard cut, not the mastered film. */
+  stale: boolean;
+}
+
+export type StudioClip = Clip & { master: ClipMasterInfo | null; fileV: number | null };
+
+/**
+ * A film that was mastered is "stale" when its file was rewritten after the
+ * master finished: someone re-cut it on the server, so what is served is the
+ * standard cut again. `masteredAt` and the file time are both this server's
+ * clock (the master's upload lands just before the job is marked done), so
+ * the comparison is exact but for a few seconds of file-system rounding.
+ */
+export function masteredAtOf(j: { status: string; updatedAt: string; masteredAt: string | null }): string | null {
+  if (j.masteredAt) return j.masteredAt;
+  // A finished job without the stamp (it finished before the column existed
+  // and the start-up backfill has not run yet): only the laptop's time is
+  // known, so it gets the same 10 minutes of slack the backfill gives.
+  return j.status === "done" ? new Date(new Date(j.updatedAt).getTime() + 10 * 60 * 1000).toISOString() : null;
+}
+
+export function masterIsStale(masteredAt: string | null, fileMs: number | null): boolean {
+  if (!masteredAt || fileMs === null) return false;
+  return fileMs > new Date(masteredAt).getTime() + 5_000;
+}
+
+/**
+ * Which film is on disk for a clip: the GPU master, or the server's own cut?
+ *
+ *  - The server leaves a note (served.json in the plan folder) with the time
+ *    and size of every film it splices. A film that still matches the note is
+ *    the server's cut; one that does not was written afterwards by the only
+ *    other writer there is — the master's upload. This holds whatever the job
+ *    row says: a pass that succeeded but was asked for again ends 'queued',
+ *    not 'done', and a later failed pass overwrites the status.
+ *  - Films cut before the note existed fall back to the job's finish stamp.
+ *
+ * `mastered`: the served film is a GPU master. `stale`: a master did finish
+ * for this film, but the server re-cut it since — the standard cut is served.
+ */
+export function filmServing(
+  clipId: string,
+  outputPath: string | null,
+  job: { status: string; updatedAt: string; masteredAt: string | null } | null
+): { mastered: boolean; stale: boolean; fileMs: number | null } {
+  let fileMs: number | null = null;
+  let size = -1;
+  try {
+    if (outputPath) {
+      const st = fs.statSync(path.join(process.cwd(), outputPath));
+      fileMs = st.mtimeMs;
+      size = st.size;
+    }
+  } catch {
+    fileMs = null;
+  }
+  if (!job || fileMs === null) return { mastered: false, stale: false, fileMs };
+  const everMastered = masteredAtOf(job);
+  let note: { mtimeMs?: number; size?: number } | null = null;
+  try {
+    note = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "data", "renders", `plan-${clipId}`, "served.json"), "utf8")
+    ) as { mtimeMs?: number; size?: number };
+  } catch {
+    note = null;
+  }
+  if (note && typeof note.mtimeMs === "number") {
+    const serverCut = Math.abs(fileMs - note.mtimeMs) < 2 && size === note.size;
+    return { mastered: !serverCut, stale: serverCut && everMastered !== null, fileMs };
+  }
+  if (!everMastered) return { mastered: false, stale: false, fileMs };
+  const stale = masterIsStale(everMastered, fileMs);
+  return { mastered: !stale, stale, fileMs };
+}
+
+/**
+ * The library's film list: every clip, plus the truth the card buttons depend
+ * on — whether the edit plan is really still on disk (the flag in the row
+ * outlives the folder), where the GPU master stands, and a version stamp of
+ * the film file so previews refetch when it changes.
+ */
+export function listStudioClips(email: string): StudioClip[] {
+  const conn = getDb();
+  const jobs = new Map(
+    (
+      conn
+        .prepare(
+          "SELECT clip_id AS clipId, status, updated_at AS updatedAt, mastered_at AS masteredAt, note FROM master_queue WHERE user_email = ?"
+        )
+        .all(email.toLowerCase()) as {
+        clipId: string;
+        status: string;
+        updatedAt: string;
+        masteredAt: string | null;
+        note: string | null;
+      }[]
+    ).map((j) => [j.clipId, j] as const)
+  );
+  return listAllClips(email).map((c) => {
+    const j = jobs.get(c.id);
+    const serving = filmServing(c.id, c.status === "ready" ? c.outputPath : null, j ?? null);
+    const fileMs = serving.fileMs;
+    const hasPlan =
+      c.hasPlan && fs.existsSync(path.join(process.cwd(), "data", "renders", `plan-${c.id}`, "plan.json")) ? 1 : 0;
+    const master: ClipMasterInfo | null = j
+      ? {
+          status: j.status,
+          updatedAt: j.updatedAt,
+          masteredAt: masteredAtOf(j),
+          note: j.note,
+          stale: serving.stale,
+        }
+      : null;
+    return { ...c, hasPlan, master, fileV: fileMs === null ? null : Math.floor(fileMs) };
+  });
 }
 
 export function listAllClips(email: string): Clip[] {
@@ -3927,6 +4168,8 @@ export interface MasterJob {
   status: string;
   requestedAt: string;
   updatedAt: string;
+  /** When a master last finished for this film (server clock); null = never. */
+  masteredAt: string | null;
   note: string | null;
 }
 
@@ -3947,7 +4190,7 @@ export function queueMasterJob(email: string, clipId: string): MasterJob {
 export function getMasterJob(email: string, clipId: string): MasterJob | null {
   const r = getDb()
     .prepare(
-      "SELECT clip_id AS clipId, status, requested_at AS requestedAt, updated_at AS updatedAt, note FROM master_queue WHERE clip_id = ? AND user_email = ?"
+      "SELECT clip_id AS clipId, status, requested_at AS requestedAt, updated_at AS updatedAt, mastered_at AS masteredAt, note FROM master_queue WHERE clip_id = ? AND user_email = ?"
     )
     .get(clipId, email.toLowerCase()) as MasterJob | undefined;
   return r ?? null;

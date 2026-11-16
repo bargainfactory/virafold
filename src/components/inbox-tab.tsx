@@ -193,7 +193,11 @@ export default function InboxTab({
               icon={<Sparkles className="w-4 h-4 text-fuchsia-400" />}
               tone="bg-fuchsia-500/10 border-fuchsia-500/30"
               title={p.assetName}
-              detail={`${t("inbox.draftFor")} ${p.platform} · ${p.scheduledAt.replace("T", " ")}`}
+              detail={`${t("inbox.draftFor")} ${p.platform} · ${
+                Number.isNaN(new Date(p.scheduledAt).getTime())
+                  ? p.scheduledAt
+                  : new Date(p.scheduledAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+              }`}
             >
               <button
                 onClick={() => postAction("approvePost", p.id)}

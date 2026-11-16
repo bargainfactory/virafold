@@ -113,8 +113,10 @@ export function I18nProvider({
         en[key] ||
         key;
       if (params) {
+        // split/join, not replace(): a title containing "$&" or "$1" is text,
+        // not a replacement pattern, and a placeholder may occur twice.
         Object.entries(params).forEach(([k, v]) => {
-          value = value.replace(`{${k}}`, String(v));
+          value = value.split(`{${k}}`).join(String(v));
         });
       }
       return value;

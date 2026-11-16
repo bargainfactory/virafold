@@ -51,9 +51,14 @@ export function platformForType(type: string): string | null {
   return "X";
 }
 
+/** `hour` o'clock (server time) on day `d`, as an absolute instant — the
+ *  same moment the old zone-less stamp meant to the scheduler, but one every
+ *  browser now SHOWS as that moment instead of re-reading it in its own zone
+ *  (a draft shown as "9:00 AM" used to go out at 9:00 server time). */
 function stamp(d: Date, hour: number): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(hour)}:00`;
+  const at = new Date(d);
+  at.setHours(hour, 0, 0, 0);
+  return at.toISOString();
 }
 
 /** Place up to 7 ready assets across the next week at best hours. */

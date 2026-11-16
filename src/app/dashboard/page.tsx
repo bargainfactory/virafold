@@ -80,6 +80,7 @@ import {
   nextMorning,
   lastPlatform,
   rememberPlatform,
+  toInstant,
   PLATFORM_KEYS,
 } from "@/lib/use-connections";
 
@@ -268,6 +269,16 @@ export default function Dashboard() {
     setUploadPct(0);
   }, []);
 
+  // A download that could not be served sends the person back here with a
+  // note in the address; say why, once, and tidy the address.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("notice") !== "video-missing") return;
+    addToast(t("dash.videoMissing"), "error");
+    url.searchParams.delete("notice");
+    window.history.replaceState(null, "", url.pathname + (url.search || ""));
+  }, [addToast, t]);
+
   // Leaving edit/regenerate state behind when switching assets would apply it
   // to the wrong asset — reset whenever the viewer target changes.
   useEffect(() => {
@@ -360,7 +371,7 @@ export default function Dashboard() {
         assetId: viewingAsset.id,
         assetName: viewingAsset.name,
         platform: schedulePlatform,
-        scheduledAt: scheduleAt,
+        scheduledAt: toInstant(scheduleAt),
       }),
     });
     if (res.ok) {
@@ -369,7 +380,8 @@ export default function Dashboard() {
       setViewingAsset(null);
       setScheduleAt(nextMorning());
     } else {
-      addToast("Could not schedule", "error");
+      const d = await res.json().catch(() => null);
+      addToast(d?.error || "Could not schedule", "error");
     }
   }, [viewingAsset, scheduleAt, schedulePlatform, addToast]);
 
@@ -1573,7 +1585,8 @@ interface SchedPost {
   assetName: string;
   platform: string;
   scheduledAt: string;
-  status: "scheduled" | "published" | "canceled" | "draft";
+  status: "scheduled" | "published" | "canceled" | "draft" | "saved" | "failed" | "publishing";
+  note?: string | null;
 }
 
 const SCHED_PLATFORMS = ["TikTok", "YouTube", "LinkedIn", "X"];
@@ -1583,12 +1596,25 @@ const schedStatusColor: Record<string, string> = {
   scheduled: "text-warning bg-warning/10",
   published: "text-success bg-success/10",
   canceled: "text-cyber-muted bg-cyber-dark",
+  saved: "text-electric-blue bg-electric-blue/10",
+  failed: "text-danger bg-danger/10",
+  publishing: "text-electric-blue bg-electric-blue/10",
 };
+
+/** A stored schedule time as a number, whichever way it was written. */
+function schedMs(s: string): number {
+  const t = new Date(s).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
 
 const schedChipColor: Record<string, string> = {
   scheduled: "bg-warning/15 text-warning border-warning/30",
   published: "bg-success/15 text-success border-success/30",
   canceled: "bg-cyber-dark text-cyber-muted border-cyber-border",
+  draft: "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30",
+  saved: "bg-electric-blue/10 text-electric-blue border-electric-blue/30",
+  publishing: "bg-electric-blue/10 text-electric-blue border-electric-blue/30",
+  failed: "bg-danger/10 text-danger border-danger/30",
 };
 
 function toLocalInput(d: Date): string {
@@ -1714,7 +1740,7 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
         assetId: asset.id,
         assetName: asset.name,
         platform: formPlatform,
-        scheduledAt: formAt,
+        scheduledAt: toInstant(formAt),
       }),
     });
     setSaving(false);
@@ -1725,7 +1751,8 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
       setComposerOpen(false);
       addToast(t("sched.toastScheduled", { platform: formPlatform }));
     } else {
-      addToast(t("sched.toastFailed"), "error");
+      const d = await res.json().catch(() => null);
+      addToast(d?.error || t("sched.toastFailed"), "error");
     }
   }, [assets, formAsset, formPlatform, formAt, addToast, t]);
 
@@ -1741,12 +1768,34 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
         setSelected(null);
         if (action === "cancel") {
           addToast(t("sched.toastCanceled"));
+        } else if (d.queued) {
+          // A video: the scheduler delivers it within a minute and reports
+          // the real outcome (it is not "published" until the platform has it).
+          addToast(t("sched.toastPublishing"));
+          // Nothing else refreshes this list: look again when it should be out.
+          for (const ms of [75_000, 180_000, 420_000]) {
+            setTimeout(() => {
+              fetch("/api/schedule", { cache: "no-store" })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((x) => x?.posts && setPosts(x.posts))
+                .catch(() => {});
+            }, ms);
+          }
         } else if (d.delivery?.ok) {
           addToast(t("sched.toastPublished"));
         } else if (d.delivery && !d.delivery.ok) {
           addToast(t("sched.toastDeliveryFailed"), "error");
         } else {
           addToast(t("sched.toastPublishedDemo"));
+        }
+      } else {
+        const d = await res.json().catch(() => null);
+        addToast(d?.error || t("sched.toastFailed"), "error");
+        // The post was not what this tab thought it was (it went out, or was
+        // cancelled, meanwhile): show it as it really is.
+        if (d?.posts) {
+          setPosts(d.posts);
+          setSelected(null);
         }
       }
     },
@@ -1759,7 +1808,7 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
     const res = await fetch(`/api/schedule/${selected.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform: editPlatform, scheduledAt: editAt }),
+      body: JSON.stringify({ platform: editPlatform, scheduledAt: toInstant(editAt) }),
     });
     setSaving(false);
     if (res.ok) {
@@ -1768,7 +1817,8 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
       setSelected(null);
       addToast(t("sched.toastRescheduled"));
     } else {
-      addToast(t("sched.toastFailed"), "error");
+      const d = await res.json().catch(() => null);
+      addToast(d?.error || t("sched.toastFailed"), "error");
     }
   }, [selected, editAt, editPlatform, addToast, t]);
 
@@ -1796,10 +1846,10 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
 
   const upcoming = posts
     .filter((p) => p.status === "scheduled")
-    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+    .sort((a, b) => schedMs(a.scheduledAt) - schedMs(b.scheduledAt));
   const past = posts
     .filter((p) => p.status !== "scheduled")
-    .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt));
+    .sort((a, b) => schedMs(b.scheduledAt) - schedMs(a.scheduledAt));
 
   if (loading) {
     return (
@@ -2121,6 +2171,11 @@ function ScheduleTab({ onNavigate }: { onNavigate: () => void }) {
                 </button>
               </div>
 
+              {selected.status === "failed" && (
+                <p className="text-xs text-danger">
+                  {t("sched.failedWhy")} {selected.note || t("sched.failedNoNote")}
+                </p>
+              )}
               {selected.status === "published" && (
                 <div className="space-y-3">
                   <p className="text-xs text-cyber-muted">{t("sched.resultsTitle")}</p>

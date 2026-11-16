@@ -7,7 +7,7 @@ import { deleteGenImage, getGenImage } from "@/lib/server/db";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getSessionUser();
@@ -17,9 +17,17 @@ export async function GET(
   if (!img) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const abs = path.join(process.cwd(), img.path);
   if (!fs.existsSync(abs)) return NextResponse.json({ error: "File missing" }, { status: 404 });
-  return new NextResponse(new Uint8Array(fs.readFileSync(abs)), {
-    headers: { "Content-Type": "image/png", "Cache-Control": "private, max-age=86400" },
-  });
+  // Key-art candidates are JPEGs, AI covers are PNGs.
+  const jpeg = /\.jpe?g$/i.test(img.path);
+  const headers: Record<string, string> = {
+    "Content-Type": jpeg ? "image/jpeg" : "image/png",
+    "Cache-Control": "private, max-age=86400",
+  };
+  // ?download=1 saves it as a file.
+  if (req.nextUrl.searchParams.get("download") === "1") {
+    headers["Content-Disposition"] = `attachment; filename="thumbnail-${id}.${jpeg ? "jpg" : "png"}"`;
+  }
+  return new NextResponse(new Uint8Array(fs.readFileSync(abs)), { headers });
 }
 
 /** Remove a generated image (thumbnail variants users rejected). */

@@ -957,8 +957,11 @@ function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
 
 function beatFrames(plan: FilmPlan, b: FilmBeat): number {
   const startF = Math.round(b.start * 30);
-  const endF =
-    b.i === plan.beats.length - 1 ? Math.round(plan.duration * 30) : Math.round((b.start + b.dur) * 30);
+  // "Last" by POSITION, not by id: after a scene is deleted the ids keep their
+  // gaps, so `b.i === beats.length - 1` named a middle beat as the last one and
+  // stretched it to the end of the film (picture then ran far ahead of voice).
+  const isLast = plan.beats.length > 0 && plan.beats[plan.beats.length - 1].i === b.i;
+  const endF = isLast ? Math.round(plan.duration * 30) : Math.round((b.start + b.dur) * 30);
   return Math.max(15, endF - startF);
 }
 
@@ -1092,7 +1095,9 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
   }
 }
 
-const FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+// The server's caption face. The override exists for development machines,
+// which do not have a /usr/share/fonts.
+const FONT = process.env.VF_CAPTION_FONT || "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 
 /**
  * Rendered width in pixels of a one-line drawtext file at `size`, measured
@@ -1227,7 +1232,9 @@ export async function makeFilmCards(
  */
 function isEndCardBeat(plan: FilmPlan, b: FilmBeat): boolean {
   return (
-    b.i === plan.beats.length - 1 &&
+    // Last by POSITION: after a scene is deleted the ids keep their gaps.
+    plan.beats.length > 0 &&
+    plan.beats[plan.beats.length - 1].i === b.i &&
     /end card|final image|like and follow/i.test(b.text || "")
   );
 }
@@ -1317,13 +1324,47 @@ export async function makeHook(
   }
 }
 
-export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string): Promise<void> {
-  const files = [
+/** The picture files a film is concatenated from, in order. */
+function spliceInputs(plan: FilmPlan): string[] {
+  return [
     ...(plan.hook ? [plan.hook] : []),
     ...(plan.openCard ? [plan.openCard] : []),
     ...plan.beats.map((b) => `seg_${b.i}.mp4`),
     ...(plan.endCard ? [plan.endCard] : []),
   ];
+}
+
+/**
+ * What a re-splice needs that is no longer on disk. Empty = this film can be
+ * re-cut on the server. Older films lose their per-scene segment files (they
+ * are the bulk of a plan folder), and a splice of those can only fail — the
+ * editors ask first and say so plainly instead of running into ffmpeg.
+ */
+export function spliceBlockers(planDir: string, plan: FilmPlan): string[] {
+  return [...spliceInputs(plan), plan.voiceFile].filter((f) => !fs.existsSync(path.join(planDir, f)));
+}
+
+/** Put a finished file in place of the live one. On Linux the rename is atomic
+ *  and readers keep the old file; Windows refuses while the old file is open,
+ *  so that case waits for the reader to let go. */
+async function replaceFile(tmpAbs: string, destAbs: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(tmpAbs, destAbs);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (attempt >= 40 || (code !== "EPERM" && code !== "EBUSY" && code !== "EACCES")) {
+        fs.rmSync(tmpAbs, { force: true });
+        throw e;
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
+export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string): Promise<void> {
+  const files = spliceInputs(plan);
   fs.writeFileSync(path.join(planDir, "list.txt"), files.map((f) => `file '${f}'`).join("\n"), "utf8");
   // Single pass: the mux below reads the concat list directly (-f concat as
   // input 0, video stream-copied). The old flow wrote silent.mp4 then read it
@@ -1421,17 +1462,38 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
   } else {
     fc = "[2:a]volume=0.05[bed];[1:a][bed]amix=inputs=2:duration=first[mix];[mix]loudnorm=I=-14:TP=-1.5:LRA=11[a]";
   }
+  // The mux writes NEXT TO the film and is renamed over it only when it is
+  // whole. Writing straight onto the live file truncated it for the length of
+  // the mux: a download or a YouTube upload running at that moment got a
+  // broken file, and a failed mux left the film destroyed.
+  const tmpAbs = `${outAbs}.splice-${process.pid}-${Date.now().toString(36)}.tmp.mp4`;
   const mux = await run(
     "ffmpeg",
     [...args, "-filter_complex", fc,
      "-map", "0:v", "-map", "[a]", ...(music || lead || tail ? [] : ["-shortest"]),
-     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", outAbs],
+     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmpAbs],
     planDir
   );
-  if (mux.code !== 0 || !fs.existsSync(outAbs) || fs.statSync(outAbs).size === 0) {
+  if (mux.code !== 0 || !fs.existsSync(tmpAbs) || fs.statSync(tmpAbs).size === 0) {
+    fs.rmSync(tmpAbs, { force: true });
     throw new Error(`splice mux failed: ${mux.err.slice(-200)}`);
   }
+  await replaceFile(tmpAbs, outAbs);
+  // Sign the cut: "the film on disk is the one THIS server spliced". Only two
+  // things ever write a film — this function and the GPU master's upload — so
+  // a film whose time or size no longer matches this note was written by the
+  // master. That answers "is the served film the master?" from the file
+  // itself, whatever the master job's row says and whichever clock wrote it.
+  try {
+    const st = fs.statSync(outAbs);
+    fs.writeFileSync(path.join(planDir, SERVED_NOTE), JSON.stringify({ by: "server", mtimeMs: st.mtimeMs, size: st.size }), "utf8");
+  } catch {
+    /* without the note the older, time-based rule applies */
+  }
 }
+
+/** Name of the note spliceFilm leaves in a plan folder (see there). */
+export const SERVED_NOTE = "served.json";
 
 /** Where a clip's persisted edit plan lives. */
 export function planDirFor(clipId: string): string {
@@ -3503,12 +3565,32 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   const { getClip, setClipRenderMeta } = await import("./db");
   const fresh = getClip(clip.userEmail, clip.id);
   if (!fresh || fresh.status !== "ready") return false;
-  const planDir = planDirFor(clip.id);
+  const thumbAbs = path.join(RENDERS_DIR, `${clip.id}-thumb.jpg`);
+  if (!(await composeEpisodeThumb(clip.id, fresh.title || "", thumbAbs))) return false;
+  setClipRenderMeta(clip.userEmail, clip.id, { thumbPath: path.relative(process.cwd(), thumbAbs) });
+  return true;
+}
+
+/**
+ * Compose a film's key art into `outAbs` (a .jpg) without touching its row —
+ * the render uses it for the film's own thumbnail, the library's Thumbnail
+ * button for candidates the person can look at before deciding.
+ * `pick` walks the candidate hero stills: 0 is the one nearest the 70% mark,
+ * 1 the next nearest, and so on, wrapping around — "try another".
+ * Null when the film has no plan or no story still.
+ */
+export async function composeEpisodeThumb(
+  clipId: string,
+  title: string,
+  outAbs: string,
+  pick = 0
+): Promise<{ hero: number; candidates: number } | null> {
+  const planDir = planDirFor(clipId);
   let plan: FilmPlan;
   try {
     plan = JSON.parse(fs.readFileSync(path.join(planDir, "plan.json"), "utf8")) as FilmPlan;
   } catch {
-    return false;
+    return null;
   }
   // Hero still: story beats only (the fireside frame looks identical across
   // the whole series), painted stills only (video beats have no clean frame
@@ -3520,11 +3602,17 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
       /\.(png|jpe?g)$/i.test(b.file) &&
       fs.existsSync(path.join(planDir, b.file))
   );
-  if (!stills.length) return false;
+  if (!stills.length) return null;
   const target = Math.round((plan.beats.length - 1) * 0.7);
-  const hero = stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
+  // Nearest the target first; ties keep story order (so pick 0 is exactly the
+  // still the render has always chosen).
+  const ranked = stills
+    .map((b, order) => ({ b, order }))
+    .sort((x, y) => Math.abs(x.b.i - target) - Math.abs(y.b.i - target) || x.order - y.order)
+    .map((x) => x.b);
+  const hero = ranked[((Math.floor(pick) % ranked.length) + ranked.length) % ranked.length];
   // "The Lamp & The Thread — S1E01: Let There Be" → brand, episode code, title.
-  const full = (fresh.title || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const full = title.replace(/\s*\([^)]*\)\s*$/, "").trim();
   const em = full.includes(" — ") ? full.indexOf(" — ") : -1;
   let brand = em > 0 ? full.slice(0, em).trim() : "";
   if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
@@ -3550,7 +3638,7 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   const big = w200 ? Math.min(guess, Math.floor(((2560 - 2 * 96 - 16) * 200) / w200)) : guess;
   // Band layout, top to bottom: 44 pad, 54 brand line, 36 gap, headline, 56 pad.
   const band = 190 + big;
-  const thumbAbs = path.join(RENDERS_DIR, `${clip.id}-thumb.jpg`);
+  const thumbAbs = outAbs;
   const res = await run(
     "ffmpeg",
     ["-y", "-i", hero.file, "-frames:v", "1",
@@ -3564,9 +3652,8 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
      "-q:v", "2", thumbAbs],
     planDir
   );
-  if (res.code !== 0 || !fs.existsSync(thumbAbs)) return false;
-  setClipRenderMeta(clip.userEmail, clip.id, { thumbPath: path.relative(process.cwd(), thumbAbs) });
-  return true;
+  if (res.code !== 0 || !fs.existsSync(thumbAbs)) return null;
+  return { hero: hero.i, candidates: ranked.length };
 }
 
 /**

@@ -37,6 +37,10 @@ export default function SceneEditor({
   const { addToast } = useApp();
   const { t } = useTranslation();
   const [beats, setBeats] = useState<Beat[] | null>(null);
+  // Why the scenes could not be loaded (the editor used to spin forever).
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+  // The film being served is the GPU master: changes reach it through the master.
+  const [mastered, setMastered] = useState(false);
   const [wide, setWide] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
   const [promptFor, setPromptFor] = useState<number | null>(null);
@@ -44,6 +48,9 @@ export default function SceneEditor({
   const [bust, setBust] = useState(0);
   const [animating, setAnimating] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  // True once the scenes have been shown: a later refresh that fails then
+  // says so in a toast instead of replacing them with an error.
+  const shown = useRef(false);
   const uploadIdx = useRef<number>(-1);
 
   // Storyboard-first: animate every approved still into full motion in place.
@@ -64,6 +71,8 @@ export default function SceneEditor({
         addToast(t("ed.animFilmStarted"));
         onEdited();
       } else addToast(d?.error ?? t("clips.renderFailed"), "error");
+    } catch {
+      addToast(t("ed.networkError"), "error");
     } finally {
       setAnimating(false);
     }
@@ -71,13 +80,24 @@ export default function SceneEditor({
 
   const load = useCallback(() => {
     fetch(`/api/clips/${clipId}/plan`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.beats) setBeats(d.beats);
-        if (d) setWide(Boolean(d.wide));
+      .then(async (r) => {
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d?.beats) {
+          if (shown.current) addToast(d?.error ?? t("ed.loadFailed"), "error");
+          else setLoadErr(d?.error ?? t("ed.loadFailed"));
+          return;
+        }
+        shown.current = true;
+        setLoadErr(null);
+        setBeats(d.beats);
+        setWide(Boolean(d.wide));
+        setMastered(Boolean(d.mastered));
       })
-      .catch(() => {});
-  }, [clipId]);
+      .catch(() => {
+        if (shown.current) addToast(t("clips.networkError"), "error");
+        else setLoadErr(t("clips.networkError"));
+      });
+  }, [clipId, t, addToast]);
   useEffect(() => {
     load();
   }, [load]);
@@ -95,13 +115,17 @@ export default function SceneEditor({
         });
         const d = await res.json().catch(() => null);
         if (res.ok) {
-          addToast(t("ed.applied"));
+          addToast(d?.viaMaster ? t("ed.viaMaster") : t("ed.applied"));
           setPromptFor(null);
           setInstruction("");
           setBust((v) => v + 1);
           load();
           onEdited();
         } else addToast(d?.error ?? t("clips.renderFailed"), "error");
+      } catch {
+        // The request died, not necessarily the edit: the server finishes it.
+        addToast(t("ed.networkError"), "error");
+        load();
       } finally {
         setBusy(null);
       }
@@ -140,8 +164,15 @@ export default function SceneEditor({
           </div>
         </div>
         <p className="px-6 pt-3 text-xs text-cyber-muted">{t("ed.hint")}</p>
-        <div className="p-6 overflow-y-auto">
-          {!beats ? (
+        {mastered && (
+          <p className="px-6 pt-2 text-[11px] text-warning" data-ed-note="mastered">
+            {t("ed.masteredNote")}
+          </p>
+        )}
+        <div className="p-6 overflow-y-auto" data-modal="scene-editor" data-state={loadErr ? "error" : beats ? "ready" : "loading"}>
+          {loadErr ? (
+            <p className="py-10 text-center text-sm text-foreground">{loadErr}</p>
+          ) : !beats ? (
             <div className="flex justify-center py-10">
               <Loader2 className="w-6 h-6 animate-spin text-neon-purple" />
             </div>

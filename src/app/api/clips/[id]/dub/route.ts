@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/auth";
-import { bestPlanFor, getClip, getFlags, insertScriptVideo } from "@/lib/server/db";
+import { bestPlanFor, getClip, getFlags, insertScriptVideo, listAllClips } from "@/lib/server/db";
 import { kickRenderWorker } from "@/lib/server/render";
 import { llmComplete } from "@/lib/server/generate";
 import { rateLimit } from "@/lib/server/rate-limit";
@@ -11,9 +11,18 @@ export const dynamic = "force-dynamic";
  * One-click dubbing: a ready script video re-rendered in another language —
  * script translated for the ear, narrated by the multilingual TTS chain (the
  * creator's cloned voice where the provider supports it), captions in the
- * target language. Same visuals recipe; the animation cache even reuses
- * identical beats. Paid plans — every dub is a full TTS + render run.
+ * target language. A dub is a COMPLETE new render: new narration, and the
+ * pictures and any animation are made again (nothing is reused from the
+ * original), so it costs and takes about as much as the original did. Paid
+ * plans only, one dub per language at a time.
  */
+
+declare global {
+  // Dubs being translated right now ("<email>|<clipId>|<lang>"): the
+  // translation runs for a minute or more inside the request, and a second
+  // click in that window used to start a second full, paid render.
+  var __virafoldDubs: Set<string> | undefined;
+}
 
 const LANGS: Record<string, string> = {
   es: "Spanish",
@@ -74,21 +83,27 @@ async function translateScript(script: string, language: string): Promise<string
   const out = new Map<number, string>();
   for (let at = 0; at < jobs.length; at += CHUNK) {
     const batch = jobs.slice(at, at + CHUNK);
-    const res = await llmComplete(
-      `Translate each line of spoken video dialogue into natural, conversational ${language} — written for the EAR, not the page. Keep every personal name, place name, number, and Bible reference. Never merge, split, add, or drop lines. Return JSON {"lines": [...]} with exactly ${batch.length} strings in the same order.`,
-      JSON.stringify(batch.map((b) => b.s.text)),
-      DUB_SCHEMA as unknown as Record<string, unknown>,
-      { tier: "standard", maxTokens: 4000, context: "dub" }
-    );
-    if (!res) return null;
-    let lines: unknown;
-    try {
-      lines = (JSON.parse(res.text) as { lines?: unknown }).lines;
-    } catch {
-      return null;
+    // One bad answer (a dropped line, broken JSON, a provider hiccup) used to
+    // throw away every chunk already translated. Each chunk gets three tries.
+    let lines: unknown[] | null = null;
+    for (let attempt = 1; attempt <= 3 && !lines; attempt++) {
+      const res = await llmComplete(
+        `Translate each line of spoken video dialogue into natural, conversational ${language} — written for the EAR, not the page. Keep every personal name, place name, number, and Bible reference. Never merge, split, add, or drop lines. Return JSON {"lines": [...]} with exactly ${batch.length} strings in the same order.`,
+        JSON.stringify(batch.map((b) => b.s.text)),
+        DUB_SCHEMA as unknown as Record<string, unknown>,
+        { tier: "standard", maxTokens: 4000 }
+      ).catch(() => null);
+      if (!res) continue;
+      try {
+        const got = (JSON.parse(res.text) as { lines?: unknown }).lines;
+        if (Array.isArray(got) && got.length === batch.length) lines = got;
+      } catch {
+        /* not JSON — try again */
+      }
     }
-    if (!Array.isArray(lines) || lines.length !== batch.length) return null;
-    batch.forEach((b, j) => out.set(b.i, String(lines[j as number] ?? "").trim()));
+    if (!lines) return null;
+    const got = lines;
+    batch.forEach((b, j) => out.set(b.i, String(got[j] ?? "").trim()));
   }
 
   const rebuilt = segs
@@ -114,14 +129,6 @@ export async function POST(
       { status: 403 }
     );
   }
-  const gate = rateLimit(`dub:${user.email}`, 6, 60 * 60 * 1000);
-  if (!gate.ok) {
-    return NextResponse.json(
-      { error: "rate_limited" },
-      { status: 429, headers: { "Retry-After": String(gate.retryAfterSeconds) } }
-    );
-  }
-
   const { id } = await params;
   const clip = getClip(user.email, id);
   if (!clip || clip.kind !== "script" || clip.status !== "ready" || !clip.script) {
@@ -129,8 +136,11 @@ export async function POST(
   }
 
   let lang = "";
+  let again = false;
   try {
-    lang = String(((await req.json()) as Record<string, unknown>)?.language ?? "");
+    const body = (await req.json()) as Record<string, unknown>;
+    lang = String(body?.language ?? "");
+    again = body?.again === true;
   } catch {
     /* fall through to validation */
   }
@@ -139,9 +149,55 @@ export async function POST(
     return NextResponse.json({ error: "The video is already in that language" }, { status: 400 });
   }
 
-  const translated = await translateScript(clip.script, LANGS[lang]);
+  // A dub is a whole paid render. Never start a second one for the same
+  // language by accident: say what already exists and let the person decide.
+  const dubTitle = `${clip.title} [${lang.toUpperCase()}]`;
+  const existing = listAllClips(user.email).find(
+    (c) => c.kind === "script" && c.lang === lang && c.title === dubTitle && c.status !== "failed"
+  );
+  if (existing && !again) {
+    return NextResponse.json(
+      {
+        error:
+          existing.status === "ready"
+            ? `A ${LANGS[lang]} dub of this video already exists — it is in your library as "${dubTitle}".`
+            : `A ${LANGS[lang]} dub of this video is already being made — it is in your library as "${dubTitle}".`,
+        code: "duplicate",
+        existing: existing.status,
+      },
+      { status: 409 }
+    );
+  }
+  const inFlight = (globalThis.__virafoldDubs ??= new Set<string>());
+  const flightKey = `${user.email.toLowerCase()}|${id}|${lang}`;
+  if (inFlight.has(flightKey)) {
+    return NextResponse.json(
+      { error: `This video is already being translated into ${LANGS[lang]} — it will appear in your library in a minute or two.`, code: "in_progress" },
+      { status: 409 }
+    );
+  }
+  // Counted here, once a dub is really about to be made: a refusal above (a
+  // language not picked, a dub that already exists) used to spend the hour's
+  // allowance too.
+  const gate = rateLimit(`dub:${user.email}`, 6, 60 * 60 * 1000);
+  if (!gate.ok) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": String(gate.retryAfterSeconds) } }
+    );
+  }
+  inFlight.add(flightKey);
+  let translated: string | null;
+  try {
+    translated = await translateScript(clip.script, LANGS[lang]);
+  } finally {
+    inFlight.delete(flightKey);
+  }
   if (!translated) {
-    return NextResponse.json({ error: "Translation failed — please retry" }, { status: 502 });
+    return NextResponse.json(
+      { error: "The translation could not be completed just now — nothing was started or charged. Try again in a minute." },
+      { status: 502 }
+    );
   }
 
   let props: string[] | undefined;
@@ -152,7 +208,7 @@ export async function POST(
   }
   const dub = insertScriptVideo(user.email, {
     id: `sv-${crypto.randomUUID()}`,
-    title: `${clip.title} [${lang.toUpperCase()}]`,
+    title: dubTitle,
     script: translated,
     style: clip.style,
     position: clip.position,

@@ -62,6 +62,10 @@ interface CutBeat {
 }
 
 interface CutFilm {
+  /** The film being served is the GPU master (see the note under the header). */
+  mastered?: boolean;
+  /** False when the per-scene video files are gone: nothing can be spliced. */
+  canSplice?: boolean;
   wide: boolean;
   duration: number;
   lead: number;
@@ -96,6 +100,10 @@ export default function CuttingRoom({
   const { addToast } = useApp();
   const { t } = useTranslation();
   const [film, setFilm] = useState<CutFilm | null>(null);
+  // Why the editor could not open (it used to sit on a spinner with no way out).
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+  // Asked once per visit: a look edit on a mastered film replaces the master.
+  const lookOk = useRef(false);
   const [sel, setSel] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [bust, setBust] = useState(0);
@@ -119,14 +127,18 @@ export default function CuttingRoom({
 
   const load = useCallback(() => {
     fetch(`/api/clips/${clipId}/cut`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: CutFilm | null) => {
-        if (!d) return;
+      .then(async (r) => {
+        const d = (await r.json().catch(() => null)) as (CutFilm & { error?: string }) | null;
+        if (!r.ok || !d) {
+          setLoadErr(d?.error ?? t("cut.loadFailed"));
+          return;
+        }
+        setLoadErr(null);
         setFilm(d);
         setMix(d.mix);
       })
-      .catch(() => {});
-  }, [clipId]);
+      .catch(() => setLoadErr(t("clips.networkError")));
+  }, [clipId, t]);
   useEffect(() => load(), [load]);
 
   const beat = useMemo(() => film?.beats.find((b) => b.i === sel) ?? null, [film, sel]);
@@ -147,13 +159,24 @@ export default function CuttingRoom({
           addToast(d?.error ?? t("clips.renderFailed"), "error");
           return false;
         }
-        addToast(t("cut.applied"));
+        addToast(
+          d?.viaMaster
+            ? t("cut.viaMaster")
+            : d?.replacedMaster
+              ? t("cut.replacedMaster")
+              : op === "note"
+                ? t("cut.noteSaved")
+                : t("cut.applied")
+        );
         load();
         if (refreshVideo) {
           setBust((v) => v + 1);
           onEdited();
         }
         return true;
+      } catch {
+        addToast(t("cut.networkError"), "error");
+        return false;
       } finally {
         setBusy(null);
       }
@@ -218,6 +241,15 @@ export default function CuttingRoom({
     if (!film || !dirSteps || dirBusy) return;
     const todo = dirSteps.filter((_, i) => dirOn[i]);
     if (!todo.length) return;
+    // On a mastered film a picture or mix step queues a master, and a look
+    // step is refused while one is queued — so the look steps go first.
+    if (film.mastered) todo.sort((a, b) => Number(a.action !== "fx") - Number(b.action !== "fx"));
+    // The same question the look buttons ask: a look edit rebuilds a mastered
+    // film as the standard cut. Notes that contain one must not slip past it.
+    if (film.mastered && !lookOk.current && todo.some((s) => s.action === "fx")) {
+      if (!window.confirm(t("cut.lookConfirm"))) return;
+      lookOk.current = true;
+    }
     let failed = 0;
     for (let i = 0; i < todo.length; i++) {
       const s = todo[i];
@@ -306,12 +338,14 @@ export default function CuttingRoom({
         const d = await res.json().catch(() => null);
         if (!res.ok) addToast(d?.error ?? t("clips.renderFailed"), "error");
         else {
-          addToast(t("cut.applied"));
+          addToast(d?.viaMaster ? t("cut.viaMaster") : t("cut.applied"));
           setInstruction("");
           setBust((v) => v + 1);
           load();
           onEdited();
         }
+      } catch {
+        addToast(t("cut.networkError"), "error");
       } finally {
         setBusy(null);
       }
@@ -330,6 +364,12 @@ export default function CuttingRoom({
   const applyFx = useCallback(
     (patch: Partial<{ grade: string; speed: number; freeze: boolean; kb: Record<string, number> | null; fadeIn: boolean; fadeOut: boolean }>) => {
       if (!beat) return;
+      // A look edit on a mastered film rebuilds it as the standard cut, and
+      // the master does not carry looks: that is a decision, not a side effect.
+      if (film?.mastered && !lookOk.current) {
+        if (!window.confirm(t("cut.lookConfirm"))) return;
+        lookOk.current = true;
+      }
       const cur = beat.fx ?? {};
       const next: Record<string, unknown> = { ...cur };
       if ("grade" in patch) {
@@ -357,29 +397,55 @@ export default function CuttingRoom({
         fadeOut,
       });
     },
-    [beat, post]
+    [beat, film, post, t]
   );
 
   if (!film) {
     return (
-      <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-neon-purple" />
+      <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6" data-modal="cutting-room" data-state={loadErr ? "error" : "loading"}>
+        {loadErr ? (
+          <div className="max-w-md rounded-2xl border border-cyber-border bg-cyber-card p-6 text-center space-y-4">
+            <p className="text-sm text-foreground">{loadErr}</p>
+            <button
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-foreground hover:border-neon-purple/50"
+            >
+              {t("inbox.dismiss")}
+            </button>
+          </div>
+        ) : (
+          <>
+            <Loader2 className="w-8 h-8 animate-spin text-neon-purple" />
+            <button
+              onClick={onClose}
+              aria-label={t("inbox.dismiss")}
+              className="absolute top-4 right-5 text-cyber-muted hover:text-foreground"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </>
+        )}
       </div>
     );
   }
 
   const pxPerSec = 14;
   return (
-    <div className="fixed inset-0 z-50 bg-cyber-dark flex flex-col">
+    <div className="fixed inset-0 z-50 bg-cyber-dark flex flex-col" data-modal="cutting-room" data-state="ready">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3 border-b border-cyber-border shrink-0">
         <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <Scissors className="w-4 h-4 text-neon-purple" /> {t("cut.title")} — {title}
         </h2>
-        <button onClick={onClose} className="text-cyber-muted hover:text-foreground">
+        <button onClick={onClose} aria-label={t("inbox.dismiss")} className="text-cyber-muted hover:text-foreground">
           <X className="w-5 h-5" />
         </button>
       </div>
+      {(film.mastered || film.canSplice === false) && (
+        <p className="px-5 py-2 text-[11px] text-warning border-b border-cyber-border shrink-0" data-cut-note={film.mastered ? "mastered" : "no-segments"}>
+          {film.mastered ? t("cut.masteredNote") : t("cut.noSegmentsNote")}
+        </p>
+      )}
 
       <div className="flex-1 flex min-h-0">
         {/* Left rail: the mixer */}

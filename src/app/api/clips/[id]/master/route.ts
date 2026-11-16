@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import fs from "node:fs";
+import path from "node:path";
 import { getSessionUser } from "@/lib/server/auth";
 import { getClip, getMasterJob, queueMasterJob } from "@/lib/server/db";
 
@@ -21,6 +23,20 @@ export async function POST(
   if (!clip) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (clip.status !== "ready") {
     return NextResponse.json({ error: "Only finished renders can be mastered" }, { status: 400 });
+  }
+  // The master pass rebuilds the film from its plan and painted stills. A
+  // video without them (a clip cut from a recording, or a film whose editing
+  // files passed the storage limit) can only fail on the laptop, hours later
+  // and without a word — say so now instead.
+  const planJson = path.join(process.cwd(), "data", "renders", `plan-${id}`, "plan.json");
+  if (!fs.existsSync(planJson)) {
+    return NextResponse.json(
+      {
+        error:
+          "This video can't be GPU-mastered: its editing files are not on the server (only script films have them, and they are kept for 30 days).",
+      },
+      { status: 409 }
+    );
   }
   return NextResponse.json({ job: queueMasterJob(user.email, id) });
 }

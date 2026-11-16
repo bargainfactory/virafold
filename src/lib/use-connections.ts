@@ -52,11 +52,32 @@ export function nextMorning(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+/**
+ * The date-time picker's value ("2026-11-17T09:00", the person's own clock) as
+ * the absolute instant to send to the server. Sending the raw value let the
+ * server read it in its own time zone (UTC), so a post picked for 9:00 AM New
+ * York went out at 4:00 AM.
+ */
+export function toInstant(localInput: string): string {
+  const d = new Date(localInput);
+  return Number.isNaN(d.getTime()) ? localInput : d.toISOString();
+}
+
 const LAST_PLATFORM_KEY = "vf_last_platform";
 
-export function lastPlatform(fallback: string): string {
+/** The platform last scheduled to. `allowed` limits it to what the picker at
+ *  hand offers: the video cards only list YouTube and TikTok, and a remembered
+ *  "X" from a text post made the picker SHOW YouTube while the request SENT X. */
+export function lastPlatform(fallback: string, allowed?: readonly string[]): string {
   if (typeof window === "undefined") return fallback;
-  return localStorage.getItem(LAST_PLATFORM_KEY) || fallback;
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(LAST_PLATFORM_KEY);
+  } catch {
+    /* storage blocked (private mode) */
+  }
+  if (!saved || (allowed && !allowed.includes(saved))) return fallback;
+  return saved;
 }
 
 export function rememberPlatform(p: string): void {

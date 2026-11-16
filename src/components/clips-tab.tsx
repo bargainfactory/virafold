@@ -17,6 +17,7 @@ import {
   nextMorning,
   lastPlatform,
   rememberPlatform,
+  toInstant,
 } from "@/lib/use-connections";
 import SceneEditor from "@/components/scene-editor";
 import CuttingRoom from "@/components/cutting-room";
@@ -35,6 +36,7 @@ import {
   Moon,
   Pencil,
   Play,
+  RefreshCw,
   Scissors,
   Sparkles,
   Trash2,
@@ -112,8 +114,9 @@ function EditableTitle({ id, title, onSaved }: { id: string; title: string; onSa
 
 /** The director's frame review: every painted beat of a finished render in
  *  one grid, the render QA note up top, and "fix this frame" on each still —
- *  the operator repaint loop, productized. A fix auto-queues the GPU
- *  re-master so it reaches the finished film. */
+ *  the operator repaint loop, productized. A fix becomes a new take of that
+ *  scene and reaches the film at once (server cut) and/or through the GPU
+ *  re-master, and the window says which. */
 function FrameReview({
   clipId,
   title,
@@ -127,11 +130,15 @@ function FrameReview({
   onClose: () => void;
 }) {
   const [beats, setBeats] = useState<{ i: number; text?: string }[]>([]);
+  // "loading" until the list answered; "error" when it could not be loaded.
+  // Both used to look exactly like a film with no painted frames.
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [noPlan, setNoPlan] = useState(false);
   const [qaNote, setQaNote] = useState<string | null>(null);
   const [sel, setSel] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [bust, setBust] = useState<Record<number, number>>({});
   // Cherry-pick source: another version's frame grid, matched by CONTENT —
   // re-renders re-segment the script, so indices never line up across
@@ -139,74 +146,113 @@ function FrameReview({
   const [srcId, setSrcId] = useState("");
   const [srcBeats, setSrcBeats] = useState<{ i: number; text?: string }[]>([]);
   useEffect(() => {
-    fetch(`/api/clips/${clipId}/beats`)
-      .then((r) => r.json())
-      .then((d) => { setBeats(d.beats ?? []); setQaNote(d.qaNote ?? null); })
-      .catch(() => {});
+    let alive = true;
+    fetch(`/api/clips/${clipId}/beats`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        if (!alive) return;
+        setBeats(d.beats ?? []);
+        setQaNote(d.qaNote ?? null);
+        setNoPlan(Boolean(d.noPlan));
+        setState("ready");
+      })
+      .catch(() => alive && setState("error"));
+    return () => {
+      alive = false;
+    };
   }, [clipId]);
   useEffect(() => {
-    if (!srcId) { setSrcBeats([]); return; }
-    fetch(`/api/clips/${srcId}/beats`)
+    if (!srcId) return;
+    let alive = true;
+    fetch(`/api/clips/${srcId}/beats`, { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => setSrcBeats(d.beats ?? []))
-      .catch(() => setSrcBeats([]));
+      .then((d) => alive && setSrcBeats(d.beats ?? []))
+      .catch(() => alive && setSrcBeats([]));
+    return () => {
+      alive = false;
+    };
   }, [srcId]);
-  const fix = async () => {
-    if (sel === null || note.trim().length < 5 || busy) return;
+
+  /** One change to one frame; `body` is the repaint or the copy. */
+  const change = async (frame: number, body: Record<string, unknown>, onDone: () => void) => {
     setBusy(true);
-    setMsg("");
-    const res = await fetch(`/api/clips/${clipId}/beats`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ beat: sel, instruction: note.trim() }),
-    });
-    const d = await res.json().catch(() => null);
-    setBusy(false);
-    if (res.ok) {
-      setBust((p) => ({ ...p, [sel]: Date.now() }));
-      setMsg("Frame repainted — the HD re-master is queued and will fold it into the film.");
-      setNote("");
-    } else setMsg(d?.error ?? "The repaint failed — try rephrasing.");
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/clips/${clipId}/beats`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ beat: frame, ...body }),
+      });
+      const d = await res.json().catch(() => null);
+      if (res.ok) {
+        setBust((p) => ({ ...p, [frame]: Date.now() }));
+        setMsg({
+          text: d?.inFilmNow
+            ? `Frame #${frame} changed — it is in the film now.`
+            : `Frame #${frame} changed. It appears in the film after the next GPU master pass, which is queued now and runs when the studio laptop is online.`,
+        });
+        onDone();
+      } else {
+        setMsg({ text: d?.error ?? "The change did not go through — try again.", bad: true });
+      }
+    } catch {
+      // The request died, not necessarily the work: a repaint takes a minute
+      // or more and the server finishes it even if this window lost contact.
+      setMsg({
+        text: "The connection dropped while the frame was being changed. It may still have gone through — close this window and open Frames again to see.",
+        bad: true,
+      });
+    } finally {
+      setBusy(false);
+    }
   };
-  const importFrame = async (fromBeat: number) => {
+  const fix = () => {
+    if (sel === null || note.trim().length < 5 || busy) return;
+    const sent = note.trim();
+    // Clear the box only if it still holds what was sent — something typed
+    // meanwhile (for the next frame) stays.
+    void change(sel, { instruction: sent }, () => setNote((cur) => (cur.trim() === sent ? "" : cur)));
+  };
+  const importFrame = (fromBeat: number) => {
     if (sel === null || busy || !srcId) return;
-    setBusy(true);
-    setMsg("");
-    const res = await fetch(`/api/clips/${clipId}/beats`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ beat: sel, fromClip: srcId, fromBeat }),
-    });
-    const d = await res.json().catch(() => null);
-    setBusy(false);
-    if (res.ok) {
-      setBust((p) => ({ ...p, [sel]: Date.now() }));
-      setMsg(`Frame #${sel} replaced from the other version — the HD re-master is queued.`);
-    } else setMsg(d?.error ?? "The frame copy failed.");
+    void change(sel, { fromClip: srcId, fromBeat }, () => {});
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
       <div
         className="bg-cyber-darker border border-cyber-border rounded-2xl w-full max-w-5xl max-h-[88vh] overflow-y-auto p-5"
         onClick={(e) => e.stopPropagation()}
+        data-modal="frames"
+        data-state={state}
       >
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-sm font-semibold text-foreground">Frame review — {title}</h3>
-          <button onClick={onClose} className="text-cyber-muted hover:text-foreground"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} aria-label="Close" className="text-cyber-muted hover:text-foreground"><X className="w-4 h-4" /></button>
         </div>
         {qaNote && <p className="text-[11px] text-success mb-3">{qaNote}</p>}
-        {msg && <p className="text-[11px] text-electric-blue mb-2">{msg}</p>}
+        {msg && (
+          <p className={`text-[11px] mb-2 ${msg.bad ? "text-danger" : "text-electric-blue"}`} data-frames-msg={msg.bad ? "error" : "ok"}>
+            {msg.text}
+          </p>
+        )}
+        {busy && (
+          <p className="text-[11px] text-cyber-muted mb-2 flex items-center gap-1.5">
+            <Loader2 className="w-3 h-3 animate-spin" /> Working on the frame — a repaint takes a minute or two. Keep this window open.
+          </p>
+        )}
         {sel !== null && (
           <div className="flex gap-2 mb-3">
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && fix()}
               placeholder={`Fix frame ${sel}: what should change? (e.g. "remove the second person on the right")`}
               className="flex-1 px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-electric-blue/50"
             />
             <button
               onClick={fix}
               disabled={busy || note.trim().length < 5}
+              data-act="fix-frame"
               className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
             >
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Fix frame
@@ -219,13 +265,17 @@ function FrameReview({
               <span className="text-[11px] text-cyber-muted">Or replace frame #{sel} from another version:</span>
               <select
                 value={srcId}
-                onChange={(e) => setSrcId(e.target.value)}
+                onChange={(e) => {
+                  setSrcBeats([]);
+                  setSrcId(e.target.value);
+                }}
+                data-act="frames-version"
                 className="px-2 py-1 bg-cyber-dark border border-cyber-border rounded text-[11px] text-foreground focus:outline-none"
               >
                 <option value="">Pick a version…</option>
                 {versions.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.createdAt ? new Date(v.createdAt).toLocaleString() : v.id.slice(0, 11)}
+                    {v.createdAt ? `Rendered ${new Date(v.createdAt).toLocaleString()}` : v.id.slice(0, 11)}
                   </option>
                 ))}
               </select>
@@ -239,6 +289,7 @@ function FrameReview({
                       onClick={() => importFrame(b.i)}
                       disabled={busy}
                       title={b.text ? `#${b.i} — ${b.text}` : `#${b.i}`}
+                      data-src-frame={b.i}
                       className="relative rounded overflow-hidden border border-cyber-border hover:border-neon-green/60 disabled:opacity-50"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -260,8 +311,9 @@ function FrameReview({
           {beats.map((b) => (
             <button
               key={b.i}
-              onClick={() => { setSel(b.i); setMsg(""); }}
+              onClick={() => { setSel(b.i); setMsg(null); }}
               title={b.text ? `#${b.i} — ${b.text}` : `#${b.i}`}
+              data-frame={b.i}
               className={`relative rounded-lg overflow-hidden border ${sel === b.i ? "border-electric-blue ring-2 ring-electric-blue/50" : "border-cyber-border hover:border-electric-blue/40"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -270,7 +322,21 @@ function FrameReview({
             </button>
           ))}
         </div>
-        {!beats.length && <p className="text-xs text-cyber-muted py-8 text-center">No painted frames on this video.</p>}
+        {state === "loading" && (
+          <p className="text-xs text-cyber-muted py-8 text-center flex items-center justify-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading the frames…
+          </p>
+        )}
+        {state === "error" && (
+          <p className="text-xs text-danger py-8 text-center">The frames could not be loaded — close this window and try again.</p>
+        )}
+        {state === "ready" && !beats.length && (
+          <p className="text-xs text-cyber-muted py-8 text-center">
+            {noPlan
+              ? "This film's painted frames are no longer on the server (they are kept for 30 days)."
+              : "No painted frames on this video — every scene is animated footage."}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -304,6 +370,22 @@ const DUB_LANGS: [string, string][] = [
   ["zh-TW", "中文(繁體)"],
   ["ar", "العربية"],
 ];
+
+/** Where a finished video can be sent from its card. */
+const CARD_PLATFORMS = ["YouTube", "TikTok"] as const;
+
+/** A thumbnail made for a video but not applied to it yet. */
+type ThumbCand = { id: string; kind: string; pick: number };
+const THUMB_CANDS_KEY = "vf_thumb_cands";
+
+/** What became of a video's most recent post. */
+type PostOutcome = {
+  status: "published" | "failed";
+  platform: string;
+  when: string;
+  externalId: string | null;
+  note: string | null;
+};
 
 /** Date → the local value a datetime-local input expects. */
 function toLocalInput(d: Date): string {
@@ -348,6 +430,14 @@ interface ClipRow {
   hasPlan?: number;
   lang?: string | null;
   thumbPath?: string | null;
+  /** 'landscape' = a 16:9 film; otherwise a 9:16 vertical video. */
+  orient?: string | null;
+  createdAt?: string;
+  /** Version stamp of the film file — changes whenever the film is rebuilt. */
+  fileV?: number | null;
+  /** Where the GPU master stands; null = never queued. `stale` = the film
+   *  was re-cut on the server after the last finished master. */
+  master?: { status: string; updatedAt: string; note: string | null; stale: boolean } | null;
   style: string;
   position: string;
   focus: string;
@@ -695,7 +785,22 @@ export default function ClipsTab({
   const { addToast } = useApp();
   const { t } = useTranslation();
   const connections = useConnections();
-  const defaultAt = useMemo(() => nextMorning(), []);
+  // "Tomorrow 9:00" has to stay in the future. This tab is often left open
+  // for days (the installed app especially), and a default worked out once,
+  // when the tab opened, went stale: the picker showed a date already past
+  // and Schedule sent it.
+  const [defaultAt, setDefaultAt] = useState(() => nextMorning());
+  useEffect(() => {
+    const refresh = () => setDefaultAt(nextMorning());
+    const iv = setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(iv);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
   const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
   const [clips, setClips] = useState<ClipRow[]>([]);
   const [selProject, setSelProject] = useState(initialProject);
@@ -711,6 +816,16 @@ export default function ClipsTab({
   const [schedPosts, setSchedPosts] = useState<
     Record<string, { id: string; scheduledAt: string; platform: string }>
   >({});
+  const [schedBusy, setSchedBusy] = useState<Record<string, boolean>>({});
+  // clipId → what became of its latest post (published / not delivered), so
+  // the card still says so after a reload.
+  const [lastPosts, setLastPosts] = useState<Record<string, PostOutcome>>({});
+  // YouTube cloud-saves: the video sits PRIVATE on the channel.
+  const [ytSaves, setYtSaves] = useState<Record<string, { id: string; externalId: string }>>({});
+  // Videos that are public on the channel right now.
+  const [ytLive, setYtLive] = useState<Record<string, { externalId: string }>>({});
+  // clipId → platform, while the scheduler is delivering that video this minute.
+  const [publishingNow, setPublishingNow] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<{ clip: ClipRow; words: PreviewWord[] } | null>(null);
   const [tightSel, setTightSel] = useState<Record<string, boolean>>({});
   const [ambTheme, setAmbTheme] = useState("");
@@ -721,7 +836,6 @@ export default function ClipsTab({
   const [dubSel, setDubSel] = useState<Record<string, string>>({});
   const [cutFor, setCutFor] = useState<{ id: string; title: string } | null>(null);
   const [editorFor, setEditorFor] = useState<string | null>(null);
-  const [vidBust, setVidBust] = useState(0);
   const [dubBusy, setDubBusy] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -742,6 +856,10 @@ export default function ClipsTab({
         if (!d?.posts) return;
         const map: Record<string, { id: string; scheduledAt: string; platform: string }> = {};
         const saves: Record<string, { id: string; externalId: string }> = {};
+        const outcomes: Record<string, PostOutcome> = {};
+        const live: Record<string, { externalId: string }> = {};
+        const delivering: Record<string, string> = {};
+        // Newest first, so the first one seen per video is its latest.
         for (const p of d.posts as {
           id: string;
           clipId?: string | null;
@@ -749,17 +867,34 @@ export default function ClipsTab({
           scheduledAt: string;
           platform: string;
           externalId?: string | null;
+          note?: string | null;
         }[]) {
-          if (p.clipId && p.status === "scheduled") {
+          if (p.clipId && p.status === "scheduled" && !map[p.clipId]) {
             map[p.clipId] = { id: p.id, scheduledAt: p.scheduledAt, platform: p.platform };
           }
           // Cloud-saves: uploaded to YouTube as private, publish = one flip.
-          if (p.clipId && p.status === "saved" && p.externalId) {
+          if (p.clipId && p.status === "saved" && p.externalId && !saves[p.clipId]) {
             saves[p.clipId] = { id: p.id, externalId: p.externalId };
           }
+          if (p.clipId && (p.status === "published" || p.status === "failed") && !outcomes[p.clipId]) {
+            outcomes[p.clipId] = {
+              status: p.status,
+              platform: p.platform,
+              when: p.scheduledAt,
+              externalId: p.externalId ?? null,
+              note: p.note ?? null,
+            };
+          }
+          if (p.clipId && p.status === "published" && p.platform === "YouTube" && p.externalId && !live[p.clipId]) {
+            live[p.clipId] = { externalId: p.externalId };
+          }
+          if (p.clipId && p.status === "publishing") delivering[p.clipId] = p.platform;
         }
         setSchedPosts(map);
         setYtSaves(saves);
+        setLastPosts(outcomes);
+        setYtLive(live);
+        setPublishingNow(delivering);
       })
       .catch(() => {});
   }, []);
@@ -792,21 +927,46 @@ export default function ClipsTab({
 
   const dub = useCallback(
     async (clip: ClipRow) => {
-      // Empty selection = the video stays in its original language; a dub only
-      // runs once a target language is explicitly picked.
-      if (dubBusy || !dubSel[clip.id]) return;
+      const lang = dubSel[clip.id];
+      // No language picked = the video stays in its original language. The
+      // button says what to do instead of sitting there greyed out.
+      if (!lang) {
+        addToast(t("clips.dubPickFirst"), "error");
+        return;
+      }
+      if (dubBusy) {
+        addToast(t("clips.dubWait"), "error");
+        return;
+      }
+      const label = DUB_LANGS.find(([code]) => code === lang)?.[1] ?? lang;
+      // A dub is a complete, paid render: one click must not start it unasked.
+      if (!window.confirm(t("clips.dubConfirm", { lang: label }))) return;
       setDubBusy(clip.id);
-      try {
-        const res = await fetch(`/api/clips/${clip.id}/dub`, {
+      addToast(t("clips.dubTranslating", { lang: label }));
+      const send = (again: boolean) =>
+        fetch(`/api/clips/${clip.id}/dub`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ language: dubSel[clip.id] }),
+          body: JSON.stringify(again ? { language: lang, again: true } : { language: lang }),
         });
-        const d = await res.json().catch(() => null);
+      try {
+        let res = await send(false);
+        let d = await res.json().catch(() => null);
+        if (res.status === 409 && d?.code === "duplicate") {
+          // One already exists (or is rendering): a second is a second render.
+          if (!window.confirm(`${d.error}\n\n${t("clips.dubAgainConfirm")}`)) return;
+          res = await send(true);
+          d = await res.json().catch(() => null);
+        }
         if (res.ok) {
           addToast(t("clips.dubQueued"));
+          setDubSel((prev) => ({ ...prev, [clip.id]: "" }));
           load();
-        } else addToast(d?.error ?? t("clips.renderFailed"), "error");
+        } else {
+          addToast(d?.error === "rate_limited" ? t("clips.dubRate") : d?.error ?? t("clips.renderFailed"), "error");
+        }
+      } catch {
+        addToast(t("clips.networkError"), "error");
       } finally {
         setDubBusy(null);
       }
@@ -816,14 +976,31 @@ export default function ClipsTab({
 
   // Poll while anything is in the render queue so status flips live.
   const hasActive = clips.some((c) => c.status === "queued" || c.status === "rendering");
+  // A GPU master waits for the studio laptop — minutes or hours. Its card
+  // follows along too, but only once a minute.
+  const masterWaiting = clips.some((c) => c.master?.status === "queued" || c.master?.status === "running");
+  // ...and a video being delivered right now flips to published (or not
+  // delivered) within minutes.
+  const delivering = Object.keys(publishingNow).length > 0;
   useEffect(() => {
-    if (!hasActive) return;
+    if (!hasActive && !masterWaiting && !delivering) return;
     // 15s: progress only changes per finished segment, and a multi-hour
     // render with an open dashboard at 5s was 720 dynamic hits/hour on the
     // box exactly while it is busiest.
-    const iv = setInterval(load, 15000);
+    const iv = setInterval(load, hasActive || delivering ? 15000 : 60000);
     return () => clearInterval(iv);
-  }, [hasActive, load]);
+  }, [hasActive, masterWaiting, delivering, load]);
+  // A post about to go out is watched too: without this a tab left open kept
+  // showing "Scheduled … Cancel" while the video was already uploading.
+  const waitingPosts = Object.keys(schedPosts).length > 0;
+  useEffect(() => {
+    if (!waitingPosts) return;
+    const iv = setInterval(() => {
+      const soon = Date.now() + 75_000;
+      if (Object.values(schedPosts).some((p) => new Date(p.scheduledAt).getTime() < soon)) load();
+    }, 30_000);
+    return () => clearInterval(iv);
+  }, [waitingPosts, schedPosts, load]);
 
   const detect = useCallback(async () => {
     if (!selProject || detecting) return;
@@ -884,70 +1061,144 @@ export default function ClipsTab({
     [schedPosts, schedAt, schedPlatform]
   );
 
+  /** The platform this card will send to: what its picker shows. */
+  const cardPlatform = useCallback(
+    (clip: ClipRow): string =>
+      {
+        if (clip.kind === "ambient") return "YouTube"; // long-form: Shorts/TikTok duration caps rule them out
+        const wanted =
+          schedPlatform[clip.id] ?? schedPosts[clip.id]?.platform ?? lastPlatform("YouTube", CARD_PLATFORMS);
+        // Whatever is sent is something the picker can show (an old post made
+        // for X would otherwise SHOW YouTube and SEND X).
+        return (CARD_PLATFORMS as readonly string[]).includes(wanted) ? wanted : "YouTube";
+      },
+    [schedPlatform, schedPosts]
+  );
+
   const schedule = useCallback(
     async (clip: ClipRow) => {
+      if (schedBusy[clip.id]) return;
       const existing = schedPosts[clip.id];
       const at =
         schedAt[clip.id] ??
         (existing ? toLocalInput(new Date(existing.scheduledAt)) : defaultAt);
-      if (!at) return;
-      const platform =
-        clip.kind === "ambient"
-          ? "YouTube" // long-form: Shorts/TikTok duration caps rule them out
-          : schedPlatform[clip.id] ?? existing?.platform ?? lastPlatform("YouTube");
-
-      // An already-scheduled clip edits its post in place — no duplicates.
-      if (existing) {
-        const res = await fetch(`/api/schedule/${existing.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ platform, scheduledAt: at }),
-        });
-        if (res.ok) {
-          setSchedPosts((prev) => ({
-            ...prev,
-            [clip.id]: { ...existing, scheduledAt: at, platform },
-          }));
-          addToast(t("clips.timeUpdated"));
-        } else {
-          const data = await res.json().catch(() => null);
-          addToast(data?.error || t("clips.scheduleFailed"), "error");
-        }
+      const when = at ? new Date(at).getTime() : NaN;
+      if (!at || Number.isNaN(when)) {
+        addToast(t("clips.schedPickTime"), "error");
         return;
       }
+      // A time already past was published on the scheduler's next tick —
+      // "Schedule" meaning "publish this minute".
+      if (when < Date.now() - 60_000) {
+        addToast(t("clips.schedPast"), "error");
+        return;
+      }
+      const platform = cardPlatform(clip);
+      // Nothing can be delivered to an account that is not connected: say so
+      // now, instead of a "published" later that never left this site.
+      if (connections && !isConnected(connections, platform)) {
+        addToast(
+          t("clips.schedNotConnected", { p: platform }),
+          "error",
+          onNavigate ? { label: t("clips.openSettings"), run: onNavigate } : undefined
+        );
+        return;
+      }
+      // Already out on this platform: a second post uploads a second copy.
+      const prior = lastPosts[clip.id];
+      if (
+        !existing &&
+        prior?.status === "published" &&
+        prior.platform === platform &&
+        !window.confirm(
+          t("clips.schedAgainConfirm", {
+            p: platform,
+            when: new Date(prior.when).toLocaleString(undefined, { month: "short", day: "numeric" }),
+          })
+        )
+      ) {
+        return;
+      }
+      const instant = toInstant(at);
+      const settle = () =>
+        setSchedAt((prev) => {
+          const n = { ...prev };
+          delete n[clip.id];
+          return n;
+        });
 
-      const res = await fetch("/api/schedule", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          clipId: clip.id,
-          assetName: clip.title,
-          platform,
-          scheduledAt: at,
-        }),
-      });
-      if (res.ok) {
-        rememberPlatform(platform);
-        const data = await res.json().catch(() => null);
-        if (data?.post?.id) {
-          setSchedPosts((prev) => ({
-            ...prev,
-            [clip.id]: { id: data.post.id, scheduledAt: at, platform },
-          }));
+      setSchedBusy((p) => ({ ...p, [clip.id]: true }));
+      try {
+        // An already-scheduled clip edits its post in place — no duplicates.
+        if (existing) {
+          const res = await fetch(`/api/schedule/${existing.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ platform, scheduledAt: instant }),
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok) {
+            setSchedPosts((prev) => ({
+              ...prev,
+              [clip.id]: { ...existing, scheduledAt: instant, platform },
+            }));
+            settle();
+            addToast(t("clips.timeUpdated"));
+          } else {
+            addToast(data?.error || t("clips.scheduleFailed"), "error");
+            // It went out, or was cancelled, in the meantime: show the truth.
+            if (res.status === 409 || res.status === 404) load();
+          }
+          return;
         }
-        addToast(t("clips.scheduled").replace("{p}", platform));
-      } else {
+
+        const res = await fetch("/api/schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clipId: clip.id,
+            assetName: clip.title,
+            platform,
+            scheduledAt: instant,
+          }),
+        });
         const data = await res.json().catch(() => null);
-        addToast(data?.error || t("clips.scheduleFailed"), "error");
+        if (res.ok) {
+          rememberPlatform(platform);
+          if (data?.post?.id) {
+            setSchedPosts((prev) => ({
+              ...prev,
+              [clip.id]: { id: data.post.id, scheduledAt: instant, platform },
+            }));
+          }
+          settle();
+          addToast(t("clips.scheduled").replace("{p}", platform));
+        } else {
+          addToast(
+            data?.error || t("clips.scheduleFailed"),
+            "error",
+            data?.code === "not_connected" && onNavigate ? { label: t("clips.openSettings"), run: onNavigate } : undefined
+          );
+        }
+      } catch {
+        addToast(t("clips.networkError"), "error");
+      } finally {
+        setSchedBusy((p) => ({ ...p, [clip.id]: false }));
       }
     },
-    [schedAt, schedPlatform, schedPosts, defaultAt, addToast, t]
+    [schedBusy, schedAt, schedPosts, lastPosts, defaultAt, cardPlatform, connections, onNavigate, addToast, t, load]
   );
 
-  const remove = useCallback(async (clip: ClipRow) => {
-    await fetch(`/api/clips/${clip.id}`, { method: "DELETE" }).catch(() => {});
-    setClips((prev) => prev.filter((c) => c.id !== clip.id));
-  }, []);
+  const remove = useCallback(
+    async (clip: ClipRow) => {
+      // One stray click on the bin used to delete a finished film for good.
+      if (clip.status === "ready" && !window.confirm(t("clips.deleteConfirm", { title: clip.title }))) return;
+      const res = await fetch(`/api/clips/${clip.id}`, { method: "DELETE" }).catch(() => null);
+      if (res?.ok) setClips((prev) => prev.filter((c) => c.id !== clip.id));
+      else addToast(t("clips.deleteFailed"), "error");
+    },
+    [addToast, t]
+  );
 
   const openPreview = useCallback(
     async (clip: ClipRow) => {
@@ -997,46 +1248,200 @@ export default function ClipsTab({
     }
   }, [selProject, captioning, addToast, t, load]);
 
-  // AI thumbnails for ready videos: background art + title overlay.
-  const [thumbs, setThumbs] = useState<Record<string, { id?: string; busy: boolean }>>({});
+  // Thumbnail candidates: made on request, shown under the card, and only
+  // become the video's thumbnail when the person says so. The one being
+  // considered is remembered on this device, so a reload does not lose it.
+  const [thumbs, setThumbs] = useState<
+    Record<string, { cand?: ThumbCand; busy?: boolean; applying?: boolean }>
+  >(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(THUMB_CANDS_KEY) || "{}") as Record<string, ThumbCand>;
+      return Object.fromEntries(
+        Object.entries(saved)
+          .filter(([, c]) => c && typeof c.id === "string")
+          .map(([k, cand]) => [k, { cand }])
+      );
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    try {
+      const keep = Object.fromEntries(
+        Object.entries(thumbs)
+          .filter(([, v]) => v.cand)
+          .map(([k, v]) => [k, v.cand])
+      );
+      localStorage.setItem(THUMB_CANDS_KEY, JSON.stringify(keep));
+    } catch {
+      /* storage blocked — the candidate just does not survive a reload */
+    }
+  }, [thumbs]);
+  // Bumped when a thumbnail is applied, so the poster is fetched again.
+  const [thumbV, setThumbV] = useState<Record<string, number>>({});
+
+  const genThumb = useCallback(
+    async (clip: ClipRow, another = false) => {
+      const cur = thumbs[clip.id];
+      if (cur?.busy || cur?.applying) return;
+      const pick = another && cur?.cand ? cur.cand.pick + 1 : 0;
+      setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], busy: true } }));
+      try {
+        const res = await fetch("/api/images", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clipId: clip.id, pick }),
+        });
+        const d = await res.json().catch(() => null);
+        if (res.ok && d?.id) {
+          setThumbs((p) => ({
+            ...p,
+            [clip.id]: {
+              cand: {
+                id: d.id as string,
+                kind: (d.kind as string) ?? "ai",
+                pick: typeof d.pick === "number" ? d.pick : pick,
+              },
+              busy: false,
+            },
+          }));
+          // One painted scene to choose from: "another" is the same picture.
+          if (another && d.kind === "keyart" && d.candidates === 1) addToast(t("clips.thumbOnlyOne"));
+          // The candidate it replaces is of no further use.
+          if (cur?.cand?.id) fetch(`/api/images/${cur.cand.id}`, { method: "DELETE" }).catch(() => {});
+        } else {
+          setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], busy: false } }));
+          addToast(d?.error ?? t("clips.thumbFailed"), "error");
+        }
+      } catch {
+        setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], busy: false } }));
+        addToast(t("clips.networkError"), "error");
+      }
+    },
+    [thumbs, addToast, t]
+  );
+
+  const dropThumb = useCallback(
+    (clip: ClipRow) => {
+      const id = thumbs[clip.id]?.cand?.id;
+      setThumbs((p) => {
+        const n = { ...p };
+        delete n[clip.id];
+        return n;
+      });
+      if (id) fetch(`/api/images/${id}`, { method: "DELETE" }).catch(() => {});
+    },
+    [thumbs]
+  );
+
+  const applyThumb = useCallback(
+    async (clip: ClipRow) => {
+      const cur = thumbs[clip.id];
+      if (!cur?.cand || cur.applying || cur.busy) return;
+      if (clip.thumbPath && !window.confirm(t("clips.thumbReplaceConfirm"))) return;
+      setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], applying: true } }));
+      try {
+        const res = await fetch(`/api/clips/${clip.id}/thumb`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageId: cur.cand.id }),
+        });
+        const d = await res.json().catch(() => null);
+        if (res.ok) {
+          setThumbs((p) => {
+            const n = { ...p };
+            delete n[clip.id];
+            return n;
+          });
+          setThumbV((p) => ({ ...p, [clip.id]: Date.now() }));
+          addToast(d?.youtube === "updated" ? t("clips.thumbAppliedYt") : t("clips.thumbApplied"), "success");
+          if (d?.youtube && d.youtube !== "updated") {
+            addToast(t("clips.thumbYtNote", { why: String(d.youtube) }), "error");
+          }
+          load();
+        } else {
+          setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], applying: false } }));
+          addToast(d?.error ?? t("clips.thumbFailed"), "error");
+        }
+      } catch {
+        setThumbs((p) => ({ ...p, [clip.id]: { ...p[clip.id], applying: false } }));
+        addToast(t("clips.networkError"), "error");
+      }
+    },
+    [thumbs, addToast, t, load]
+  );
+
   // The GPU master queue: works from ANY device — the job waits for the
-  // studio laptop's master-agent, which runs the actual GPU pass.
-  const [masterJobs, setMasterJobs] = useState<Record<string, { status: string; busy?: boolean }>>({});
+  // studio laptop's master-agent, which runs the actual GPU pass. Where the
+  // job stands comes from the server with every refresh of the list (it used
+  // to live in this tab's memory only: gone on reload, never "done", never
+  // "failed").
+  const [masterBusy, setMasterBusy] = useState<Record<string, boolean>>({});
   const [reviewClip, setReviewClip] = useState<ClipRow | null>(null);
   // YouTube cloud-saves: the video sits PRIVATE on the channel (visible only
   // to the owner in YouTube Studio); publishing later is a one-call flip.
-  const [ytSaves, setYtSaves] = useState<Record<string, { id: string; externalId: string }>>({});
   const [ytBusy, setYtBusy] = useState<Record<string, boolean>>({});
   const ytSave = useCallback(
     async (clip: ClipRow, action?: "publish") => {
+      if (ytBusy[clip.id]) return;
+      // Already public on the channel: another save is another copy there.
+      if (!action && ytLive[clip.id] && !window.confirm(t("clips.ytAgainConfirm"))) return;
+      // Going public is not undone by a second click — ask once.
+      if (action === "publish" && !window.confirm(t("clips.ytPublishConfirm", { title: clip.title }))) return;
       setYtBusy((p) => ({ ...p, [clip.id]: true }));
-      const res = await fetch(`/api/clips/${clip.id}/yt-save`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(action ? { action } : {}),
-      });
-      const d = await res.json().catch(() => null);
-      setYtBusy((p) => ({ ...p, [clip.id]: false }));
-      if (!res.ok) {
-        addToast(d?.error ?? t("clips.ytSaveFailed"), "error");
-        return;
-      }
-      if (action === "publish") {
-        setYtSaves((p) => {
-          const n = { ...p };
-          delete n[clip.id];
-          return n;
+      if (!action) addToast(t("clips.ytUploading"));
+      try {
+        const res = await fetch(`/api/clips/${clip.id}/yt-save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(action ? { action } : {}),
         });
-        addToast(t("clips.ytPublished"), "success");
-      } else {
-        setYtSaves((p) => ({
-          ...p,
-          [clip.id]: { id: d.post.id as string, externalId: d.post.externalId as string },
-        }));
-        addToast(t("clips.ytSaved"), "success");
+        const d = await res.json().catch(() => null);
+        if (!res.ok) {
+          const toSettings =
+            onNavigate && (d?.code === "not_connected" || d?.code === "permission" || d?.code === "auth")
+              ? { label: t("clips.openSettings"), run: onNavigate }
+              : undefined;
+          addToast(d?.error ?? t("clips.ytSaveFailed"), "error", toSettings);
+          // The saved copy turned out to be gone, or an upload is under way:
+          // show what the server knows.
+          if (d?.code === "save_gone" || d?.code === "uploading") load();
+          return;
+        }
+        if (action === "publish") {
+          setYtSaves((p) => {
+            const n = { ...p };
+            delete n[clip.id];
+            return n;
+          });
+          if (d?.post?.externalId) {
+            setYtLive((p) => ({
+              ...p,
+              [clip.id]: { externalId: d.post.externalId as string },
+            }));
+          }
+          addToast(d?.canceledScheduled ? t("clips.ytPublishedCanceled") : t("clips.ytPublished"), "success");
+          load();
+        } else {
+          setYtSaves((p) => ({
+            ...p,
+            [clip.id]: { id: d.post.id as string, externalId: d.post.externalId as string },
+          }));
+          addToast(t("clips.ytSaved"), "success");
+          // The video is saved; a thumbnail or caption track that did not
+          // attach is said plainly rather than swallowed.
+          for (const note of (d?.notes as string[] | undefined) ?? []) addToast(note, "error");
+        }
+      } catch {
+        // The request died, not necessarily the upload: the server may still
+        // be sending the film. A second click is refused there while it is.
+        addToast(t("clips.ytNetwork"), "error");
+        load();
+      } finally {
+        setYtBusy((p) => ({ ...p, [clip.id]: false }));
       }
     },
-    [addToast, t]
+    [ytBusy, ytLive, onNavigate, addToast, t, load]
   );
   // Shared per-clip YouTube cloud-save controls (used by every ready row).
   const ytControls = (clip: ClipRow) =>
@@ -1055,6 +1460,7 @@ export default function ClipsTab({
           onClick={() => ytSave(clip, "publish")}
           disabled={ytBusy[clip.id]}
           title={t("clips.ytPublishTip")}
+          data-yt="publish"
           className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
         >
           {ytBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
@@ -1062,42 +1468,411 @@ export default function ClipsTab({
         </button>
       </>
     ) : (
-      <button
-        onClick={() => ytSave(clip)}
-        disabled={ytBusy[clip.id]}
-        title={t("clips.ytSaveTip")}
-        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-      >
-        {ytBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CloudUpload className="w-3.5 h-3.5" />}
-        {t("clips.ytSave")}
-      </button>
+      <>
+        {ytLive[clip.id] && (
+          <a
+            href={`https://www.youtube.com/watch?v=${ytLive[clip.id].externalId}`}
+            target="_blank"
+            rel="noreferrer"
+            title={t("clips.ytLiveTip")}
+            data-yt="live"
+            className="px-3 py-2 rounded-lg bg-cyber-dark border border-neon-green/40 text-xs text-neon-green hover:border-neon-green transition-colors flex items-center gap-1.5"
+          >
+            <Check className="w-3.5 h-3.5" /> {t("clips.ytLive")}
+          </a>
+        )}
+        <button
+          onClick={() => ytSave(clip)}
+          disabled={ytBusy[clip.id]}
+          title={t("clips.ytSaveTip")}
+          data-yt="save"
+          className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+        >
+          {ytBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CloudUpload className="w-3.5 h-3.5" />}
+          {ytBusy[clip.id] ? t("clips.ytBusy") : ytLive[clip.id] ? t("clips.ytSaveAgain") : t("clips.ytSave")}
+        </button>
+      </>
     );
-  const queueMaster = useCallback(async (clip: ClipRow) => {
-    setMasterJobs((p) => ({ ...p, [clip.id]: { ...(p[clip.id] ?? { status: "" }), busy: true } }));
-    const res = await fetch(`/api/clips/${clip.id}/master`, { method: "POST" });
-    const d = await res.json().catch(() => null);
-    setMasterJobs((p) => ({
-      ...p,
-      [clip.id]: { status: res.ok && d?.job ? (d.job.status as string) : "error", busy: false },
-    }));
-  }, []);
-  const genThumb = useCallback(
+
+  const queueMaster = useCallback(
     async (clip: ClipRow) => {
-      setThumbs((p) => ({ ...p, [clip.id]: { busy: true } }));
-      const res = await fetch("/api/images", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: clip.title, topic: clip.reason || clip.title }),
-      });
-      const d = await res.json().catch(() => null);
-      if (res.ok && d?.id) {
-        setThumbs((p) => ({ ...p, [clip.id]: { id: d.id, busy: false } }));
-      } else {
-        setThumbs((p) => ({ ...p, [clip.id]: { busy: false } }));
-        addToast(d?.error ?? t("clips.thumbFailed"), "error");
+      if (masterBusy[clip.id]) return;
+      setMasterBusy((p) => ({ ...p, [clip.id]: true }));
+      try {
+        const res = await fetch(`/api/clips/${clip.id}/master`, { method: "POST" });
+        const d = await res.json().catch(() => null);
+        if (res.ok && d?.job) {
+          addToast(t("clips.masterQueued"));
+          load();
+        } else {
+          addToast(d?.error ?? t("clips.masterFailed"), "error");
+        }
+      } catch {
+        addToast(t("clips.networkError"), "error");
+      } finally {
+        setMasterBusy((p) => ({ ...p, [clip.id]: false }));
       }
     },
-    [addToast, t]
+    [masterBusy, addToast, t, load]
+  );
+
+  const cancelSchedule = useCallback(
+    async (clip: ClipRow) => {
+      const post = schedPosts[clip.id];
+      if (!post || schedBusy[clip.id]) return;
+      setSchedBusy((p) => ({ ...p, [clip.id]: true }));
+      try {
+        const res = await fetch(`/api/schedule/${post.id}?action=cancel`, { method: "POST" });
+        if (res.ok) {
+          setSchedPosts((p) => {
+            const n = { ...p };
+            delete n[clip.id];
+            return n;
+          });
+          setSchedAt((p) => {
+            const n = { ...p };
+            delete n[clip.id];
+            return n;
+          });
+          addToast(t("clips.schedCanceled"));
+        } else {
+          addToast(t("clips.scheduleFailed"), "error");
+          load();
+        }
+      } catch {
+        addToast(t("clips.networkError"), "error");
+      } finally {
+        setSchedBusy((p) => ({ ...p, [clip.id]: false }));
+      }
+    },
+    [schedPosts, schedBusy, addToast, t, load]
+  );
+
+  // ---- The pieces every finished video's card is built from. ----------------
+
+  const fmtWhen = (iso: string) =>
+    new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
+  const quiet =
+    "px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5";
+
+  /** The film itself. The address carries the film file's own version stamp,
+   *  so a re-cut or a finished GPU master shows up instead of the old copy. */
+  const filmPreview = (clip: ClipRow, wide: boolean) => (
+    <video
+      key={`${clip.id}-${clip.fileV ?? 0}`}
+      src={`/api/clips/${clip.id}/file?v=${clip.fileV ?? 0}`}
+      poster={
+        clip.thumbPath ? `/api/clips/${clip.id}/thumb?v=${thumbV[clip.id] ?? 0}-${clip.fileV ?? 0}` : undefined
+      }
+      controls
+      preload="metadata"
+      className={`w-full rounded-lg border border-cyber-border bg-black ${
+        wide ? "max-w-[480px] aspect-video" : "max-w-[240px] aspect-[9/16]"
+      }`}
+    />
+  );
+
+  const downloadLink = (clip: ClipRow) => (
+    <a
+      href={`/api/clips/${clip.id}/file?download=1`}
+      data-act="download"
+      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground transition-colors flex items-center gap-1.5"
+    >
+      <Download className="w-3.5 h-3.5" /> {t("clips.download")}
+    </a>
+  );
+
+  const scheduleControls = (clip: ClipRow) => (
+    <>
+      {clip.kind === "ambient" ? (
+        /* Long-form goes to YouTube only (Shorts/TikTok caps are minutes, not
+           hours) — uploaded without #Shorts. */
+        <span className="px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-cyber-muted">
+          YouTube
+        </span>
+      ) : (
+        <select
+          value={cardPlatform(clip)}
+          onChange={(e) => setSchedPlatform((prev) => ({ ...prev, [clip.id]: e.target.value }))}
+          aria-label={t("clips.schedPlatformLabel")}
+          data-act="platform"
+          className="px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-neon-purple/50"
+        >
+          {CARD_PLATFORMS.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+      )}
+      <SchedTimeField
+        value={
+          schedAt[clip.id] ??
+          (schedPosts[clip.id] ? toLocalInput(new Date(schedPosts[clip.id].scheduledAt)) : defaultAt)
+        }
+        onChange={(v) => setSchedAt((prev) => ({ ...prev, [clip.id]: v }))}
+      />
+      {publishingNow[clip.id] ? (
+        <button disabled data-act="publishing" className={quiet}>
+          <Loader2 className="w-3.5 h-3.5 animate-spin" /> {t("clips.publishingBtn")}
+        </button>
+      ) : !schedPosts[clip.id] ? (
+        <button
+          onClick={() => schedule(clip)}
+          disabled={schedBusy[clip.id]}
+          data-act="schedule"
+          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-1.5"
+        >
+          {schedBusy[clip.id] ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Calendar className="w-3.5 h-3.5" />}{" "}
+          {t("clips.schedule")}
+        </button>
+      ) : hasPendingChange(clip.id) ? (
+        /* Appears the moment the time or platform is edited. */
+        <button
+          onClick={() => schedule(clip)}
+          disabled={schedBusy[clip.id]}
+          data-act="apply-time"
+          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium ring-2 ring-neon-purple/60 animate-pulse hover:animate-none hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
+        >
+          <Check className="w-3.5 h-3.5" /> {t("clips.apply")}
+        </button>
+      ) : (
+        <button
+          onClick={() => cancelSchedule(clip)}
+          disabled={schedBusy[clip.id]}
+          data-act="cancel-schedule"
+          className={quiet}
+        >
+          <X className="w-3.5 h-3.5" /> {t("clips.schedCancel")}
+        </button>
+      )}
+    </>
+  );
+
+  /** What is planned for this video, and what became of the last post. */
+  const scheduleStatus = (clip: ClipRow) => {
+    const post = schedPosts[clip.id];
+    const last = lastPosts[clip.id];
+    const platform = cardPlatform(clip);
+    return (
+      <>
+        {publishingNow[clip.id] && (
+          <p className="text-[11px] text-electric-blue" data-sched="publishing">
+            {t("clips.publishingNow", { p: publishingNow[clip.id] })}
+          </p>
+        )}
+        {post && (
+          <p className="text-[11px] text-success" data-sched="pending">
+            {t("clips.scheduledFor", { when: fmtWhen(post.scheduledAt), p: post.platform })}
+          </p>
+        )}
+        {!post && !publishingNow[clip.id] && last?.status === "published" && (
+          <p className="text-[11px] text-cyber-muted" data-sched="published">
+            {t("clips.lastPublished", { when: fmtWhen(last.when), p: last.platform })}
+            {last.platform === "YouTube" && last.externalId && (
+              <>
+                {" · "}
+                <a
+                  href={`https://www.youtube.com/watch?v=${last.externalId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-foreground"
+                >
+                  {t("clips.openOnYoutube")}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        {!post && !publishingNow[clip.id] && last?.status === "failed" && (
+          <p className="text-[11px] text-danger" data-sched="failed">
+            {t("clips.lastFailed", { when: fmtWhen(last.when), p: last.platform })} {last.note ?? ""}
+          </p>
+        )}
+        {connections && !isConnected(connections, platform) && (
+          <p className="text-[11px] text-warning flex flex-wrap items-center gap-1.5" data-sched="not-connected">
+            {t("clips.notConnectedNote", { p: platform })}
+            <button onClick={() => onNavigate?.()} className="underline hover:text-foreground transition-colors">
+              {t("sched.connectNow")}
+            </button>
+          </p>
+        )}
+      </>
+    );
+  };
+
+  const thumbButton = (clip: ClipRow) => (
+    <button
+      onClick={() => genThumb(clip)}
+      disabled={thumbs[clip.id]?.busy || thumbs[clip.id]?.applying}
+      title={t("clips.thumbTip")}
+      data-act="thumbnail"
+      className={quiet}
+    >
+      {thumbs[clip.id]?.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+      {t("clips.thumb")}
+    </button>
+  );
+
+  /** The candidate just made: look at it, then use it, try another, keep the
+   *  file, or drop it. Nothing about the video changes until "Use". */
+  const thumbPanel = (clip: ClipRow) => {
+    const cur = thumbs[clip.id];
+    if (!cur?.cand) return null;
+    return (
+      <div className="space-y-2 max-w-[360px]" data-thumb-panel={clip.id}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/api/images/${cur.cand.id}`}
+          alt=""
+          // Purged on the server since it was made: nothing left to show.
+          onError={() => dropThumb(clip)}
+          className="w-full rounded-lg border border-cyber-border"
+        />
+        <p className="text-[11px] text-cyber-muted">
+          {t(cur.cand.kind === "keyart" ? "clips.thumbCandKeyart" : "clips.thumbCandAi")}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => applyThumb(clip)}
+            disabled={cur.applying || cur.busy}
+            data-act="thumb-use"
+            className="px-3 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
+          >
+            {cur.applying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+            {t("clips.thumbUse")}
+          </button>
+          <button
+            onClick={() => genThumb(clip, true)}
+            disabled={cur.applying || cur.busy}
+            data-act="thumb-another"
+            className={quiet}
+          >
+            {cur.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+            {t("clips.thumbAnother")}
+          </button>
+          <a href={`/api/images/${cur.cand.id}?download=1`} data-act="thumb-download" className={quiet}>
+            <Download className="w-3.5 h-3.5" /> {t("clips.thumbDownload")}
+          </a>
+          <button onClick={() => dropThumb(clip)} disabled={cur.applying || cur.busy} data-act="thumb-discard" className={quiet}>
+            <X className="w-3.5 h-3.5" /> {t("clips.thumbDiscard")}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const masterButton = (clip: ClipRow) => {
+    const m = clip.master;
+    const waiting = m?.status === "queued";
+    const running = m?.status === "running";
+    const label = waiting
+      ? t("clips.masterWaiting")
+      : running
+        ? t("clips.masterRunning")
+        : m?.status === "failed"
+          ? t("clips.masterRetry")
+          : m?.status === "done"
+            ? m.stale
+              ? t("clips.masterStale")
+              : t("clips.masterDone")
+            : t("clips.masterGo");
+    return (
+      <button
+        onClick={() => queueMaster(clip)}
+        disabled={masterBusy[clip.id] || waiting || running}
+        title={
+          m?.status === "done" && !m.stale
+            ? t("clips.masterTipDone", { when: fmtWhen(m.updatedAt) })
+            : t("clips.masterTipGo")
+        }
+        data-act="master"
+        data-master={m ? (m.status === "done" && m.stale ? "stale" : m.status) : "none"}
+        className={`${quiet} ${m?.status === "done" && !m.stale ? "!text-neon-green !border-neon-green/40" : ""} ${
+          m?.status === "failed" || (m?.status === "done" && m.stale) ? "!text-warning !border-warning/40" : ""
+        }`}
+      >
+        {masterBusy[clip.id] || running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Cpu className="w-3.5 h-3.5" />}
+        {label}
+      </button>
+    );
+  };
+
+  /** One line under the card whenever the master needs explaining. */
+  const masterNote = (clip: ClipRow) => {
+    const m = clip.master;
+    if (!m) return null;
+    const text =
+      m.status === "queued"
+        ? t("clips.masterNoteQueued", { when: fmtWhen(m.updatedAt) })
+        : m.status === "running"
+          ? t("clips.masterNoteRunning", { when: fmtWhen(m.updatedAt) })
+          : m.status === "failed"
+            ? t("clips.masterNoteFailed", { why: m.note ? ` (${m.note.slice(0, 140)})` : "" })
+            : m.status === "done" && m.stale
+              ? t("clips.masterNoteStale")
+              : null;
+    if (!text) return null;
+    return (
+      <p
+        className={`text-[11px] ${m.status === "failed" || m.status === "done" ? "text-warning" : "text-cyber-muted"}`}
+        data-master-note={m.status}
+      >
+        {text}
+      </p>
+    );
+  };
+
+  const framesButton = (clip: ClipRow) => (
+    <button
+      onClick={() => setReviewClip(clip)}
+      title="Review every painted frame — and fix any of them"
+      data-act="frames"
+      className={quiet}
+    >
+      <Film className="w-3.5 h-3.5" /> Frames
+    </button>
+  );
+
+  /** One-click dub: same video, another language. The language menu and its
+   *  button sit together — they are one control. */
+  const dubControls = (clip: ClipRow) => (
+    <span className="inline-flex items-stretch">
+      <select
+        value={dubSel[clip.id] ?? ""}
+        onChange={(e) => setDubSel((prev) => ({ ...prev, [clip.id]: e.target.value }))}
+        title={t("clips.dubTitle")}
+        aria-label={t("clips.dubTitle")}
+        data-act="dub-lang"
+        className="px-2.5 py-2 bg-cyber-dark border border-cyber-border border-r-0 rounded-l-lg text-xs text-foreground focus:outline-none focus:border-neon-purple/50"
+      >
+        <option value="">{`${LANG_NAMES[clip.lang || "en"] ?? clip.lang} — ${t("clips.original")}`}</option>
+        {DUB_LANGS.filter(([code]) => code !== (clip.lang || "en")).map(([code, label]) => (
+          <option key={code} value={code}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <button
+        onClick={() => dub(clip)}
+        disabled={dubBusy === clip.id}
+        // Never dead: without a language it says what to do first.
+        title={dubSel[clip.id] ? t("clips.dubTitle") : t("clips.dubPickFirst")}
+        data-act="dub"
+        className={`px-3 py-2 rounded-r-lg bg-cyber-dark border border-cyber-border text-xs hover:text-foreground hover:border-neon-purple/50 transition-colors disabled:opacity-50 flex items-center gap-1.5 ${
+          dubSel[clip.id] ? "text-foreground" : "text-cyber-muted"
+        }`}
+      >
+        {dubBusy === clip.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
+        {t("clips.dub")}
+      </button>
+    </span>
   );
 
   return (
@@ -1354,144 +2129,19 @@ export default function ClipsTab({
                   )}
                 </div>
               ) : clip.status === "ready" ? (
-                <div className="space-y-3">
-                  <video
-                    src={`/api/clips/${clip.id}/file`}
-                    controls
-                    preload="metadata"
-                    className="w-full max-w-[240px] rounded-lg border border-cyber-border aspect-[9/16] bg-black"
-                  />
+                <div className="space-y-3" data-card={clip.id}>
+                  {filmPreview(clip, false)}
                   <div className="flex flex-wrap items-end gap-2">
-                    <a
-                      href={`/api/clips/${clip.id}/file?download=1`}
-                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground transition-colors flex items-center gap-1.5"
-                    >
-                      <Download className="w-3.5 h-3.5" /> {t("clips.download")}
-                    </a>
-                    <select
-                      value={
-                        schedPlatform[clip.id] ??
-                        schedPosts[clip.id]?.platform ??
-                        lastPlatform("YouTube")
-                      }
-                      onChange={(e) =>
-                        setSchedPlatform((prev) => ({ ...prev, [clip.id]: e.target.value }))
-                      }
-                      className="px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-neon-purple/50"
-                    >
-                      {["YouTube", "TikTok"].map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
-                    <SchedTimeField
-                      value={
-                        schedAt[clip.id] ??
-                        (schedPosts[clip.id]
-                          ? toLocalInput(new Date(schedPosts[clip.id].scheduledAt))
-                          : defaultAt)
-                      }
-                      onChange={(v) => setSchedAt((prev) => ({ ...prev, [clip.id]: v }))}
-                    />
-                    {!schedPosts[clip.id] ? (
-                      <button
-                        onClick={() => schedule(clip)}
-                        className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5"
-                      >
-                        <Calendar className="w-3.5 h-3.5" /> {t("clips.schedule")}
-                      </button>
-                    ) : hasPendingChange(clip.id) ? (
-                      /* Appears the moment the time or platform is edited. */
-                      <button
-                        onClick={() => schedule(clip)}
-                        className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium ring-2 ring-neon-purple/60 animate-pulse hover:animate-none hover:opacity-90 flex items-center gap-1.5"
-                      >
-                        <Check className="w-3.5 h-3.5" /> {t("clips.apply")}
-                      </button>
-                    ) : null}
-                    <button
-                      onClick={() => genThumb(clip)}
-                      disabled={thumbs[clip.id]?.busy}
-                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                    >
-                      {thumbs[clip.id]?.busy ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Sparkles className="w-3.5 h-3.5" />
-                      )}
-                      {t("clips.thumb")}
-                    </button>
-                    <button
-                      onClick={() => queueMaster(clip)}
-                      disabled={masterJobs[clip.id]?.busy || masterJobs[clip.id]?.status === "queued"}
-                      title="Queue the GPU master pass — runs when the studio laptop is online"
-                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                    >
-                      {masterJobs[clip.id]?.busy ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Cpu className="w-3.5 h-3.5" />
-                      )}
-                      {masterJobs[clip.id]?.status === "queued"
-                        ? "Master queued"
-                        : masterJobs[clip.id]?.status === "error"
-                          ? "Retry master"
-                          : "GPU master"}
-                    </button>
-                    <button
-                      onClick={() => setReviewClip(clip)}
-                      title="Review every painted frame — and fix any of them"
-                      className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors flex items-center gap-1.5"
-                    >
-                      <Film className="w-3.5 h-3.5" /> Frames
-                    </button>
+                    {downloadLink(clip)}
+                    {scheduleControls(clip)}
+                    {thumbButton(clip)}
+                    {Boolean(clip.hasPlan) && masterButton(clip)}
+                    {Boolean(clip.hasPlan) && framesButton(clip)}
                     {ytControls(clip)}
                   </div>
-                  {schedPosts[clip.id] && (
-                    <p className="text-[11px] text-success">
-                      {t("clips.scheduledFor", {
-                        when: new Date(schedPosts[clip.id].scheduledAt).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "numeric",
-                          minute: "2-digit",
-                        }),
-                        p: schedPosts[clip.id].platform,
-                      })}
-                    </p>
-                  )}
-                  {thumbs[clip.id]?.id && (
-                    <div className="space-y-1.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/api/images/${thumbs[clip.id].id}`}
-                        alt=""
-                        className="w-full max-w-[320px] rounded-lg border border-cyber-border"
-                      />
-                      <a
-                        href={`/api/images/${thumbs[clip.id].id}`}
-                        download={`thumbnail-${clip.id}.png`}
-                        className="text-xs text-electric-blue hover:underline inline-flex items-center gap-1"
-                      >
-                        <Download className="w-3 h-3" /> {t("clips.thumbDownload")}
-                      </a>
-                    </div>
-                  )}
-                  {connections &&
-                    !isConnected(connections, schedPlatform[clip.id] ?? lastPlatform("YouTube")) && (
-                      <p className="text-[11px] text-warning flex flex-wrap items-center gap-1.5">
-                        {t("sched.demoNote", {
-                          platform: schedPlatform[clip.id] ?? lastPlatform("YouTube"),
-                        })}
-                        <button
-                          onClick={() => onNavigate?.()}
-                          className="underline hover:text-foreground transition-colors"
-                        >
-                          {t("sched.connectNow")}
-                        </button>
-                      </p>
-                    )}
+                  {scheduleStatus(clip)}
+                  {masterNote(clip)}
+                  {thumbPanel(clip)}
                 </div>
               ) : (
                 <p className="text-xs text-electric-blue flex flex-wrap items-center gap-1.5">
@@ -1533,118 +2183,20 @@ export default function ClipsTab({
                   </button>
                 </div>
                 {clip.status === "ready" ? (
-                  <div className="space-y-3">
-                    <video
-                      key={`${clip.id}-${vidBust}`}
-                      src={`/api/clips/${clip.id}/file${vidBust ? `?v=${vidBust}` : ""}`}
-                      poster={clip.thumbPath ? `/api/clips/${clip.id}/thumb?v=${vidBust}` : undefined}
-                      controls
-                      preload="metadata"
-                      className="w-full max-w-[240px] rounded-lg border border-cyber-border aspect-[9/16] bg-black"
-                    />
+                  <div className="space-y-3" data-card={clip.id}>
+                    {filmPreview(clip, clip.orient === "landscape")}
                     <div className="flex flex-wrap items-end gap-2">
-                      <a
-                        href={`/api/clips/${clip.id}/file?download=1`}
-                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground transition-colors flex items-center gap-1.5"
-                      >
-                        <Download className="w-3.5 h-3.5" /> {t("clips.download")}
-                      </a>
-                      <select
-                        value={
-                          schedPlatform[clip.id] ??
-                          schedPosts[clip.id]?.platform ??
-                          lastPlatform("YouTube")
-                        }
-                        onChange={(e) =>
-                          setSchedPlatform((prev) => ({ ...prev, [clip.id]: e.target.value }))
-                        }
-                        className="px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-neon-purple/50"
-                      >
-                        {["YouTube", "TikTok"].map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-                      <SchedTimeField
-                        value={
-                          schedAt[clip.id] ??
-                          (schedPosts[clip.id]
-                            ? toLocalInput(new Date(schedPosts[clip.id].scheduledAt))
-                            : defaultAt)
-                        }
-                        onChange={(v) => setSchedAt((prev) => ({ ...prev, [clip.id]: v }))}
-                      />
-                      {!schedPosts[clip.id] ? (
-                        <button
-                          onClick={() => schedule(clip)}
-                          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5"
-                        >
-                          <Calendar className="w-3.5 h-3.5" /> {t("clips.schedule")}
-                        </button>
-                      ) : hasPendingChange(clip.id) ? (
-                        /* Appears the moment the time or platform is edited. */
-                        <button
-                          onClick={() => schedule(clip)}
-                          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium ring-2 ring-neon-purple/60 animate-pulse hover:animate-none hover:opacity-90 flex items-center gap-1.5"
-                        >
-                          <Check className="w-3.5 h-3.5" /> {t("clips.apply")}
-                        </button>
-                      ) : null}
-                      <button
-                        onClick={() => genThumb(clip)}
-                        disabled={thumbs[clip.id]?.busy}
-                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                      >
-                        {thumbs[clip.id]?.busy ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="w-3.5 h-3.5" />
-                        )}
-                        {t("clips.thumb")}
-                      </button>
-                      <button
-                        onClick={() => queueMaster(clip)}
-                        disabled={masterJobs[clip.id]?.busy || masterJobs[clip.id]?.status === "queued"}
-                        title="Queue the GPU master pass — runs when the studio laptop is online"
-                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                      >
-                        {masterJobs[clip.id]?.busy ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Cpu className="w-3.5 h-3.5" />
-                        )}
-                        {masterJobs[clip.id]?.status === "queued"
-                          ? "Master queued"
-                          : masterJobs[clip.id]?.status === "error"
-                            ? "Retry master"
-                            : "GPU master"}
-                      </button>
-                      <button
-                        onClick={() => setReviewClip(clip)}
-                        title="Review every painted frame — and fix any of them"
-                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-electric-blue/50 transition-colors flex items-center gap-1.5"
-                      >
-                        <Film className="w-3.5 h-3.5" /> Frames
-                      </button>
+                      {downloadLink(clip)}
+                      {scheduleControls(clip)}
+                      {thumbButton(clip)}
+                      {Boolean(clip.hasPlan) && masterButton(clip)}
+                      {Boolean(clip.hasPlan) && framesButton(clip)}
                       {ytControls(clip)}
-                      {/* One-click dub: same video, another language. */}
-                      <select
-                        value={dubSel[clip.id] ?? ""}
-                        onChange={(e) => setDubSel((prev) => ({ ...prev, [clip.id]: e.target.value }))}
-                        title={t("clips.dubTitle")}
-                        className="px-2.5 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-neon-purple/50"
-                      >
-                        <option value="">{`${LANG_NAMES[clip.lang || "en"] ?? clip.lang} — ${t("clips.original")}`}</option>
-                        {DUB_LANGS.filter(([code]) => code !== (clip.lang || "en")).map(([code, label]) => (
-                          <option key={code} value={code}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
+                      {dubControls(clip)}
                       {Boolean(clip.hasPlan) && (
                         <button
                           onClick={() => setEditorFor(clip.id)}
+                          data-act="edit-scenes"
                           className="px-3 py-2 rounded-lg bg-cyber-dark border border-fuchsia-500/40 text-xs text-fuchsia-300 hover:bg-fuchsia-500/10 transition-colors flex items-center gap-1.5"
                         >
                           <Film className="w-3.5 h-3.5" /> {t("ed.open")}
@@ -1653,43 +2205,16 @@ export default function ClipsTab({
                       {Boolean(clip.hasPlan) && (
                         <button
                           onClick={() => setCutFor({ id: clip.id, title: clip.title })}
+                          data-act="cutting-room"
                           className="px-3 py-2 rounded-lg bg-cyber-dark border border-neon-purple/40 text-xs text-neon-purple hover:bg-neon-purple/10 transition-colors flex items-center gap-1.5"
                         >
                           <Scissors className="w-3.5 h-3.5" /> {t("cut.open")}
                         </button>
                       )}
-                      <button
-                        onClick={() => dub(clip)}
-                        disabled={dubBusy === clip.id || !dubSel[clip.id]}
-                        className="px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground hover:border-neon-purple/50 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-                      >
-                        {dubBusy === clip.id ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Globe className="w-3.5 h-3.5" />
-                        )}
-                        {t("clips.dub")}
-                      </button>
                     </div>
-                    {schedPosts[clip.id] && (
-                      <p className="text-[11px] text-success">
-                        {t("clips.scheduledFor", {
-                          when: new Date(schedPosts[clip.id].scheduledAt).toLocaleString(
-                            undefined,
-                            { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
-                          ),
-                          p: schedPosts[clip.id].platform,
-                        })}
-                      </p>
-                    )}
-                    {thumbs[clip.id]?.id && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={`/api/images/${thumbs[clip.id].id}`}
-                        alt=""
-                        className="w-full max-w-[320px] rounded-lg border border-cyber-border"
-                      />
-                    )}
+                    {scheduleStatus(clip)}
+                    {masterNote(clip)}
+                    {thumbPanel(clip)}
                   </div>
                 ) : clip.status === "failed" ? (
                   <div className="flex flex-wrap items-center gap-2">
@@ -1723,18 +2248,21 @@ export default function ClipsTab({
         <CuttingRoom
           clipId={cutFor.id}
           title={cutFor.title}
-          onClose={() => setCutFor(null)}
+          onClose={() => {
+            setCutFor(null);
+            load();
+          }}
           onEdited={load}
         />
       )}
       {editorFor && (
         <SceneEditor
           clipId={editorFor}
-          onClose={() => setEditorFor(null)}
-          onEdited={() => {
-            setVidBust((v) => v + 1);
+          onClose={() => {
+            setEditorFor(null);
             load();
           }}
+          onEdited={load}
         />
       )}
 
@@ -1806,61 +2334,13 @@ export default function ClipsTab({
                   </button>
                 </div>
                 {clip.status === "ready" ? (
-                  <div className="space-y-3">
-                    <video
-                      src={`/api/clips/${clip.id}/file`}
-                      controls
-                      preload="metadata"
-                      className="w-full max-w-[480px] rounded-lg border border-cyber-border aspect-video bg-black"
-                    />
+                  <div className="space-y-3" data-card={clip.id}>
+                    {filmPreview(clip, true)}
                     <div className="flex flex-wrap items-end gap-2">
-                      <a
-                        href={`/api/clips/${clip.id}/file?download=1`}
-                        className="inline-flex px-3 py-2 rounded-lg bg-cyber-dark border border-cyber-border text-xs text-cyber-muted hover:text-foreground transition-colors items-center gap-1.5"
-                      >
-                        <Download className="w-3.5 h-3.5" /> {t("clips.download")}
-                      </a>
-                      {/* Long-form goes to YouTube only (Shorts/TikTok caps
-                          are minutes, not hours) — uploaded without #Shorts. */}
-                      <span className="px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-cyber-muted">
-                        YouTube
-                      </span>
-                      <SchedTimeField
-                        value={
-                          schedAt[clip.id] ??
-                          (schedPosts[clip.id]
-                            ? toLocalInput(new Date(schedPosts[clip.id].scheduledAt))
-                            : defaultAt)
-                        }
-                        onChange={(v) => setSchedAt((prev) => ({ ...prev, [clip.id]: v }))}
-                      />
-                      {!schedPosts[clip.id] ? (
-                        <button
-                          onClick={() => schedule(clip)}
-                          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium hover:opacity-90 transition-opacity flex items-center gap-1.5"
-                        >
-                          <Calendar className="w-3.5 h-3.5" /> {t("clips.schedule")}
-                        </button>
-                      ) : hasPendingChange(clip.id) ? (
-                        <button
-                          onClick={() => schedule(clip)}
-                          className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium ring-2 ring-neon-purple/60 animate-pulse hover:animate-none hover:opacity-90 flex items-center gap-1.5"
-                        >
-                          <Check className="w-3.5 h-3.5" /> {t("clips.apply")}
-                        </button>
-                      ) : null}
+                      {downloadLink(clip)}
+                      {scheduleControls(clip)}
                     </div>
-                    {schedPosts[clip.id] && (
-                      <p className="text-[11px] text-success">
-                        {t("clips.scheduledFor", {
-                          when: new Date(schedPosts[clip.id].scheduledAt).toLocaleString(
-                            undefined,
-                            { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
-                          ),
-                          p: schedPosts[clip.id].platform,
-                        })}
-                      </p>
-                    )}
+                    {scheduleStatus(clip)}
                   </div>
                 ) : clip.status === "failed" ? (
                   <span className="text-[11px] text-danger">{clip.error}</span>
@@ -1889,8 +2369,11 @@ export default function ClipsTab({
                 c.title === reviewClip.title &&
                 (c.status === "ready" || c.status === "failed")
             )
-            .map((c) => ({ id: c.id }))}
-          onClose={() => setReviewClip(null)}
+            .map((c) => ({ id: c.id, createdAt: c.createdAt }))}
+          onClose={() => {
+            setReviewClip(null);
+            load();
+          }}
         />
       )}
 
