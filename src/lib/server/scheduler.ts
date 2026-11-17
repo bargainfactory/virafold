@@ -612,6 +612,11 @@ export function startScheduler(): void {
   } catch {
     /* table may not exist yet on very first boot */
   }
+  // Photo videos interrupted by a restart resume (the worker only takes back
+  // jobs that have been "processing" for a while, never a live one).
+  import("./photo-video")
+    .then(({ requeueStuckPhotoVideos }) => requeueStuckPhotoVideos())
+    .catch((e) => console.error("[photo-video] requeue at boot failed", e));
   // A delivery interrupted by a restart is NOT repeated: whether the platform
   // got the video cannot be known from here, and repeating it blindly is how
   // a film ends up on a channel twice. It is closed as failed, and said.

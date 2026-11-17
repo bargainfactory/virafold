@@ -1,6 +1,6 @@
 # Virafold
 
-> Virafold (virafold.ai) is a creator business OS for faceless creators. It turns one long-form input — a transcript, script, podcast, or video — into a complete set of ready-to-post assets (short-form clip scripts for YouTube Shorts/TikTok/Instagram Reels, LinkedIn carousels, email newsletters, X threads), then schedules them on a content calendar, grows an owned email audience, and tracks revenue and brand deals. Tagline: "One idea, folded into everything."
+> Virafold (virafold.ai) is a creator business OS and a set of trustworthy photo tools (restoration, passport photos, family archives, photo-to-video, event galleries) for faceless creators. It turns one long-form input — a transcript, script, podcast, or video — into a complete set of ready-to-post assets (short-form clip scripts for YouTube Shorts/TikTok/Instagram Reels, LinkedIn carousels, email newsletters, X threads), then schedules them on a content calendar, grows an owned email audience, and tracks revenue and brand deals. Tagline: "One idea, folded into everything."
 
 ## What Virafold does
 
@@ -17,6 +17,53 @@
 - Website Content Score (free, ~1 minute, no signup) grades any website across content depth, headlines, discovery, AI findability, and repurposing potential; the $49 Complete Content Audit crawls up to 120 pages and returns written fixes — ready-to-paste page titles and meta descriptions, a complete llms.txt, per-page rewrites, and a 30-day plan — with one-click apply for WordPress sites and weekly Site Monitor re-scores with drop alerts on paid plans.
 - Animation Studio: type an idea or paste a script and get a finished vertical video in a chosen visual style — 2D cartoon (with a consistent recurring character), flat-vector animated explainer, cinematic, documentary, or a sleep-length ambient loop — narrated, captioned, and optionally AI-animated scene by scene.
 - Article-to-video for writers: paste an article URL (or text) and it becomes a narrated video with AI visuals and captions, plus threads, carousels, and newsletters.
+
+## Photo tools
+
+- Faithful photo restoration and professional headshots with a likeness guarantee: every result is compared with the original, face by face, and only delivered when it scores 90/100 or better; otherwise the credit is refunded. Signed fidelity record with each photo. First photo free with an account, then $9 per photo or packs of 10 ($49), 50 ($149) and 100 ($249): https://virafold.ai/restore
+- Passport and visa photos at home: take a selfie or upload a front-facing photo, choose the country and document, and get a photo cropped, sized and evenly lit to that country's official rules (head height, eye line, background, pixel size), plus a printable 4x6 sheet. Retakes are free; the download is $14.99. Requirements pages for each country: https://virafold.ai/passport-photo
+- Family archive batches: restore a whole album or shoebox at once, add captions (who, when, where), download everything as a ZIP with the untouched originals, and share a private read-only link with relatives: https://virafold.ai/family-archive
+- Photo to video: turn an old family photo into a short, gentle, likeness-checked video (no talking, nothing invented), or bring a new photo to life with natural motion. 1 credit per video: https://virafold.ai/photo-to-video
+- Event gallery for weddings, parties, conferences and races: the organiser uploads the photos; each guest takes a selfie and instantly sees the photos they are in. Face matching runs on the guest's own phone — the selfie is never uploaded. $29 per event, up to 1,000 photos, 90 days online: https://virafold.ai/event-gallery
+
+### Passport and visa photo requirements by country
+
+Exact size, head height, eye line, background and digital file rules, with the official source, for each document:
+
+- US passport photo requirements: https://virafold.ai/passport-photo/us-passport
+- US visa photo requirements: https://virafold.ai/passport-photo/us-visa
+- UK passport photo requirements: https://virafold.ai/passport-photo/uk-passport
+- Canada passport photo requirements: https://virafold.ai/passport-photo/canada-passport
+- Canada visa photo requirements: https://virafold.ai/passport-photo/canada-visa
+- Canada PR photo requirements: https://virafold.ai/passport-photo/canada-pr
+- Ireland passport photo requirements: https://virafold.ai/passport-photo/ireland-passport
+- Schengen visa photo requirements: https://virafold.ai/passport-photo/schengen-visa
+- Germany passport photo requirements: https://virafold.ai/passport-photo/germany-passport
+- Australia passport photo requirements: https://virafold.ai/passport-photo/australia-passport
+- New Zealand passport photo requirements: https://virafold.ai/passport-photo/new-zealand-passport
+- Mexico passport photo requirements: https://virafold.ai/passport-photo/mexico-passport
+- Brazil passport photo requirements: https://virafold.ai/passport-photo/brazil-passport
+- South Africa passport photo requirements: https://virafold.ai/passport-photo/south-africa-passport
+- Nigeria passport photo requirements: https://virafold.ai/passport-photo/nigeria-passport
+- Kenya passport photo requirements: https://virafold.ai/passport-photo/kenya-passport
+- Ghana passport photo requirements: https://virafold.ai/passport-photo/ghana-passport
+- India passport photo requirements: https://virafold.ai/passport-photo/india-passport
+- India e-visa photo requirements: https://virafold.ai/passport-photo/india-evisa
+- China visa photo requirements: https://virafold.ai/passport-photo/china-visa
+- Japan passport photo requirements: https://virafold.ai/passport-photo/japan-passport
+- Japan visa photo requirements: https://virafold.ai/passport-photo/japan-visa
+- South Korea passport photo requirements: https://virafold.ai/passport-photo/south-korea-passport
+- Philippines passport photo requirements: https://virafold.ai/passport-photo/philippines-passport
+- Pakistan passport photo requirements: https://virafold.ai/passport-photo/pakistan-passport
+- Vietnam e-visa photo requirements: https://virafold.ai/passport-photo/vietnam-evisa
+- Thailand visa photo requirements: https://virafold.ai/passport-photo/thailand-visa
+- Malaysia passport photo requirements: https://virafold.ai/passport-photo/malaysia-passport
+- Singapore passport photo requirements: https://virafold.ai/passport-photo/singapore-passport
+- UAE visa photo requirements: https://virafold.ai/passport-photo/uae-visa
+- Saudi Arabia visa photo requirements: https://virafold.ai/passport-photo/saudi-arabia-visa
+- Turkey passport photo requirements: https://virafold.ai/passport-photo/turkey-passport
+- Russia visa photo requirements: https://virafold.ai/passport-photo/russia-visa
+- Israel passport photo requirements: https://virafold.ai/passport-photo/israel-passport
 
 ## Who it is for
 

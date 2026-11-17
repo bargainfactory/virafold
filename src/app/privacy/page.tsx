@@ -20,6 +20,10 @@ const sections = [
     content: "Content you upload is processed by our AI pipeline to generate repurposed assets. Your original content and generated assets are stored securely and are only accessible by you and authorized team members. We do not use your content to train our AI models without explicit consent.",
   },
   {
+    title: "Photos, Faces & Retention",
+    content: "Photo tools process the images you choose to upload. Restorations and headshots stay in your account with your untouched originals until you ask us to delete them. Passport and visa photo orders are deleted 7 days after creation if unpaid and 30 days after purchase. Photo-to-video files are deleted after 90 days. Event galleries, including every photo and the face data used for guest search, are deleted when the event expires (90 days after it goes live) or when the organiser deletes it. Face matching for event galleries runs on the device: the organiser's browser computes a numeric face signature for each event photo, and a guest's selfie is compared on the guest's own phone and is never uploaded to us. Organisers must tell their guests that photos are searchable by face, guests can hide photos of themselves from the gallery, and face search can be switched off for any event. We never use your photos or face data to train AI models, and we never sell or share them for advertising.",
+  },
+  {
     title: "Data Sharing",
     content: "We do not sell your personal information. We may share data with trusted service providers (payment processors, cloud hosting, analytics) who are bound by data protection agreements. We may also share data when required by law.",
   },
@@ -57,7 +61,7 @@ export default function PrivacyPage() {
           </Link>
 
           <h1 className="text-3xl font-bold text-foreground mb-2">{t("privacy.title")}</h1>
-          <p className="text-sm text-cyber-muted mb-10">Last updated: April 1, 2025</p>
+          <p className="text-sm text-cyber-muted mb-10">Last updated: November 17, 2026</p>
 
           <div className="space-y-8">
             {sections.map((section, i) => (

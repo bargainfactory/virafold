@@ -14,6 +14,9 @@
  *    effects, the feature register, and customers' photo restorations.
  */
 
+import { purgeExpiredPassportOrders } from "./passport-db";
+import { purgeExpiredPhotoVideos } from "./photo-video";
+import { purgeExpiredEvents } from "./event-db";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -45,6 +48,9 @@ export const DURABLE_RENDER_ENTRIES: ReadonlySet<string> = new Set([
   "music",
   "register.json",
   "restore",
+  // Passport orders, photo videos and event galleries: each product purges
+  // its own folder on its own published schedule (step 0 below).
+  "photo",
 ]);
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -66,6 +72,19 @@ function rm(abs: string): void {
 
 export function runRetentionSweep(): { removed: number } {
   let removed = 0;
+
+  // 0. Photo products keep their own promises (privacy page + each product
+  // page): passport orders 7 days unpaid / 30 days paid, photo videos 90
+  // days, event galleries at expiry (90 days live) or 30 days as a draft.
+  // Each lives under data/renders/photo/<feature> (the renders volume has the
+  // room); "photo" is a durable entry, so only these purges ever delete there.
+  for (const purge of [purgeExpiredPassportOrders, purgeExpiredPhotoVideos, purgeExpiredEvents]) {
+    try {
+      removed += purge();
+    } catch (e) {
+      console.error("[retention] photo purge failed", e);
+    }
+  }
 
   // 1. Expired renders — row survives, file goes, status reverts.
   const rendered = listRenderedClips();

@@ -40,6 +40,10 @@ export default function Footer() {
     ],
     [t("footer.resources")]: [
       { label: t("nav.restore"), href: "/restore" },
+      { label: t("nav.passportPhoto"), href: "/passport-photo" },
+      { label: t("nav.familyArchive"), href: "/family-archive" },
+      { label: t("nav.photoToVideo"), href: "/photo-to-video" },
+      { label: t("nav.eventGallery"), href: "/event-gallery" },
       { label: t("footer.freeTools"), href: "/tools" },
       { label: t("footer.howItWorks"), href: "/how-it-works" },
       { label: t("footer.pricing"), href: "/pricing" },

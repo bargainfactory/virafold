@@ -109,6 +109,9 @@ export async function animateStill(opts: {
    *  video-1.5 (verified live): the model matches the faces to these instead
    *  of re-imagining them from the prompt. */
   refPaths?: string[];
+  /** false = do not count these seconds against the plan's monthly AI-motion
+   *  allowance (products paid per item, e.g. photo-to-video credits). */
+  meter?: boolean;
 }): Promise<{ file: string; billedSeconds: number } | null> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key) return null;
@@ -221,7 +224,11 @@ export async function animateStill(opts: {
 
       // Usage telemetry → monthly allowance accounting. Billed = requested
       // duration (per-second pricing), recorded only on success.
-      insertEvent("anim_seconds", opts.email.toLowerCase(), JSON.stringify({ s: dur, m: opts.model }));
+      insertEvent(
+        opts.meter === false ? "anim_seconds_paid" : "anim_seconds",
+        opts.email.toLowerCase(),
+        JSON.stringify({ s: dur, m: opts.model })
+      );
       return { file: cachedPath, billedSeconds: dur };
     } catch {
       return null;

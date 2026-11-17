@@ -2,6 +2,11 @@ export const en: Record<string, string> = {
   // Nav
   "nav.services": "Product",
   "nav.restore": "Photo Restore",
+  "nav.photo": "Photo",
+  "nav.passportPhoto": "Passport & Visa Photos",
+  "nav.familyArchive": "Family Archive",
+  "nav.photoToVideo": "Photo to Video",
+  "nav.eventGallery": "Event Gallery",
   "nav.portfolio": "Examples",
   "nav.howItWorks": "How It Works",
   "nav.pricing": "Pricing",

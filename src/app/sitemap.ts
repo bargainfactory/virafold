@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { blogPosts } from "@/lib/data";
 import { locales } from "@/lib/locales";
+import { PASSPORT_SPEC_KEYS } from "@/lib/photo/passport-specs";
 
 const BASE = "https://virafold.ai";
 
@@ -27,6 +28,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/examples`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/alternatives/opusclip`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/alternatives/repurpose-io`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/restore`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE}/passport-photo`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE}/family-archive`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/photo-to-video`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE}/event-gallery`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/tools`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/tools/caption-generator`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/tools/thumbnail-tester`, changeFrequency: "monthly", priority: 0.8 },
@@ -65,6 +71,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/refunds`, changeFrequency: "yearly", priority: 0.1 },
   ];
 
+  // One requirements page per passport / visa document — the long-tail
+  // searches ("UK passport photo size", "China visa photo requirements").
+  const passportPages: MetadataRoute.Sitemap = PASSPORT_SPEC_KEYS.map((k) => ({
+    url: `${BASE}/passport-photo/${k}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const articles: MetadataRoute.Sitemap = blogPosts.map((p) => {
     const posted = new Date(p.date);
     return {
@@ -75,5 +89,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  return [...pages.map((p) => ({ lastModified: buildDate, ...p })), ...articles];
+  return [
+    ...pages.map((p) => ({ lastModified: buildDate, ...p })),
+    ...passportPages.map((p) => ({ lastModified: buildDate, ...p })),
+    ...articles,
+  ];
 }

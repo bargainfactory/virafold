@@ -35,12 +35,58 @@ const PACKS: Record<string, { name: string; description: string; cents: number }
     description: "50 photo restorations — for scanning projects and whole shoeboxes",
     cents: 14900,
   },
+  restorePack100: {
+    name: "Photo Restoration — Family Album Pack",
+    description: "100 photo restorations — a whole family album, every photo likeness-checked",
+    cents: 24900,
+  },
+  passportPhoto: {
+    name: "Passport / Visa Photo",
+    description: "One compliant passport or visa photo: digital file plus a printable 4x6 sheet",
+    cents: 1499,
+  },
+  eventGallery: {
+    name: "Event Gallery",
+    description: "One event gallery: up to 1,000 photos, guest face search, 90 days online",
+    cents: 2900,
+  },
 };
+
+/** Packs that unlock ONE specific thing the buyer already created (a passport
+ *  photo order, an event) rather than adding credits. `ref` must be that
+ *  thing's id and must belong to the buyer. */
+const REF_PACKS = new Set(["passportPhoto", "eventGallery"]);
+
+async function ownsRef(packId: string, email: string, ref: string): Promise<boolean> {
+  if (!ref || ref.length > 80) return false;
+  if (packId === "passportPhoto") {
+    const { getPassportOrder } = await import("@/lib/server/passport-db");
+    const o = getPassportOrder(email, ref);
+    return Boolean(o && o.status === "preview");
+  }
+  if (packId === "eventGallery") {
+    const { getEvent } = await import("@/lib/server/event-db");
+    const e = getEvent(email, ref);
+    return Boolean(e && !e.paid);
+  }
+  return false;
+}
+
+async function unlockRef(packId: string, email: string, ref: string): Promise<void> {
+  if (packId === "passportPhoto") {
+    const { markPassportOrderPaid } = await import("@/lib/server/passport-db");
+    markPassportOrderPaid(ref, email);
+  } else if (packId === "eventGallery") {
+    const { markEventPaid } = await import("@/lib/server/event-db");
+    markEventPaid(ref, email);
+  }
+}
 
 const RESTORE_GRANTS: Record<string, number> = {
   restoreSingle: 1,
   restorePack10: 10,
   restorePack50: 50,
+  restorePack100: 100,
 };
 
 /** Current balances, so the UI can show what a signed-in user already owns. */
@@ -75,11 +121,16 @@ export async function POST(req: NextRequest) {
   const packId = String((body as Record<string, unknown>)?.pack ?? "");
   const pack = PACKS[packId];
   if (!pack) return NextResponse.json({ error: "Unknown pack" }, { status: 400 });
+  const ref = String((body as Record<string, unknown>)?.ref ?? "");
+  if (REF_PACKS.has(packId) && !(await ownsRef(packId, user.email, ref))) {
+    return NextResponse.json({ error: "Nothing to unlock — start again from the page" }, { status: 400 });
+  }
 
   // Operators get the grant directly — that's how fulfillment is tested
   // before and after Stripe goes live.
   if (isAdminEmail(user.email)) {
     if (packId === "auditPack") addAuditCredits(user.email, 10);
+    else if (REF_PACKS.has(packId)) await unlockRef(packId, user.email, ref);
     else if (RESTORE_GRANTS[packId]) {
       const { addRestoreCredits } = await import("@/lib/server/db");
       addRestoreCredits(user.email, RESTORE_GRANTS[packId]);
@@ -94,17 +145,38 @@ export async function POST(req: NextRequest) {
   }
 
   const origin = publicOrigin(req);
+  // Where Stripe sends the buyer back. Unlock packs get a distinct success
+  // URL (paid=1) so the page shows "confirming payment" instead of the buy
+  // button while the webhook lands — a cancel returns without it.
+  const from = String((body as Record<string, unknown>)?.from ?? "");
+  const album = String((body as Record<string, unknown>)?.album ?? "");
+  const restoreBack =
+    from === "family-archive"
+      ? `${origin}/family-archive${/^[A-Za-z0-9_-]{1,80}$/.test(album) ? `?album=${album}` : ""}`
+      : from === "photo-to-video"
+        ? `${origin}/photo-to-video`
+        : `${origin}/restore`;
+  const back =
+    packId === "passportPhoto"
+      ? `${origin}/passport-photo?order=${encodeURIComponent(ref)}`
+      : packId === "eventGallery"
+        ? `${origin}/event-gallery?event=${encodeURIComponent(ref)}`
+        : RESTORE_GRANTS[packId]
+          ? restoreBack
+          : null;
+  const success = back && REF_PACKS.has(packId) ? `${back}&paid=1` : back;
   const params = new URLSearchParams({
     mode: "payment",
     customer_email: user.email,
-    success_url: RESTORE_GRANTS[packId] ? `${origin}/restore` : `${origin}/dashboard`,
-    cancel_url: RESTORE_GRANTS[packId] ? `${origin}/restore` : `${origin}/#pricing`,
+    success_url: success ?? `${origin}/dashboard`,
+    cancel_url: back ?? `${origin}/#pricing`,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(pack.cents),
     "line_items[0][price_data][product_data][name]": pack.name,
     "line_items[0][price_data][product_data][description]": pack.description,
     "metadata[pack]": packId,
+    ...(REF_PACKS.has(packId) ? { "metadata[ref]": ref } : {}),
   });
   try {
     const resp = await fetch("https://api.stripe.com/v1/checkout/sessions", {

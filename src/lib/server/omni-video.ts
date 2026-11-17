@@ -128,7 +128,11 @@ export async function omniAnimateStill(opts: {
     else if (uri) buf = await downloadOmniFile(uri, key);
     if (!buf || buf.length < 10_000) return null;
     fs.writeFileSync(cachedPath, buf);
-    insertEvent("anim_seconds", opts.email.toLowerCase(), JSON.stringify({ s: dur, m: "omni-flash" }));
+    insertEvent(
+      (opts as { meter?: boolean }).meter === false ? "anim_seconds_paid" : "anim_seconds",
+      opts.email.toLowerCase(),
+      JSON.stringify({ s: dur, m: "omni-flash" })
+    );
     return { file: cachedPath, billedSeconds: dur };
   } catch {
     return null;

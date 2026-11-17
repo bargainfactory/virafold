@@ -16,7 +16,21 @@ export const metadata: Metadata = {
   description:
     "AI photo restoration and professional headshots with a likeness guarantee: every result is checked against your original — same face, nothing invented — or you aren't charged. Signed fidelity record with every delivery. From $2.98.",
   alternates: { canonical: "/restore" },
+  openGraph: {
+    title: "Faithful Photo Restoration & Headshots — Keep the Person",
+    description:
+      "Every restored photo is checked against your original, face by face, and only delivered when it is certifiably the same person.",
+    url: "/restore",
+    type: "website",
+  },
 };
+
+const MORE = [
+  { href: "/family-archive", name: "Family archive", desc: "Restore a whole album at once — captions, ZIP download, a private link for relatives." },
+  { href: "/photo-to-video", name: "Photo to video", desc: "Gentle, likeness-checked motion for an old photo, or bring a new one to life." },
+  { href: "/passport-photo", name: "Passport & visa photos", desc: "A compliant photo for your country, cropped and lit at home. $14.99." },
+  { href: "/event-gallery", name: "Event gallery", desc: "Guests find their own photos with a selfie — matched on their phone." },
+];
 
 const COVENANT = [
   {
@@ -133,9 +147,28 @@ export default function RestorePage() {
             <p className="text-sm text-cyber-muted">
               <span className="text-foreground font-semibold">The dignity policy:</span> we restore
               photographs, we don&apos;t reinvent people. No beautifying, no de-aging, no
-              animating the departed, no &quot;improvements&quot; you didn&apos;t ask for. A
-              repaired photo should look like the photo your family remembers — cleaned, not changed.
+              &quot;improvements&quot; you didn&apos;t ask for. A repaired photo should look like
+              the photo your family remembers — cleaned, not changed. Moving pictures are a
+              separate tool you choose on purpose, with its own gentle-motion rules.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 pb-16">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-foreground text-center mb-6">More for your photos</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {MORE.map((m) => (
+              <a
+                key={m.href}
+                href={m.href}
+                className="bg-cyber-card border border-neon-purple/30 hover:border-neon-purple/70 rounded-xl p-5 transition-colors"
+              >
+                <h3 className="font-semibold text-foreground">{m.name}</h3>
+                <p className="mt-1 text-sm text-cyber-muted">{m.desc}</p>
+              </a>
+            ))}
           </div>
         </div>
       </section>

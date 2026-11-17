@@ -34,6 +34,13 @@ import {
 } from "./db";
 import { resolveField } from "./integrations";
 import { createManifest, appendAction, signManifest, sha256 } from "./provenance";
+import { isArchiveRestoration } from "./archive-db";
+
+/** Album photos are bought in bulk and every uncertified one is promised a
+ *  refund, so the reject-refund abuse cap (meant for single uploads retried
+ *  over and over) does not apply to them. */
+const refundAllowed = (email: string, id: string): boolean =>
+  isArchiveRestoration(id) || countRecentRejections(email, 24 * 60 * 60 * 1000) < 3;
 
 export const LIKENESS_PASS = 90;
 
@@ -299,7 +306,7 @@ async function processOne(id: string): Promise<void> {
   if (!gatePasses(best.report)) {
     // The gate holds: refund rather than deliver a stranger's face — but cap
     // refunds so the reject-refund loop can't be farmed for free API spend.
-    const refundable = countRecentRejections(job.userEmail, 24 * 60 * 60 * 1000) < 3;
+    const refundable = refundAllowed(job.userEmail, id);
     if (refundable) addRestoreCredits(job.userEmail, 1);
     updateRestoration(id, {
       status: "rejected",
@@ -519,7 +526,11 @@ export function kickRestoreWorker(): void {
   (async () => {
     try {
       for (;;) {
-        const next = listQueuedRestorations()[0];
+        // Fair order: a single restoration or headshot never waits behind
+        // someone's 200-photo album — album photos run when nothing else is
+        // waiting, oldest first.
+        const queued = listQueuedRestorations();
+        const next = queued.find((r) => !isArchiveRestoration(r.id)) ?? queued[0];
         if (!next) break;
         try {
           await processOne(next.id);

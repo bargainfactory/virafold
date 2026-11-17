@@ -114,9 +114,9 @@ export async function POST(req: NextRequest) {
       insertAudit("stripe-webhook", "pack.audit10", email);
     } else if (
       email &&
-      (pack === "restoreSingle" || pack === "restorePack10" || pack === "restorePack50")
+      (pack === "restoreSingle" || pack === "restorePack10" || pack === "restorePack50" || pack === "restorePack100")
     ) {
-      const grants = { restoreSingle: 1, restorePack10: 10, restorePack50: 50 } as const;
+      const grants = { restoreSingle: 1, restorePack10: 10, restorePack50: 50, restorePack100: 100 } as const;
       const n = grants[pack as keyof typeof grants];
       const { addRestoreCredits } = await import("@/lib/server/db");
       addRestoreCredits(email, n);
@@ -129,6 +129,35 @@ export async function POST(req: NextRequest) {
         type: "success",
       });
       insertAudit("stripe-webhook", `pack.${pack}`, email);
+    } else if (email && (pack === "passportPhoto" || pack === "eventGallery")) {
+      // Unlocks the one order / event the buyer created; the id rode in metadata.
+      const ref = String(obj.metadata?.ref ?? "");
+      if (pack === "passportPhoto") {
+        const { markPassportOrderPaid } = await import("@/lib/server/passport-db");
+        if (ref && markPassportOrderPaid(ref, email)) {
+          insertNotification(email, {
+            id: `n-${crypto.randomUUID()}`,
+            title: "Passport photo unlocked ✓",
+            message: "Your compliant photo and printable sheet are ready to download.",
+            time: "Just now",
+            read: false,
+            type: "success",
+          });
+        }
+      } else {
+        const { markEventPaid } = await import("@/lib/server/event-db");
+        if (ref && markEventPaid(ref, email)) {
+          insertNotification(email, {
+            id: `n-${crypto.randomUUID()}`,
+            title: "Event gallery is live ✓",
+            message: "Your gallery is open to guests — share the link or QR code.",
+            time: "Just now",
+            read: false,
+            type: "success",
+          });
+        }
+      }
+      insertAudit("stripe-webhook", `pack.${pack}`, `${email} ${ref}`);
     } else if (email && pack === "episodeKit") {
       const { addBonusProjects } = await import("@/lib/server/db");
       addBonusProjects(email, 1);
