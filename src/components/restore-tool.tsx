@@ -242,7 +242,7 @@ export default function RestoreTool() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files?.[0]); }}
             onClick={() => fileRef.current?.click()}
-            className="cursor-pointer rounded-xl border-2 border-dashed border-neon-purple/40 hover:border-neon-purple/80 transition-colors p-6 text-center"
+            className="cursor-pointer rounded-xl border-2 border-dashed border-neon-purple/80 bg-neon-purple/[0.04] shadow-[0_0_18px_rgba(168,85,247,0.18)] hover:border-neon-purple hover:bg-neon-purple/[0.08] hover:shadow-[0_0_24px_rgba(168,85,247,0.3)] transition-all p-6 text-center"
           >
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -281,7 +281,7 @@ export default function RestoreTool() {
                   ? "Optional note — e.g. “my grandmother, 1952, the tear crosses her face”"
                   : "Optional note — e.g. “keep the beard exactly as it is”"
               }
-              className="flex-1 px-3 py-2 bg-cyber-dark border border-neon-purple/30 rounded-lg text-sm text-foreground placeholder:text-cyber-muted focus:outline-none focus:border-neon-purple"
+              className="flex-1 px-3 py-2 bg-cyber-dark border border-neon-purple/60 rounded-lg text-sm text-foreground placeholder:text-cyber-muted focus:outline-none focus:border-neon-purple focus:ring-1 focus:ring-neon-purple/50"
             />
           </div>
 
