@@ -100,7 +100,7 @@ const PHOTO: GlanceCard[] = [
   },
 ];
 
-const GROUPS: { title: string; cards: GlanceCard[] }[] = [
+export const GROUPS: { title: string; cards: GlanceCard[] }[] = [
   { title: "Video", cards: [byName("Viral clips"), byName("Script → video")].filter(Boolean) as GlanceCard[] },
   { title: "Posts", cards: [byName("Carousels"), byName("Newsletters"), byName("Threads")].filter(Boolean) as GlanceCard[] },
   { title: "Audits", cards: [byName("Channel audit"), byName("Website audit")].filter(Boolean) as GlanceCard[] },

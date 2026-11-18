@@ -7,6 +7,7 @@ import { BadgeCheck, Fingerprint, Play, ShieldCheck, Sparkles } from "lucide-rea
 import { useTranslation } from "@/lib/i18n";
 import DemoModal from "@/components/demo-modal";
 import TransformationVisual from "@/components/transformation-visual";
+import ServicesStrip from "@/components/services-strip";
 import { track } from "@/lib/track";
 
 /**
@@ -83,6 +84,9 @@ export default function Hero() {
               </span>
             ))}
           </div>
+
+          {/* Every offering, compact; on very wide screens the side rail shows them instead. */}
+          <ServicesStrip />
         </div>
 
         {/* Show, don't tell: one recording → the month of content */}
