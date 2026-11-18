@@ -2591,7 +2591,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const regDir = path.join(RENDERS_DIR, "storycast");
               fs.mkdirSync(regDir, { recursive: true });
               const registry = getStoryCastRegistry(clip.userEmail);
-              for (const p of placeDefs.slice(0, 6)) {
+              // Up to ten plates per film (was six — a deeper episode visits
+              // more places, and an unplated place loses its establishing set).
+              for (const p of placeDefs.slice(0, 10)) {
                 const key = `PLACE:${p.name.toUpperCase()}`;
                 const hit = registry.find((r) => r.charname === key && r.sheetPath && fs.existsSync(r.sheetPath));
                 if (hit) {
@@ -2821,6 +2823,21 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               }
             }
           }
+          // Pin the setting: a story beat whose words name a `# PLACE` (the
+          // plate anchors only cast-LESS beats) still carries that place's
+          // profile, so a hall or a camp keeps one look in every scene set
+          // there — with or without people in it.
+          let placeGuard = "";
+          if (beatFrame === false && placeDefs.length) {
+            // The picture direction names the set; narration merely mentioning
+            // a place ("they camped before Mount Sinai") must not move the scene.
+            const lower = directionOf(scene.text).toLowerCase();
+            for (const p of placeDefs) {
+              if (lower.includes(p.name.toLowerCase())) {
+                placeGuard += ` The setting is ${p.name}, and it must look EXACTLY the same as in every other scene set there: ${p.desc}.`;
+              }
+            }
+          }
           // The lamp room is a sealed set: story characters leaked into frame
           // beats whenever the words spoken over them described people (E08's
           // King of Sodom walked right into the room).
@@ -2833,6 +2850,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             frameGuard +
             storyGuard +
             propsGuard +
+            placeGuard +
             // The negative bank: every failure class QA has confirmed twice,
             // folded into a standing rail (Law of Three Layers).
             " Never paint text, letters, numbers, captions, SPEECH BUBBLES, thought bubbles containing words, watermarks, or interface elements anywhere in the image." +
