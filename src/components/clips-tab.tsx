@@ -22,9 +22,12 @@ import {
 import SceneEditor from "@/components/scene-editor";
 import CuttingRoom from "@/components/cutting-room";
 import {
+  ArrowLeft,
   Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CloudUpload,
   Upload,
   Cpu,
@@ -136,7 +139,10 @@ function FrameReview({
   const [noPlan, setNoPlan] = useState(false);
   const [qaNote, setQaNote] = useState<string | null>(null);
   const [sel, setSel] = useState<number | null>(null);
-  const [note, setNote] = useState("");
+  // One draft per frame, so moving between frames never loses or misplaces a prompt.
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const note = sel === null ? "" : drafts[sel] ?? "";
+  const setNote = (v: string) => sel !== null && setDrafts((p) => ({ ...p, [sel]: v }));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const [bust, setBust] = useState<Record<number, number>>({});
@@ -208,15 +214,49 @@ function FrameReview({
   };
   const fix = () => {
     if (sel === null || note.trim().length < 5 || busy) return;
+    const frame = sel;
     const sent = note.trim();
-    // Clear the box only if it still holds what was sent — something typed
-    // meanwhile (for the next frame) stays.
-    void change(sel, { instruction: sent }, () => setNote((cur) => (cur.trim() === sent ? "" : cur)));
+    // Clear that frame's draft only if it still holds what was sent.
+    void change(frame, { instruction: sent }, () =>
+      setDrafts((p) => ((p[frame] ?? "").trim() === sent ? { ...p, [frame]: "" } : p)),
+    );
   };
   const importFrame = (fromBeat: number) => {
     if (sel === null || busy || !srcId) return;
     void change(sel, { fromClip: srcId, fromBeat }, () => {});
   };
+  const pos = sel === null ? -1 : beats.findIndex((b) => b.i === sel);
+  const cur = pos >= 0 ? beats[pos] : null;
+  const open = (i: number | null) => {
+    setSel(i);
+    if (!busy) setMsg(null);
+  };
+  const step = (d: number) => {
+    if (pos < 0) return;
+    const n = beats[pos + d];
+    if (n) open(n.i);
+  };
+  // Esc steps back (editor → grid → closed); ←/→ move between frames when not typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest?.("textarea, input, select");
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (sel !== null) open(null);
+        else onClose();
+      } else if (!typing && sel !== null && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        step(e.key === "ArrowLeft" ? -1 : 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  const SUGGESTIONS = [
+    "Remove the extra person",
+    "Remove all writing and letters",
+    "Make the scene brighter and warmer",
+    "Change the background to ",
+  ];
   return (
     <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
       <div
@@ -240,26 +280,98 @@ function FrameReview({
             <Loader2 className="w-3 h-3 animate-spin" /> Working on the frame — a repaint takes a minute or two. Keep this window open.
           </p>
         )}
-        {sel !== null && (
-          <div className="flex gap-2 mb-3">
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && fix()}
-              placeholder={`Fix frame ${sel}: what should change? (e.g. "remove the second person on the right")`}
-              className="flex-1 px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground focus:outline-none focus:border-electric-blue/50"
-            />
-            <button
-              onClick={fix}
-              disabled={busy || note.trim().length < 5}
-              data-act="fix-frame"
-              className="px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
-            >
-              {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} Fix frame
-            </button>
+        {cur && (
+          <div data-frame-editor={cur.i} className="mb-3">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <button
+                onClick={() => open(null)}
+                data-act="frames-back"
+                className="flex items-center gap-1 text-xs text-cyber-muted hover:text-foreground"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> All frames
+              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => step(-1)}
+                  disabled={pos <= 0}
+                  aria-label="Previous frame"
+                  className="p-1.5 rounded-lg border border-cyber-border text-cyber-muted hover:text-foreground disabled:opacity-30"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-[11px] text-cyber-muted tabular-nums px-1">
+                  Frame #{cur.i} · {pos + 1} of {beats.length}
+                </span>
+                <button
+                  onClick={() => step(1)}
+                  disabled={pos >= beats.length - 1}
+                  aria-label="Next frame"
+                  className="p-1.5 rounded-lg border border-cyber-border text-cyber-muted hover:text-foreground disabled:opacity-30"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-[3fr_2fr] gap-3">
+              <div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/clips/${clipId}/beats?img=${cur.i}${bust[cur.i] ? `&v=${bust[cur.i]}` : ""}`}
+                  alt={`frame ${cur.i}`}
+                  className={`w-full aspect-video object-contain bg-black rounded-lg border border-cyber-border ${busy ? "opacity-60" : ""}`}
+                />
+                {cur.text && <p className="text-[11px] text-cyber-muted italic mt-1.5 line-clamp-3">“{cur.text}”</p>}
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="frame-prompt" className="text-xs font-medium text-foreground">
+                  How should this frame change?
+                </label>
+                <textarea
+                  id="frame-prompt"
+                  key={cur.i}
+                  autoFocus
+                  rows={4}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                      e.preventDefault();
+                      fix();
+                    }
+                  }}
+                  placeholder={`e.g. "Remove the second boy on the right" or "Give the man a white beard"`}
+                  data-act="frame-prompt"
+                  className="w-full px-3 py-2 bg-cyber-dark border border-cyber-border rounded-lg text-xs text-foreground resize-y focus:outline-none focus:border-electric-blue/50"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setNote(note.trim() ? `${note.trim()}. ${s}` : s)}
+                      className="px-2 py-1 rounded-full border border-cyber-border text-[10px] text-cyber-muted hover:text-foreground hover:border-electric-blue/40"
+                    >
+                      {s.trim()}
+                      {s.endsWith(" ") ? "…" : ""}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-cyber-muted/80">
+                  Say what to change; everything you don&apos;t mention stays as it is. Ctrl+Enter sends.
+                </p>
+                <button
+                  onClick={fix}
+                  disabled={busy || note.trim().length < 5}
+                  data-act="fix-frame"
+                  className="self-start px-4 py-2 rounded-lg bg-gradient-to-r from-neon-purple to-electric-blue text-white text-xs font-medium disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />} Apply edit
+                </button>
+              </div>
+            </div>
           </div>
         )}
-        {sel !== null && versions.length > 0 && (
+        {cur && versions.length > 0 && (
           <div className="mb-3 border border-cyber-border rounded-lg p-3 bg-cyber-dark/50">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[11px] text-cyber-muted">Or replace frame #{sel} from another version:</span>
@@ -307,18 +419,25 @@ function FrameReview({
             </p>
           </div>
         )}
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+        {!cur && beats.length > 0 && (
+          <p className="text-[11px] text-cyber-muted mb-2">Click a frame to describe an edit to it.</p>
+        )}
+        <div className={`grid grid-cols-3 sm:grid-cols-4 gap-2 ${cur ? "hidden" : ""}`}>
           {beats.map((b) => (
             <button
               key={b.i}
-              onClick={() => { setSel(b.i); setMsg(null); }}
+              onClick={() => open(b.i)}
               title={b.text ? `#${b.i} — ${b.text}` : `#${b.i}`}
               data-frame={b.i}
-              className={`relative rounded-lg overflow-hidden border ${sel === b.i ? "border-electric-blue ring-2 ring-electric-blue/50" : "border-cyber-border hover:border-electric-blue/40"}`}
+              className={`group relative rounded-lg overflow-hidden border ${sel === b.i ? "border-electric-blue ring-2 ring-electric-blue/50" : "border-cyber-border hover:border-electric-blue/40"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/clips/${clipId}/beats?img=${b.i}${bust[b.i] ? `&v=${bust[b.i]}` : ""}`} alt={`frame ${b.i}`} className="w-full aspect-video object-cover" loading="lazy" />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity text-[11px] text-white font-medium gap-1">
+                <Pencil className="w-3 h-3" /> Edit
+              </span>
               <span className="absolute bottom-1 right-1.5 text-[10px] text-white/90 bg-black/50 rounded px-1">#{b.i}</span>
+              {drafts[b.i]?.trim() && <span className="absolute top-1 left-1.5 w-1.5 h-1.5 rounded-full bg-electric-blue" aria-label="draft" />}
             </button>
           ))}
         </div>
