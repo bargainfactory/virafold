@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { BadgeCheck, Fingerprint, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import DemoModal from "@/components/demo-modal";
-import ServicesGlance from "@/components/services-glance";
 import TransformationVisual from "@/components/transformation-visual";
 import { track } from "@/lib/track";
 
@@ -84,10 +83,6 @@ export default function Hero() {
               </span>
             ))}
           </div>
-
-          {/* Every offering at first glance, each as a miniature of the
-              deliverable itself — the primary CTA above keeps hierarchy. */}
-          <ServicesGlance />
         </div>
 
         {/* Show, don't tell: one recording → the month of content */}
