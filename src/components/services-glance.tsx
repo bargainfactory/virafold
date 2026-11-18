@@ -25,7 +25,9 @@ const ring = (score: number) => {
   );
 };
 
-const CARDS: { name: string; desc: string; href: string; vignette: React.ReactNode }[] = [
+export type GlanceCard = { name: string; desc: string; href: string; vignette: React.ReactNode };
+
+export const CARDS: GlanceCard[] = [
   {
     name: "Viral clips",
     desc: "Captioned 9:16 shorts from one video",

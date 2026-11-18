@@ -5,6 +5,7 @@ import { I18nProvider } from "@/lib/i18n";
 import ToastContainer from "@/components/toast";
 import { PwaRegister } from "@/components/pwa-install";
 import { PWA_EARLY_SCRIPT } from "@/lib/pwa-early";
+import SideRail from "@/components/side-rail";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -108,6 +109,7 @@ export default function RootLayout({
         <I18nProvider>
           <AppProvider>
             {children}
+            <SideRail />
             <ToastContainer />
             <PwaRegister />
           </AppProvider>
