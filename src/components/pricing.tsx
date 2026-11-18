@@ -243,8 +243,15 @@ export default function Pricing() {
                     {t(plan.ctaKey)}
                   </button>
                   <ul className="space-y-2.5 flex-1">
-                    {plan.features.map((feature) => (
-                      <li key={feature.key} className="flex items-start gap-2.5 text-sm">
+                    {plan.features.map((feature) => {
+                      // Hover/focus/tap explanation: tip.<name> for feat.<name>;
+                      // t() returns the key itself when no tip exists.
+                      const tipKey = `tip.${feature.key.replace(/^feat\./, "")}`;
+                      const tip = t(tipKey);
+                      const hasTip = tip !== tipKey;
+                      const tipId = `${plan.priceId}-${tipKey}`;
+                      return (
+                      <li key={feature.key} className="relative group flex items-start gap-2.5 text-sm">
                         {feature.included ? (
                           <Check className="w-4 h-4 text-success mt-0.5 shrink-0" />
                         ) : feature.upgrade ? (
@@ -252,16 +259,38 @@ export default function Pricing() {
                         ) : (
                           <X className="w-4 h-4 text-red-500/40 mt-0.5 shrink-0" />
                         )}
-                        <span className={feature.included ? "text-cyber-muted" : "text-cyber-muted/40 line-through"}>
-                          {t(feature.key)}
-                        </span>
+                        {hasTip ? (
+                          <span
+                            tabIndex={0}
+                            aria-describedby={tipId}
+                            className={`cursor-help underline decoration-dotted decoration-cyber-muted/50 underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-neon-purple/60 rounded-sm ${
+                              feature.included ? "text-cyber-muted" : "text-cyber-muted/40 line-through"
+                            }`}
+                          >
+                            {t(feature.key)}
+                          </span>
+                        ) : (
+                          <span className={feature.included ? "text-cyber-muted" : "text-cyber-muted/40 line-through"}>
+                            {t(feature.key)}
+                          </span>
+                        )}
+                        {hasTip && (
+                          <span
+                            id={tipId}
+                            role="tooltip"
+                            className="pointer-events-none absolute left-0 right-0 bottom-full mb-2 z-30 rounded-lg border border-cyber-border bg-cyber-dark px-3 py-2 text-xs leading-relaxed text-foreground shadow-xl opacity-0 translate-y-1 transition duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 motion-reduce:transition-none"
+                          >
+                            {tip}
+                          </span>
+                        )}
                         {feature.upgrade && (
                           <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-neon-purple/10 text-neon-purple whitespace-nowrap shrink-0">
                             PRO
                           </span>
                         )}
                       </li>
-                    ))}
+                      );
+                    })}
                   </ul>
 
                   {plan.isFree && proPlan && (
