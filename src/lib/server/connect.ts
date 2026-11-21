@@ -590,13 +590,28 @@ export async function setYouTubeVideoPrivacy(
   // renew the sign-in carries no code, so callers simply try again later.
   if (!auth.ok) return { ok: false, detail: auth.problem, code: auth.dead ? "auth" : undefined };
   try {
+    // part=status replaces the whole status, so carry the video's audience
+    // over: hard-coding "not made for kids" here used to strip the kids flag
+    // from every scheduled kids' video at the moment it went public.
+    const status: { privacyStatus: string; selfDeclaredMadeForKids?: boolean } = { privacyStatus };
+    try {
+      const cur = await fetch(
+        `https://www.googleapis.com/youtube/v3/videos?part=status&id=${encodeURIComponent(videoId)}`,
+        { headers: { Authorization: `Bearer ${auth.token}` }, signal: AbortSignal.timeout(20_000) }
+      );
+      if (cur.ok) {
+        const s = ((await cur.json()) as { items?: { status?: { selfDeclaredMadeForKids?: boolean; madeForKids?: boolean } }[] })
+          .items?.[0]?.status;
+        const kids = s?.selfDeclaredMadeForKids ?? s?.madeForKids;
+        if (typeof kids === "boolean") status.selfDeclaredMadeForKids = kids;
+      }
+    } catch {
+      /* unknown audience: leave it out and YouTube keeps the channel's default */
+    }
     const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=status", {
       method: "PUT",
       headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: videoId,
-        status: { privacyStatus, selfDeclaredMadeForKids: false },
-      }),
+      body: JSON.stringify({ id: videoId, status }),
       signal: AbortSignal.timeout(30_000),
     });
     if (res.ok) return { ok: true, detail: `video is now ${privacyStatus}`, externalId: videoId };
@@ -678,6 +693,27 @@ function clipBytes(s: string, max: number): string {
   return Buffer.from(s, "utf8").subarray(0, max).toString("utf8").replace(/�+$/, "");
 }
 
+/** The Lamplight Bible stories ("The Lamp & The Thread"), made for children. */
+export const isLamplight = (text: string): boolean =>
+  /\blamplight\b|\bthe lamp\s*(?:&|and)\s*the thread\b/i.test(text);
+
+/** The audience the creator set for their whole channel, if any. */
+async function channelMadeForKids(token: string): Promise<boolean | undefined> {
+  try {
+    const res = await fetch("https://www.googleapis.com/youtube/v3/channels?part=status&mine=true", {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return undefined;
+    const s = ((await res.json()) as { items?: { status?: { madeForKids?: boolean; selfDeclaredMadeForKids?: boolean } }[] })
+      .items?.[0]?.status;
+    const kids = s?.selfDeclaredMadeForKids ?? s?.madeForKids;
+    return typeof kids === "boolean" ? kids : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Send one film to YouTube with the resumable protocol, a chunk at a time
  * straight from disk.
@@ -691,7 +727,14 @@ function clipBytes(s: string, max: number): string {
 async function uploadToYouTube(
   token: string,
   filePath: string,
-  meta: { title: string; description: string; privacyStatus: "public" | "private" | "unlisted"; isShort: boolean }
+  meta: {
+    title: string;
+    description: string;
+    privacyStatus: "public" | "private" | "unlisted";
+    isShort: boolean;
+    /** Overrides the automatic audience choice when set. */
+    madeForKids?: boolean;
+  }
 ): Promise<DeliveryResult> {
   let fd: number;
   try {
@@ -709,6 +752,11 @@ async function uploadToYouTube(
       : /#shorts/i.test(clean)
         ? clean.slice(0, 100)
         : `${clean.slice(0, 90)} #Shorts`;
+    // Audience (COPPA): the Lamplight Bible stories are made for kids; every
+    // other film follows the audience the creator set on their own channel
+    // (YouTube Studio → Settings → Channel → Advanced), "not for kids" if unset.
+    const lamplight = isLamplight(`${meta.title}\n${meta.description}`);
+    const madeForKids = meta.madeForKids ?? (lamplight ? true : (await channelMadeForKids(token)) ?? false);
     const init = await fetch(
       "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
       {
@@ -720,8 +768,13 @@ async function uploadToYouTube(
           "X-Upload-Content-Length": String(size),
         },
         body: JSON.stringify({
-          snippet: { title: ytTitle, description: clipBytes(ytText(meta.description), 4900), categoryId: "22" },
-          status: { privacyStatus: meta.privacyStatus, selfDeclaredMadeForKids: false },
+          snippet: {
+            title: ytTitle,
+            description: clipBytes(ytText(meta.description), 4900),
+            // 27 = Education (the Lamplight Bible stories), 22 = People & Blogs.
+            categoryId: lamplight ? "27" : "22",
+          },
+          status: { privacyStatus: meta.privacyStatus, selfDeclaredMadeForKids: madeForKids },
         }),
         signal: AbortSignal.timeout(60_000),
       }
