@@ -211,6 +211,11 @@ holds a child changes its picture about every five seconds and never leaves the 
   "The Night JESUS Was BORN", "JESUS Calms the STORM". It is filed as
   `The Lamp & The Thread — S2E01: The Night JESUS Was BORN`; the YouTube title becomes
   "The Night JESUS Was BORN | Bible Stories for Kids" automatically.
-- NAOMI is love and warmth (owner, 2026-11-21): her warmth is set in her VOICE SETTINGS (stability 0.3, style 0.75 — the
-  owner chose the sample with NO cue). Write Naomi's lines WITHOUT a delivery cue; only `[whispers]` or `[softly]` at a
-  true hush moment (a cued line goes to the other voice model and sounds different).
+- NAOMI is love and warmth, and her tone follows the moment (owner, 2026-11-21). Her voice settings carry the warmth
+  (stability 0.3, style 0.75). Give each line the delivery its moment needs, and vary it — never the same cue three
+  lines running: [cheerfully] for the liturgy calls and the quiz · [excited] when a promise clicks ("the forever-throne!")
+  · [awe] for a wonder or a look-back · [whispers] for a secret · [solemnly] before Scripture that carries weight ·
+  [playfully] when she teases or answers with a question · [laughs] once or twice · [tenderly] to a child's deep
+  question and "little one, by your lamp" · [softly] at the hush and "Lamp down low". A plain teaching line (the lesson,
+  an explanation) stays uncued — that is her everyday voice. PIP likewise: [giggles], [awe], [whispers], [curious],
+  [excited] as the moment asks.
