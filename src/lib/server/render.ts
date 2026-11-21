@@ -2919,8 +2919,26 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             } else if (storyAnchor) {
               // Solo story-character beat: the 360° sheet is the identity.
               const { editImage } = await import("./images");
+              // The edit keeps its source's SHAPE. A turnaround sheet that
+              // happened to be drawn tall gave a tall picture, and the wide
+              // film then cropped the character's head off (S2E01: every
+              // Mary-only beat). Fit the sheet onto a canvas of the film's
+              // shape first.
+              let anchorBuf = storyAnchor;
+              if (wide) {
+                const src = `anchorfit_${i}_in.png`, dst = `anchorfit_${i}_out.png`;
+                fs.writeFileSync(path.join(jobDir, src), storyAnchor);
+                const fit = await run(
+                  "ffmpeg",
+                  ["-y", "-i", src, "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0xF3EFE6", "-frames:v", "1", dst],
+                  jobDir
+                ).catch(() => ({ code: 1, err: "" }));
+                if (fit.code === 0 && fs.existsSync(path.join(jobDir, dst))) anchorBuf = fs.readFileSync(path.join(jobDir, dst));
+                fs.rmSync(path.join(jobDir, src), { force: true });
+                fs.rmSync(path.join(jobDir, dst), { force: true });
+              }
               const out = await editImage(
-                storyAnchor,
+                anchorBuf,
                 `${beatPrompt} Compose this as a NEW scene using EXACTLY the character from the reference sheet — same face, same hair, same outfit, same proportions — in a natural composition for this moment, never the reference's side-by-side views. FULL-BLEED cinematic frame filling the entire image edge to edge, ABSOLUTELY NO text, letters, or words anywhere.`
               );
               if (out) return out;
