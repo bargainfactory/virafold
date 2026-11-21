@@ -1,64 +1,169 @@
 # S2E12 — Jesus the King on a Donkey
-# PROMISE: You will watch the true King ride into the great city — not on a war-horse but on a borrowed baby donkey — while children your size out-sing the grown-ups.
+# PROMISE: You will watch the true King ride into the great city — not on a war-horse but on a borrowed young donkey — and hear Him say Yes to the singing of children exactly your size.
 # REPEATABLE — "Hosanna!"
-# ARC — WANT: Pip wants to cheer for the King with everything he's got | NEED: the true King comes humble, and children's praise is exactly the praise He defends | TURN: "if these were silent, the very stones would cry out" | TEAR-BEAT: Jesus defending the children's hosannas to their scowling elders (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# GROUP — THE TWELVE: twelve Galilean working men in earth-tone robes and sashes, distinct silhouettes (tall, short, broad, young), always framed as a traveling household around one center; Peter, John and Judas carry the featured faces.
-# GROUP — THE FESTIVAL CROWD: pilgrims of every age lining the road down the Mount of Olives, cloaks and palm branches in their hands, faces blazing with hope.
-# GROUP — THE WORRIED LEADERS: a knot of stern robed officials at the road's edge and in the temple court — specific anxious men with furrowed faces, never a people, never a caricature.
-# GROUP — THE TEMPLE CHILDREN: boys and girls of lamp-room age weaving through the temple courts, waving small branches, utterly unafraid.
-# PROP — THE YOUNG DONKEY: a small grey colt, never ridden before, soft-eyed and sure-footed under its Rider — the same colt in every shot.
+# ARC — WANT: Eli wants to know what the forever-King will look like when He rides in at last — where is the war-horse, where is the crown? | NEED: to see that the true King comes gentle and low, and stops for the ones everybody else hushes — a blind beggar, a small lost man, the children | TURN: a borrowed colt, and "the very stones will cry out" | TEAR-BEAT: the King weeps over the city that is cheering Him (~62%), paid off by His "Yes" to the children's hosanna (~82%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — BARTIMAEUS: Physical — a roadside blind beggar outside Jericho, patched cloak (his one possession), upturned weathered face, staff across his knees. Personality — out-shouts the crowd ("Son of David!" — Mark 10:47); throws OFF the cloak when called (Mark 10:50); follows on the road, seeing. Aliases — "the blind beggar of Jericho".
+# CAST — ZACCHAEUS: Physical — a small, quick, richly dressed chief tax collector, rings on soft fingers, surprisingly nimble in a sycamore tree. Personality — wants to SEE more than to be seen (Luke 19:3-4); joy makes him generous on the spot — half to the poor, fourfold restored (Luke 19:8). Aliases — "the little tax collector", "the man in the tree".
+# GROUP — THE DISCIPLES: twelve Galilean working men in earth-tone tunics and travel cloaks, sun-browned and dark-haired, bearded and young together, always walking close around their Teacher like one traveling household. Their lines are tagged THE DISCIPLES.
+# GROUP — THE CROWD: pilgrims going up to the Passover feast and the townspeople along their way — fathers in head-cloths, mothers with babies, grandparents with staffs, barefoot boys and girls — warm tan to deep brown faces, dark hair, plain undyed and striped tunics and cloaks, many carrying green palm branches. Their lines are tagged THE CROWD.
+# GROUP — THE CHILDREN: a dozen boys and girls of the city, five to ten years old, warm brown skin, dark curly or braided hair, short plain tunics of undyed, rust and faded blue cloth, bare dusty feet, each waving one small green palm branch; none of them looks like the boy of the lamp room. Their lines are tagged THE CHILDREN.
+# GROUP — THE LEADERS: five chief priests and scribes of the temple — careful grey-bearded men in fine white and dark robes with long tassels and white turbans, standing a little apart with folded arms, indignant and afraid; particular worried men, never a caricature. Their lines are tagged THE LEADERS.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE OLIVET ROAD: the steep road down the Mount of Olives through silver-green olive groves, the walls and golden roofs of Jerusalem rising glorious across the valley.
-# NOTE — GOD: the Father is never depicted; warm light alone.
-# NOTE — JESUS: the registered design; He speaks ONLY what the Gospels record; His face on the ride carries both the joy of the welcome and the setting-toward-Jerusalem steadiness underneath.
+# PLACE — THE JERICHO ROAD: a hot white road under tall date palms at the edge of the palm-city of Jericho — a low stone wall where beggars sit, a great old sycamore-fig tree with thick low branches spreading over the way, crowds lining both sides.
+# PLACE — THE JERICHO HOUSE: the fine courtyard house of a rich man in the palm-city — a shaded dining room open to a paved courtyard, a low table spread with bread, figs and olives, cushions for reclining, striped wall-hangings, a carved wooden chest, date palms beyond the courtyard wall, warm late-afternoon light.
+# PLACE — THE BETHPHAGE LANE: a quiet lane of a small village on the hill of olives — low plastered stone houses with flat roofs, one wooden door in a sunlit wall with an iron tethering-ring beside it, a stone water trough, a fig tree leaning over the wall, olive groves beyond the last house.
+# PLACE — THE MOUNT OF OLIVES ROAD: the steep stony road winding down the hill of olives toward Jerusalem — grey-green olive groves on either side, date palms by the way, and across the deep valley the whole golden city on its hill, the temple blazing white and gold.
+# PLACE — THE JERUSALEM GATE: a great arched gate in the honey-coloured city wall at the foot of the hill of olives — a stone road rising to it, the wall and the white-and-gold temple shining above, crowds pouring out through the arch.
+# PLACE — THE TEMPLE COURTS: the great open court of the temple in Jerusalem — a vast pavement of pale stone under the open sky, ringed by long roofed colonnades of tall white pillars, broad steps climbing to inner gates of bronze and gold, the white-and-gold sanctuary rising above everything, pilgrims small in the wide space.
+# NOTE — GOD: never staged as a figure. Tonight the Father does not speak aloud; His presence is warm daylight and the golden thread only.
+# NOTE — JESUS: the registered face. He speaks only what the Gospels record. On the ride He is gentle and steady on a YOUNG GREY DONKEY COLT (long ears, soft eyes, the same colt in every picture — a donkey, never a lamb, never a horse). His tears over the city are silent and dignified. In the temple He is firm, never raging.
+# NOTE — RESTRAINT: no whip, no weapon, nobody struck or hurt in the temple — tables tipped, coins rolling, doves fluttering free, sellers stepping back. His words about the city's ruin are not spoken tonight. The opposition is a few particular leaders, indignant and afraid — never a people. No crowns, no war-horses, no soldiers.
 
-NARRATOR: [[Palette: palm-green and road-gold. Three-second cold open, remembering paired with fulfillment: an ancient scroll-glimpse of a crowned whisper — a scepter, a tied-up young donkey, grapes heavy on a vine — then the same little donkey, real and grey and soft-eyed, tied by a doorway in a village street, waiting for someone.]] Hundreds of years before tonight, little ones, the prophets whispered something strange: when the true King finally comes... look for a DONKEY. Tonight, the donkey gets untied.
+NARRATOR: [[THE BETHPHAGE LANE: early morning, the quiet lane empty of people; a brown mother donkey and her young grey donkey colt tied side by side at the iron ring beside the wooden door, the colt's long ears pricked as if listening. No people anywhere.]] Last time, little ones, I promised you a borrowed donkey. Here he is, waiting. Hundreds of years ago a prophet whispered something strange: when the true King comes at last... look for a donkey.
+NARRATOR: [[THE JERICHO ROAD: the hot white road under the date palms, empty and still; one patched cloak spread on the low stone wall where beggars sit, a wooden begging bowl beside it. No people anywhere.]] But first the King has two stops to make. One for a man who cannot see. And one for a man nobody wants to see. Tonight, lamplighters... the King rides in.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night — the room nearly sunrise-warm now.]] Then gather close, lamplighters — tonight: a borrowed colt, a road paved with coats, a shout called HOSANNA... and children exactly your size doing the bravest singing in the whole Book. Sing it with me — practice for later!
+NAOMI: Then gather close, lamplighters — tonight a road is paved with coats, a little colt carries a King, and children exactly your size sing the bravest song in the whole city. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-PIP: [excited] A king is coming?! Can I cheer? Naomi, when the King comes, I want to cheer the LOUDEST!
-NAOMI: [warm] Save every drop of it, little lamb — tonight your cheering has a name, and even a defender. Watch first how the King chooses to arrive.
-NARRATOR: [[Bethphage, by the Mount of Olives: Jesus sending two disciples ahead; the village lane; the young grey colt tied by a door, exactly as He said.]] As they drew near Jerusalem, Jesus sent two of His friends ahead: "Go into the village, and you will find a colt tied there, on which no one has ever yet sat. Untie it and bring it. And if anyone asks why — say this: 'The Lord has need of it.'" And they went... and found it exactly, EXACTLY as He had said.
-ELI: [giggles] Imagine borrowing a donkey with just — "the Lord needs it!" And it WORKED!
-NAOMI: It worked, Eli — because the whole city's heart was leaning toward Him that week. They threw their cloaks over the little colt for a saddle... and the King of kings climbed onto a borrowed baby donkey.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: a mighty war-horse with plumes and armor on one side — and the small grey colt on the other; no text anywhere.]] Watch the lamp — treasure-box time, and it is the key to the whole ride: in those days, little ones, a king coming in WAR rode a great horse. But a king coming in PEACE rode a donkey. And the old prophet Zechariah had promised it exactly: "Behold, your King is coming to you — righteous, and having salvation — HUMBLE, and mounted on a donkey, on a colt, the foal of a donkey." And older still — all the way back by Jacob's firelight — the blessing of Judah whispered of the Coming One who ties his young donkey to the vine. The lamp has been waiting hundreds of years for this little grey colt. Here he comes.
-NARRATOR: [[THE ENTRY, wide and glorious: down the steep Olivet road, Jerusalem golden across the valley — Jesus on the colt, and the whole festival multitude erupting: cloaks flung down to carpet the road, palm branches waving and falling like green rain, people running ahead and behind.]] And as He rode, the crowds spread their cloaks on the road, and cut branches and spread them too — a king's carpet of coats and palms —
-ELI: [awe] The whole ROAD is made of COATS!
-NARRATOR: — and the whole multitude began to rejoice and praise God with a LOUD voice for all the mighty works they had seen:
-NARRATOR: [[Faces in the crowd: pilgrims, mothers lifting babies, old men weeping into their beards, and everywhere children — running, waving, shouting first and loudest.]] "HOSANNA! Blessed is the King who comes in the name of the Lord! Hosanna in the highest!" Hosanna, little ones — it means "SAVE us, please!" — a cry for help that had turned into a cheer, the way it does when the Helper finally comes over the hill.
-PIP: [shouting with joy] HOSANNA! Hosanna in the highest!
-ELI: [laughing] Pip's practicing!
-NARRATOR: [[The road's edge: THE WORRIED LEADERS, stern and stiff among the celebration, beckoning toward Jesus with pinched faces.]] But not everyone was singing. Some of the leaders — worried men, frightened for their order and their city — pushed to the front and called out: "Teacher... rebuke Your disciples! Make them stop!" And Jesus — still riding, still steady — answered them with one of the most wonderful sentences of the whole week:
-JESUS(yeshua): I tell you... if these were silent — the very STONES would cry out.
-ELI: [awe] The STONES? The rocks of the road would have SUNG?
-NAOMI: That is how true the moment was, Eli. All creation had waited since the garden gate for this King on this road — the praise was coming out of SOMETHING that day. The children just got there before the rocks did.
-NARRATOR: [[The temple courts, after: Jesus healing the blind and the lame who come to Him — and all around, THE TEMPLE CHILDREN, still waving branches, still singing "Hosanna to the Son of David!", their voices ringing off the great stones; the worried leaders gathering, indignant.]] And He came into the temple, and the blind and the lame came to Him there, and He healed them. And the CHILDREN — the children, little ones! — were still singing, right there in the holy courts: "Hosanna to the Son of David!" And the chief men heard it and got mad and grumpy about it: "Do You HEAR what these children are saying?"
-NARRATOR: [[The tear-beat, warm and unhurried: Jesus turning to the stern faces — then looking past them, down, at the small singers; His whole face gentling into delight as He gathers their singing under His answer like a hen gathering chicks; one small singer's face lighting like a lamp; one stern leader's shoulders slowly dropping, undone.]] And Jesus said: "Yes. Have you never read — 'Out of the mouth of little ones and nursing babies, You have prepared PRAISE'?" Hear it, lamplighters, and never, ever forget it: the grown-ups wanted the children hushed... and the King of the universe stood up for the children's singing. Your voice, Pip. Your hosanna. Prepared praise — planned by heaven, defended by Jesus, written into the Book forever.
-PIP: [softly, overwhelmed] He stood up... for the singing kids. For kids like US.
-NAOMI: [tender] For exactly, precisely, kids like you, little lamb. Of everyone in Jerusalem that day, it was the children who got it right — and He said so, out loud, to the important men. No one is too small to welcome the King. The children of Jerusalem proved it with palm branches.
-ELI: No war-horse tall, no shining pride —
-PIP: a little donkey for the ride!
-ELI: The coats came down, the palms came free —
-PIP: HOSANNA! — sang the smallest, loudest, ME!
-NAOMI: So, little ones — tonight's one clear thing comes in two halves: the true King comes HUMBLE — peace on a borrowed colt, exactly as promised, right down to the donkey. And the truest welcome He got came from the SMALLEST voices there. When you sing to Him, lamplighters — in a big church or alone by a little lamp — you are doing the thing Jesus Himself defended. Sing like the stones are waiting for their turn.
-NAOMI: Quiz time, lamplighters! What did the true King ride into Jerusalem — a war-horse, or a donkey? Shout it out!
-ELI: A DONKEY! A little borrowed colt — just like the prophets promised!
-NAOMI: And when the leaders wanted the children hushed, what did Jesus say their singing was? Shout it out!
-PIP: PREPARED PRAISE! Out of the mouth of little ones!
+ELI: [excited] Naomi! The forever-King is going up to the great city at last! Will He have a war-horse? And a crown? And a hundred trumpets?
+NAOMI: [warm] Hold that question with both hands, Eli. Tonight He answers it Himself.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a shepherd-king with a harp kneeling at night in a hall of cedar, one bright star shining above an empty golden throne; no text anywhere.]] Watch the lamp — treasure-box first. Do you remember the night of the forever-throne? God promised King David a son whose kingdom would never end: "your throne will be established forever." So God's people waited a thousand years for that King, and they gave Him a name — the Son of David.
+PIP: [puzzled] The SUN of David? Like the sun in the sky?
+NAOMI: [warm] Son, little lamb — a boy from David's own family, born to be King. Listen for that name tonight. The first one to shout it cannot even see.
+NARRATOR: [[THE JERICHO ROAD: BARTIMAEUS sitting on the low stone wall in his patched cloak, staff across his knees, his weathered face turned up toward the sound of many feet; THE CROWD streaming past under the palms. No Jesus in this scene.]] As Jesus drew near to Jericho, a blind man was sitting beside the road, begging. His name was Bartimaeus. When he heard the crowd going by, he asked what was happening.
+THE CROWD(altair): [[THE JERICHO ROAD: a kindly man of THE CROWD bending down to BARTIMAEUS on the stone wall, one hand pointing back along the road. No Jesus in this scene.]] Jesus of Nazareth is passing by,
+BARTIMAEUS(castor): [[THE JERICHO ROAD: BARTIMAEUS sitting bolt upright on the stone wall, both hands cupped round his mouth, shouting toward the road with all his strength. No Jesus in this scene. No David in this scene.]] Jesus, Son of David, have mercy on me!
+ELI: [gasp] He said it! Son of David! The blind man knows who is coming!
+NAOMI: He cannot see the road, Eli... but he can see the King.
+NARRATOR: [[THE JERICHO ROAD: several of THE CROWD turning on BARTIMAEUS with fingers at their lips and flat hushing hands; BARTIMAEUS leaning past them, mouth wide, shouting louder still.]] Many people admonished him to be silent — they told him sternly, hush! — but he cried out all the louder,
+BARTIMAEUS(castor): [[THE JERICHO ROAD: close on BARTIMAEUS, his upturned face straining, one hand stretched out into the empty air in front of him. No David in this scene.]] Son of David, have mercy on me!
+NARRATOR: [[THE JERICHO ROAD: JESUS standing still in the middle of the white road, turned toward the low stone wall, THE DISCIPLES and THE CROWD halting all around Him.]] And Jesus stopped. A whole parade was going up to the great city... and the King stopped for one voice.
+JESUS(yeshua): [[THE JERICHO ROAD: JESUS with one open hand held out toward the low stone wall where BARTIMAEUS sits listening.]] Call him.
+THE CROWD(altair): [[THE JERICHO ROAD: two of THE CROWD taking BARTIMAEUS gently by the elbows, their faces suddenly kind.]] Take courage!
+THE CROWD(altair): [[THE JERICHO ROAD: the same two of THE CROWD helping BARTIMAEUS to his feet, one pointing him toward the middle of the road.]] Get up! He is calling for you.
+NARRATOR: [[THE JERICHO ROAD: BARTIMAEUS leaping up from the stone wall, his patched cloak flung off behind him in mid-air, his hands out before him, hurrying toward JESUS, who waits in the road.]] Throwing off his cloak, Bartimaeus jumped up and came to Jesus.
+PIP: But Naomi — that cloak was his ONLY thing!
+NAOMI: His only thing, little lamb. And he dropped it like a crumb. He was on his way to something better.
+JESUS(yeshua): [[THE JERICHO ROAD: JESUS bending a little toward BARTIMAEUS, who stands before Him with unseeing eyes and open hands.]] What do you want Me to do for you?
+BARTIMAEUS(castor): [[THE JERICHO ROAD: close on BARTIMAEUS, his face lifted toward the voice of JESUS, his lips trembling with hope.]] [softly] let me see again.
+JESUS(yeshua): [[THE JERICHO ROAD: JESUS with one hand lifted gently toward the closed eyes of BARTIMAEUS.]] Receive your sight!
+JESUS(yeshua): [[THE JERICHO ROAD: JESUS smiling, His sturdy hand resting on the shoulder of BARTIMAEUS.]] Your faith has healed you.
+NARRATOR: [[THE JERICHO ROAD: BARTIMAEUS with wide bright seeing eyes, looking straight into the face of JESUS, green palms and blue sky shining behind them.]] Immediately he received his sight. And the very first thing his new eyes saw... was the face of Jesus.
+NARRATOR: [[THE JERICHO ROAD: BARTIMAEUS walking close behind JESUS with his arms flung up to the sky, laughing, the patched cloak left forgotten on the stone wall; THE CROWD praising with lifted hands.]] And he followed Jesus along the road, glorifying God. And all the people, when they saw it, gave praise to God.
+NARRATOR: [[THE JERICHO ROAD: JESUS walking under the date palms into the palm-city, THE DISCIPLES close behind Him, THE CROWD packed thick along both sides of the way.]] Then Jesus entered Jericho and was passing through.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: the fallen walls of an old city in morning dust, and one small house left standing on the broken wall with a scarlet cord hanging from its window; no text anywhere.]] Watch the lamp — Jericho! Do you remember the night the walls fell down, and one house was kept safe by a scarlet cord? Joshua came to this city long ago. And Jesus carries the very same name as Joshua. Watch what happens to one house today.
+NARRATOR: [[THE JERICHO ROAD: ZACCHAEUS alone at the edge of the road in rich striped robes, rings on his fingers, a leather money-pouch at his belt; the townspeople near him turning their shoulders away.]] And there was a man named Zacchaeus, a chief tax collector, who was very wealthy.
+NARRATOR: [[THE JERICHO ROAD: ZACCHAEUS hopping on tiptoe behind a row of tall backs, THE CROWD standing shoulder to shoulder and nobody making room for him. No Jesus in this scene.]] He was trying to see who Jesus was, but could not see over the crowd because he was small in stature.
+PIP: Small in... statue?
+NAOMI: [warm] Stature, little lamb — how tall you are. And Zacchaeus was not very.
+PIP: [giggles] Like ME!
+NARRATOR: [[THE JERICHO ROAD: ZACCHAEUS scrambling up the thick low branches of the great old sycamore-fig tree, his rich robes hitched to his knees, one sandal slipping; THE CROWD below not noticing. No Jesus in this scene.]] So he ran on ahead and climbed a sycamore tree to see Him, since Jesus was about to pass that way.
+ELI: [giggles] A rich grown-up... up a TREE!
+NARRATOR: [[THE JERICHO ROAD: JESUS stopped directly beneath the sycamore-fig tree, His face tilted up into the leaves; the man in the tree peering down between the branches, frozen with surprise.]] When Jesus came to that place, He looked up and said,
+JESUS(yeshua): [[THE JERICHO ROAD: close on JESUS looking up and smiling, one hand beckoning downward; ZACCHAEUS clinging to his branch above.]] Zacchaeus, hurry down, for I must stay at your house today.
+PIP: [awe] He knew his NAME!
+NAOMI: Nobody told Him, little lamb. The man who climbed up to see... was already seen.
+NARRATOR: [[THE JERICHO ROAD: ZACCHAEUS dropping from the lowest branch at the feet of JESUS, his robes askew, fig leaves in his hair, his whole face one wide astonished smile.]] So Zacchaeus hurried down and welcomed Him joyfully.
+NARRATOR: [[THE JERICHO ROAD: ZACCHAEUS leading JESUS away by the sleeve toward a fine doorway; behind them THE CROWD frowning, heads together, muttering behind their hands.]] And all who saw this began to grumble, saying,
+THE CROWD(altair): [[THE JERICHO ROAD: the frowning faces of THE CROWD, one man pointing after the two as they go in at the doorway.]] He has gone to be the guest of a sinful man!
+NAOMI: Tax collectors took more money than they should, little ones, and kept it. Now watch what one visit does.
+ZACCHAEUS(cosmo): [[THE JERICHO HOUSE: ZACCHAEUS standing up from the low table with both hands open, a heavy leather money-bag set down in front of JESUS, who reclines at the table watching him kindly.]] Look, Lord, half of my possessions I give to the poor,
+ZACCHAEUS(cosmo): [[THE JERICHO HOUSE: ZACCHAEUS tipping the money-bag so that silver coins spill across the low table, his eyes wet and glad; JESUS smiling.]] and if I have cheated anyone, I will repay it fourfold.
+PIP: Fourfold? Is that folding?
+NAOMI: Four times as much, little lamb. Take one coin — give back...
+PIP: One, two, three, FOUR!
+JESUS(yeshua): [[THE JERICHO HOUSE: JESUS with one hand laid on the shoulder of ZACCHAEUS, the other hand open toward the whole sunny house. No Abraham in this scene.]] Today salvation has come to this house, because this man too is a son of Abraham.
+JESUS(yeshua): [[THE JERICHO HOUSE: close on JESUS, His calm kind face turned toward the open courtyard door and the bright day beyond it.]] For the Son of Man came to seek and to save the lost.
+ELI: [awe] Salvation came to ONE house in Jericho... again!
+NAOMI: Look how the story rhymes, Eli. Many who love this Book have noticed it. Now — up to the great city.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: JESUS standing among the olive groves with THE DISCIPLES, pointing ahead toward a small village of flat roofs; two of them stepping forward, ready to go.]] As they approached Jerusalem and came to Bethphage on the Mount of Olives, Jesus sent out two disciples,
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS speaking to two of THE DISCIPLES, one hand pointing toward the little village ahead.]] Go into the village ahead of you, and at once you will find a donkey tied there, with her colt beside her. Untie them and bring them to Me.
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS with a small calm smile and one open palm, the two of THE DISCIPLES glancing at each other, puzzled.]] If anyone questions you, tell him that the Lord needs them, and he will send them right away.
+NARRATOR: [[THE BETHPHAGE LANE: two of THE DISCIPLES stopping short in the lane and staring — the brown mother donkey and her young grey donkey colt tied at the wooden door, exactly as they were told. No Jesus in this scene.]] So those who were sent went out and found it just as Jesus had told them.
+NARRATOR: [[THE BETHPHAGE LANE: one of the two loosening the rope from the iron ring, the young grey donkey colt nosing his sleeve; a man and his wife, the owners, stepping out of the wooden door with their hands raised in a question.]] As they were untying the colt, its owners asked why.
+THE DISCIPLES(castor): [[THE BETHPHAGE LANE: two of THE DISCIPLES answering together, one with his hand on the neck of the young grey donkey colt; the owners nodding slowly and stepping back.]] The Lord needs it,
+ELI: [giggles] Imagine borrowing a donkey with just four words!
+PIP: And it WORKED!
+NARRATOR: [[THE BETHPHAGE LANE: the two of THE DISCIPLES leading the brown mother donkey and the young grey donkey colt away down the lane toward the olive groves, the owners waving from the wooden door.]] This took place to fulfill what was spoken through the prophet.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: an old prophet standing on a city wall at dawn, pointing down a long road where one small far-off king rides a young donkey toward an open gate; no text anywhere.]] Watch the lamp — the prophet Zechariah, five hundred years before tonight: "See, your King comes to you, righteous and victorious, humble and riding on a donkey, on a colt, the foal of a donkey."
+ELI: [excited] The donkey! That is the whisper — look for a DONKEY!
+NAOMI: The very one, Eli. Zechariah, chapter nine, verse nine. In those days a king coming to fight rode a war-horse. A king coming in peace rode a donkey.
+ELI: [awe] So that is my answer. No war-horse. He comes in PEACE.
+NAOMI: Did you see the promise KEPT, lamplighters? And there is an older whisper still. Old Jacob, who saw the ladder, blessed his son Judah and said the King's staff would stay in his family. And in the very next breath: "He ties his donkey to the vine". Many who love this Book have noticed it.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: two of THE DISCIPLES spreading their cloaks over the back of the young grey donkey colt; JESUS standing beside it with one hand on its neck, the brown mother donkey close by.]] Then they led the colt to Jesus and threw their cloaks over it, and He sat on it.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: JESUS seated on the young grey donkey colt, riding gently, His sandalled feet hanging nearly to the ground, THE DISCIPLES walking at either side.]] No saddle. No sword. No crown. The King of everything, on a borrowed colt that no one had ever ridden.
+NAOMI: Do you remember King Solomon, who built the golden temple? On his crowning day David's son rode his father's own mule, while the whole city shouted. Now the Son of David rides in.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: THE CROWD laying their cloaks flat on the stony road ahead of the young grey donkey colt — red, blue, brown and striped, a carpet of coats; JESUS riding onto it.]] A massive crowd spread their cloaks on the road,
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: boys up in the date palms cutting green branches, THE CROWD below waving palm branches and laying them down before JESUS on the young grey donkey colt.]] while others cut branches from the trees and spread them on the road. They took palm branches and went out to meet Him, shouting:
+THE CROWD(altair): [[THE MOUNT OF OLIVES ROAD: THE CROWD running ahead of JESUS on the young grey donkey colt, palm branches high, mouths wide with joy. No David in this scene.]] Hosanna to the Son of David!
+THE CROWD(altair): [[THE MOUNT OF OLIVES ROAD: a grandmother and a small girl of THE CROWD side by side at the roadside, both waving palm branches as JESUS rides by on the young grey donkey colt.]] Blessed is He who comes in the name of the Lord!
+THE CROWD(altair): [[THE MOUNT OF OLIVES ROAD: THE CROWD following behind JESUS on the young grey donkey colt, cloaks whirling over their heads, faces lifted to the sky.]] Hosanna in the highest!
+PIP: [puzzled] Hose-anna? Who is Anna?
+NAOMI: [warm] Hosanna, little lamb. It comes from an old temple song, Psalm one hundred eighteen: "O LORD, save us, we pray." Hosanna means, save us, please! A cry for help that turned into a cheer — the way it does when the Helper finally comes over the hill.
+ELI: No war-horse tall, no sword, no pride —
+PIP: a little donkey for His ride!
+ELI: The coats came down, the palms waved high —
+PIP: Hosanna! was the whole road's cry!
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: the one great wide picture — the road tipping steeply downhill, JESUS on the young grey donkey colt small at the center of a river of people and palm branches, and across the deep valley the whole golden city shining on its hill.]] And as He approached the descent from the Mount of Olives, there it was. Across the valley towered the golden city.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: THE DISCIPLES all around JESUS on the young grey donkey colt, arms flung wide, heads thrown back, singing at the top of their voices.]] The whole multitude of disciples began to praise God joyfully in a loud voice for all the miracles they had seen:
+THE DISCIPLES(castor): [[THE MOUNT OF OLIVES ROAD: THE DISCIPLES shouting together, one young disciple holding a palm branch high over JESUS as He rides.]] Blessed is the King who comes in the name of the Lord!
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: THE LEADERS standing stiff at the edge of the road among THE CROWD, arms folded, worried eyes on JESUS as the young grey donkey colt carries Him toward them.]] But some of the leaders in the crowd said to Him,
+THE LEADERS(sirius): [[THE MOUNT OF OLIVES ROAD: the eldest of THE LEADERS stepping to the side of the young grey donkey colt, one anxious hand raised toward JESUS.]] Teacher, rebuke Your disciples!
+NAOMI: Rebuke — that means, make them hush. All that shouting about a King frightened them.
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS on the young grey donkey colt, calm and steady, one hand lowered toward the round grey stones at the edge of the road; THE LEADERS looking where He points.]] if they remain silent, the very stones will cry out.
+ELI: [awe] The STONES? The rocks of the road would have sung?
+NAOMI: That is how true this moment was, Eli. The praise was coming out of something that day. The children just got there before the rocks did.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: JESUS halted on the young grey donkey colt at a bend of the road, the palm branches lowered and still behind Him, gazing across the valley at the golden city with silent tears on His face.]] [softly] As Jesus approached Jerusalem and saw the city, He wept over it.
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: close on JESUS, tears bright on His cheeks, one hand lifted a little toward the far city as if to gather it in.]] [softly] If only you had known on this day what would bring you peace!
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS seen from behind on the young grey donkey colt, His head bowed, the golden city small and bright beyond Him.]] [softly] But now it is hidden from your eyes.
+PIP: [whispers] Naomi... why is the King crying at His own parade?
+NAOMI: [tender] Because He loves that city, little lamb. And He knows that many who cheer today do not yet see what kind of King He is. Before this week is over their cry will change. Tuck that away gently. And hold my hand, because I tell you first: the dark night that is coming ends in the brightest morning.
+ELI: [softly] Sunday is coming.
+NARRATOR: [[THE JERUSALEM GATE: JESUS riding the young grey donkey colt up the stone road to the great arched gate, THE CROWD pouring along with Him, townspeople leaning from the top of the wall to stare.]] When Jesus had entered Jerusalem, the whole city was stirred and asked, "Who is this?"
+THE CROWD(altair): [[THE JERUSALEM GATE: a man of THE CROWD calling up to the people on the wall, his palm branch pointing at JESUS on the young grey donkey colt beneath the arch.]] This is Jesus, the prophet from Nazareth in Galilee.
+NARRATOR: [[THE TEMPLE COURTS: JESUS on foot now, standing just inside the great open court; before Him rows of money-changers' tables stacked with coins, wicker cages of white doves, sellers calling out, buyers pushing.]] Then Jesus entered the temple courts — the house where people came to pray. But it was as loud as a market: buying, selling, and the clink of coins.
+NARRATOR: [[THE TEMPLE COURTS: JESUS, firm and calm, tipping a money-changer's table over with both hands — coins rolling away across the pale pavement, white doves fluttering free from an opened cage, the sellers stepping back unhurt with raised hands.]] He drove out all who were buying and selling there. He overturned the tables of the money changers and the seats of those selling doves.
+JESUS(yeshua): [[THE TEMPLE COURTS: JESUS standing among the tipped tables with one hand lifted toward the white-and-gold sanctuary above, His face firm and sorrowful.]] It is written: My house will be called a house of prayer.
+JESUS(yeshua): [[THE TEMPLE COURTS: JESUS with His open hand lowered toward the scattered coins on the pavement, the sellers looking down ashamed.]] But you are making it a den of robbers.
+NAOMI: He was not in a temper, little ones. He was firm, the way a good father is firm when someone blocks the door of his house. And once, in these very courts, He said a strange thing: "Destroy this temple, and in three days I will raise it up again." Tuck that in your treasure-box — we will open it another night.
+NARRATOR: [[THE TEMPLE COURTS: the great court quiet and sunlit now; a blind woman led by the hand and a lame man on a crutch coming across the pavement to JESUS, who reaches out both hands to them.]] The blind and the lame came to Him at the temple, and He healed them.
+NARRATOR: [[THE TEMPLE COURTS: THE CHILDREN skipping in a ring around JESUS, small palm branches waving; behind them the lame man leaping with his crutch held high.]] And the children — the children, little ones! — had followed the King right inside, still waving their branches, still shouting:
+THE CHILDREN(carina): [[THE TEMPLE COURTS: THE CHILDREN singing with wide-open mouths, palm branches high, their voices ringing off the tall white pillars. No David in this scene.]] [joyful] Hosanna to the Son of David!
+NARRATOR: [[THE TEMPLE COURTS: THE LEADERS standing between the pillars of the colonnade with folded arms, their faces indignant and afraid, watching THE CHILDREN sing around JESUS.]] But some of the leaders, the chief priests and scribes, were indignant — cross and prickly all over — when they saw the wonders He performed and the children shouting in the temple courts.
+THE LEADERS(sirius): [[THE TEMPLE COURTS: the eldest of THE LEADERS stepping up to JESUS, one stiff finger pointing down at THE CHILDREN.]] Do You hear what these children are saying?
+NARRATOR: [[THE TEMPLE COURTS: one small girl of THE CHILDREN with her palm branch lowered, looking up at JESUS with worried eyes; all the other small faces turned to Him, the whole court holding its breath.]] The singing stopped. Every small face turned to Jesus. Would the King tell them to hush?
+JESUS(yeshua): [[THE TEMPLE COURTS: JESUS looking down at THE CHILDREN, His whole face gentling into a smile, one hand resting on the small girl's shoulder.]] [warm] Yes.
+JESUS(yeshua): [[THE TEMPLE COURTS: JESUS turned to THE LEADERS, one arm sheltering THE CHILDREN gathered close at His side.]] Have you never read: From the mouths of children and infants You have ordained praise?
+PIP: [whispers] He said yes... to the singing kids. Kids like US.
+NAOMI: [tender] Kids exactly like you, little lamb. He was singing them Psalm eight. Ordained means planned on purpose. Long, long ago, God planned the praise of children.
+ELI: [awe] Naomi... He stopped for the blind man everybody hushed. He looked up for the small man nobody made room for. He said yes to the children. He rides low... so the small ones can reach Him!
+NAOMI: There is your war-horse answer, Eli — and you found it yourself. And that old hosanna song holds one more line: "The stone the builders rejected has become the cornerstone." Tuck that in your treasure-box — we will open it another night.
+NARRATOR: [[THE TEMPLE COURTS: THE CHILDREN singing again, louder than before, around JESUS in the sunlight; THE LEADERS turning away into the shade of the colonnade with their heads together.]] So the children sang on. But some of the leaders went away afraid, whispering together about how to stop Him.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: dusk; JESUS walking up the stony road with THE DISCIPLES, away from the city, one of them leading the young grey donkey colt home, the temple glowing rose-gold behind them across the valley.]] Then He left them and went out of the city to Bethany, where He spent the night.
+ELI: He stopped to hear a blind man call —
+PIP: He looked up for a man so small!
+ELI: The grown-ups frowned, the children sang —
+PIP: and through the courts His glad Yes rang!
+NAOMI: So, little ones — tonight's one clear thing: the true King comes humble. Not on a war-horse, but on a borrowed colt, exactly as the prophet promised. He stops for the one everybody hushes. He sees the one nobody makes room for. And He says yes to the praise of children.
+NAOMI: And you, little one, by your lamp — do you ever feel too small to be heard? Call to Him like Bartimaeus. Sing to Him like the children. The King who stopped on the road will stop for you.
+NAOMI: Quiz time, lamplighters! What did the true King ride into the great city — a war-horse, or a donkey? Shout it out!
+ELI: A DONKEY! A borrowed young colt!
+NAOMI: And what did the people and the children shout to welcome Him? Shout it out!
+PIP: HOSANNA! Hosanna in the highest!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: Behold, your king is coming to you; righteous and having salvation is he, humble and mounted on a donkey. Zechariah, chapter nine, verse nine.
-ELI: Behold, your king is coming.
-PIP: Humble — on a DONKEY!
+NAOMI: "See, your King comes to you, righteous and victorious, humble and riding on a donkey" Zechariah, chapter nine, verse nine.
+ELI: See, your King comes to you —
+PIP: humble, and riding on a DONKEY!
 NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Luke, chapter nineteen, and Matthew, chapter twenty-one. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — an upstairs room, a basin and a towel, bread broken by the hands that made the world... and a promise so new it made the old star-field blush. The most important supper ever eaten. Wash your hands — no... bring your FEET. You'll see.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — a man carrying a water jar, a room upstairs made ready, a basin and a towel... and the most important supper ever eaten. Wash your hands — no. Bring your FEET. You will see.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

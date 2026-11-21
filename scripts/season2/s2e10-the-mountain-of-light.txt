@@ -1,63 +1,168 @@
 # S2E10 — Jesus, Moses and Elijah on the Mountain of Light
-# PROMISE: For one blazing moment on a high mountain, you will see the light we have followed since "let there be" shine straight out of Jesus — and two old friends from our earliest lamp-nights standing beside Him.
+# PROMISE: For one blazing night on a high mountain you will see the light we have followed since the very first story shine straight out of Jesus — and hear the Father say what to do about it.
 # REPEATABLE — "Listen to HIM!"
-# ARC — WANT: Eli wants to see who Jesus REALLY is, under the dusty roads and the carpenter hands | NEED: to hear the Father's one command about Him: listen to Him | TURN: the cloud and the Voice | TEAR-BEAT: the glory gone quiet — "Jesus was found alone," and His hand on their shoulders: "Rise, and have no fear" (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — MOSES: Physical — a mighty old man of eighty (Ex 7:7), long grey-white beard, sun-darkened craggy face, simple shepherd's robe over one shoulder, ALWAYS carrying the wooden staff of God (Ex 4:20); after Sinai his face carries a faint lingering radiance (Ex 34:29). Personality — slow of speech and sure of God (Ex 4:10); the meekest man on earth (Num 12:3) yet fearless before Pharaoh; intercedes for the people even when they rage at him. Aliases — "the deliverer", "the man of God", "the shepherd of Israel".
-# CAST — ELIJAH: Physical — a wild-haired prophet of the hills, garment of hair with a leather belt (2 Kgs 1:8), wind-burned face, fierce kind eyes. Personality — stands alone against hundreds (1 Kgs 18:22); runs on God's strength; hears the low whisper after the fire (1 Kgs 19:12). Aliases — "the prophet of fire", "the Tishbite".
-# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon", "the fisherman", "the big fisherman".
-# CAST — JOHN THE BELOVED: Physical — the youngest disciple, late teens, smooth-faced with dark curls, quick observant eyes, a listener's stillness beside Peter's storm. Personality — leans close at the supper (John 13:25); stays at the cross and receives a mother (John 19:26-27); runs faster but waits at the tomb door (John 20:4-5). Aliases — "the beloved disciple", "the young one".
-# CAST — JAMES (son of Zebedee): Physical — John's older brother, broad-shouldered, storm-dark brows, a boat-hand's rope burns. Personality — a "son of thunder" (Mark 3:17) who wants fire from heaven (Luke 9:54) and learns the cup he'll drink (Mark 10:39). Aliases — "the elder brother", "son of thunder".
+# ARC — WANT: Eli wants to SEE who Jesus really is, under the dusty feet and the carpenter's hands | NEED: to hear the Father's one command about His Son — listen to Him — most of all when His words are hard | TURN: the bright cloud and the Voice | TEAR-BEAT: the glory gone quiet — a hand on a shoulder, "Do not be afraid", and they see no one except Jesus (~75%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, warm tan skin, curly dark hair and full beard, net-calloused hands, a patched earth-brown working tunic with a plain travel cloak and sash. Personality — first to speak, first to leap, first to sink (Matthew 14:29-30); the rock who learns rock-ness slowly. Aliases — "Simon", "Simon Peter", "the big fisherman".
+# CAST — JAMES: Physical — the young one's older brother, a broad-shouldered fisherman of about thirty, warm tan skin, storm-dark brows, dark hair and beard, a boat-hand's rope-burned hands, a plain belted working tunic. Personality — son of Zebedee, partner in the boats (Luke 5:10); a squared stance, quick to act. Aliases — none.
+# CAST — JOHN THE BELOVED: Physical — the youngest disciple, late teens, deep warm tan skin, dark wavy hair worn a little short, beardless and smooth-faced, quick observant eyes, a plain earth-tone fisherman's tunic, never cream robes. Personality — a listener's stillness beside Peter's storm; son of Zebedee and partner in the boats (Luke 5:10). Aliases — "the beloved disciple", "the young one".
+# CAST — MOSES: Physical — a weathered shepherd of about eighty, deep bronze-brown skin, long grey-white beard, deep-set searching eyes, a worn dusty-brown desert robe over a plain cream tunic, a faded ochre head-cloth. Personality — the meekest man on earth (Numbers 12:3); asked to see God's glory (Exodus 33:18); tonight he is seen talking with Jesus and is given no words. Aliases — none.
+# CAST — ELIJAH: Physical — a wild-haired prophet of the hills, about 50, garment of hair with a leather belt (2 Kgs 1:8), wind-burned face, fierce kind eyes. Personality — stands alone against hundreds (1 Kgs 18:22); runs on God's strength; learns the low whisper after the fire (1 Kgs 19:12). Aliases — "the prophet of fire", "the Tishbite".
+# FORM — JESUS (TRANSFIGURED): the same man, the same face clearly seen, but shining from within — His face bright as the sun, His robes dazzling white as light, a soft white-gold radiance pouring out of Him in every direction
+# GROUP — THE DISCIPLES: twelve Galilean working men in earth-tone tunics and travel cloaks, bearded and beardless, tall and short, sitting and standing close around their Teacher. Their lines are tagged THE DISCIPLES.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE HIGH MOUNTAIN: a bare wind-brushed summit above the cloud-line at dusk, tumbled silver stone, the world's lights tiny and far below, the sky enormous and close.
-# NOTE — GOD: the Father is never depicted; on the mountain He is the bright cloud and the Voice alone.
-# NOTE — JESUS: the registered design — and in the transfigured beats, the SAME registered face, now radiant: His face shining like the sun, His clothes blazing dazzling white, light from WITHIN, never a different face.
-# NOTE — STAGING: MOSES and ELIJAH appear with their REGISTERED designs exactly — the same faces the lamp has always drawn them with — standing in glory; they are seen speaking with Jesus but are given no invented dialogue.
+# PLACE — THE ROCK OF THE SPRINGS: a towering cliff of red-gold rock in the far north, springs of clear water pouring from a cave at its foot into a green pool, old empty niches cut in the cliff-face, wooded hills and a snow-topped mountain beyond.
+# PLACE — THE MOUNTAIN OF LIGHT: the bare quiet summit of a very high mountain above the clouds — pale rock, low wind-bent scrub, patches of snow, the world hidden under a floor of white cloud, an immense clear sky.
+# NOTE — GOD: never staged as a figure. On the mountain the Father is the bright cloud, one soft ray of warm light, and the Voice alone.
+# NOTE — JESUS: the registered face throughout. On the summit, from the moment He is changed until the cloud lifts, He is TRANSFIGURED: the same face clearly seen, shining from within, never a different man. Before and after, plain cream robes and ordinary light. He speaks only words Matthew records.
+# NOTE — RESTRAINT: MOSES and ELIJAH appear ONLY on the summit, with their Season 1 faces, and never speak (the Gospels record none of their words). The word about Jerusalem is spoken, never pictured: no cross, no city, no soldiers tonight. The firm word to Peter is sorrowful, never angry; the tempter is not shown. The fear on the mountain is seen wide — three men face down under a soft bright cloud — and ends with a hand on a shoulder.
 
-NARRATOR: [[Palette: dusk-silver into blazing white. Three-second cold open: three tired fishermen climbing behind Jesus up a darkening mountain path, little figures on a huge slope — and high above them, waiting, a summit holding its breath.]] Who IS He? Tonight, little ones... heaven answers with light.
+NARRATOR: [[THE ROCK OF THE SPRINGS: a dusty path winding north toward the red-gold cliff in morning light; JESUS walking ahead in His cream robes, THE DISCIPLES following in a long straggling line, the snow-topped mountain far beyond.]] Far in the north, little ones, on a dusty road, Jesus turned around to His friends... and asked them one question.
+NARRATOR: [[THE ROCK OF THE SPRINGS: close on JESUS stopped on the path and turned back toward us, His face calm and kind, one hand open, waiting for an answer.]] Who IS He? Some answered with guesses. One friend answered with his whole heart.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: the bare pale summit empty and waiting above the floor of white cloud, patches of snow, one hair-thin golden thread of light drifting up toward it through the clear evening sky. No people anywhere.]] And six days later, lamplighters, on a mountain above the clouds... heaven answered with light.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night — nearly a hearth now.]] Then gather close, lamplighters — tonight: a mountain, a blaze of glory, two faces you know from our oldest stories... and ONE command from the Father's own Voice. It is four words long, and it is for you too. Sing it with me!
+NAOMI: Then gather close, lamplighters — tonight: a question on a road, a mountain above the clouds, two faces you know from our oldest lamp-nights... and three small words from the Father's own Voice. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-ELI: [softly] Naomi... under the dust and the sandals and the carpenter hands — who IS He really? I want to SEE it. Just once.
-NAOMI: [tender] Then tonight is your night, Eli. Three friends got to see it, just once, so the rest of us could hear about it. Climb with them.
-NARRATOR: [[The climb: Jesus leading Peter, James and John up through the last trees into bare stone and wind, evening falling, the lake a far coin of silver below.]] About eight days later, Jesus took Peter and James and John — just the three — and went up on a high mountain to pray. The climb was long. The night came on. And the three fishermen, full of supper and thin mountain air... got sleepy.
-PIP: [giggles] They fell ASLEEP? On the special mountain night?
-NAOMI: [warm] Heavy-eyed as you on a long psalm, little lamb. Remember that mercy next time you doze in a holy place — three apostles got there first. But OH, what they woke to...
-NARRATOR: [[THE TRANSFIGURATION, vast and reverent: as Jesus prays, the change comes — His face alters, shining like the sun; His worn cream robes blaze to dazzling white, whiter than any fuller on earth could bleach them; light pours FROM Him, not onto Him — the mountain stones throwing His shadow of brightness; the three disciples jolting awake into glory.]] And as He was praying, the appearance of His face was ALTERED, and His clothing became dazzling white — blazing like lightning, like sun on snow. Little ones... all season the light has been AROUND Him — over the manger, through the opened sky, down on the dove. Tonight, for one unveiled moment, the light shone OUT of Him. It was His all along. It had been His since "let there be light." They woke... and saw His glory.
-ELI: [awe] It's HIM... the light was HIM the whole time. The lamp... the thread... the first morning... it was all HIM.
-NARRATOR: [[Two figures stand with Him in the glory, talking with Him — and they are KNOWN faces, the very ones our lamp has always drawn: MOSES, the mighty old deliverer, staff in hand, his once-borrowed shine now drowned in the true one; and ELIJAH, the wild-haired prophet of fire, wind-burned and fierce-kind — both of them in glory, both utterly at home.]] And behold — two men were talking with Him: MOSES... and ELIJAH. Look at their faces, little ones! You KNOW those faces — the deliverer who carried the stone words down the smoking mountain, the prophet who heard the whisper after the fire. Our old, old friends from the lamp's early nights — alive in glory, standing with Jesus on either side, talking with Him like old companions at last come to the wedding.
-PIP: [awe] They came BACK! The lamp remembered their faces!
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: old Moses on another mountain long ago, his face faintly shining from merely LOOKING at God's glory; no text anywhere.]] Watch the lamp — treasure-box time! Do you remember what happened to Moses' face on Sinai? It glowed for days — secondhand, little ones, a face that had only stood NEAR the glory. Tonight that same Moses stands beside the glory itself... and the Book tells us what the three friends overheard: Moses and Elijah were speaking with Jesus about His DEPARTURE — in the old tongue, His EXODUS — that He was about to accomplish at Jerusalem. Tuck that word away and keep it very safe: the first exodus led slaves out of Egypt through parted waters. His exodus will lead the whole world home through something darker and greater... and it is coming soon, in Jerusalem.
-PETER(rex): Master — it is GOOD that we are here! Let us make three tents — one for You, and one for Moses, and one for Elijah—
-PIP: [giggles, whispering] He's building TENTS! In the middle of the glory, Peter's building TENTS!
-NARRATOR: [[Peter mid-babble, arms spread wide with building plans, not knowing what he is saying — and even as he speaks, a bright cloud comes down the summit like a slow sea of light, overshadowing them all; the three friends dropping to their knees in it.]] Dear Peter — first to speak, as always, and not knowing what he said. He wanted to pitch tents and KEEP the moment, little ones — build the glory a campsite. But while he was still talking, a bright cloud overshadowed them... and out of the cloud came the Voice.
-VOICE(atlas): This is My Son... My Chosen One. LISTEN to Him.
-NARRATOR: [[Everything holds: the kneeling friends, the sea of light, the words hanging in the air like struck bells.]] Four words at the end, lamplighters — the Father's one command about His Son, the only instruction the Voice gave all season: LISTEN... TO... HIM. Not "admire Him from a distance." Not "build Him a tent." Listen to Him.
-NARRATOR: [[The tear-beat, hushed and unhurried: the cloud thinning; the blaze folding away like wings; the mountain grey-silver and ordinary again — and when the three friends dare to look up... Jesus is found ALONE: just Him, the dusty robes, the kind tired face they knew — walking over and touching each bowed shoulder in turn.]] And when the Voice had spoken... Jesus was found alone. Moses gone home. Elijah gone home. The glory tucked away again behind the carpenter's face. And He came to His three flattened friends, and touched them — the Book keeps the touch, little ones — and said: "Rise... and have no fear." The same hands. The same voice. All that glory... and He went back to being touchable, for them. For us.
-ELI: [softly] He had all THAT inside Him... and He still walked down the mountain with them. Back to the dusty roads. On purpose.
-NAOMI: [tender] On purpose, Eli. Glory that comes DOWN — it has been the whole story since Babel, and it will carry Him all the way to Jerusalem. They told no one in those days what they had seen... but John never forgot it. "We have seen His glory," he wrote, an old man with young eyes. Tonight, so have you.
+PIP: [excited] I KEPT it, Naomi! The Father's words at the river — you said we would hear them again on a MOUNTAIN!
+NAOMI: [warm] And tonight we climb it, little lamb. Hold your treasure tight.
+ELI: [softly] Naomi... He stops storms, and He breaks bread for thousands. But He still has dusty feet and carpenter's hands. Who is He REALLY? I wish I could SEE it. Just once.
+NAOMI: [tender] Three friends did see it, Eli — just once. Treasure-box first.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a great dark mountain wrapped in thick cloud with fire glowing at its top, and one small old shepherd with a staff climbing up into the cloud alone; no text anywhere.]] Watch the lamp — do you remember the night of the mountain of fire? Moses climbed up into the cloud to meet with God. And one day he asked the bravest thing anyone ever asked: "Please show me Your glory."
+PIP: [puzzled] Show me Your... GLOW-y?
+NAOMI: [warm] Very nearly, little lamb! GLORY — the shining of who God really is. But God answered, "You cannot see My face". So He hid Moses in a crack of the rock, and Moses saw only the edge of the brightness going by. Keep that. Now — to the road.
+NARRATOR: [[THE ROCK OF THE SPRINGS: JESUS and THE DISCIPLES arriving below the red-gold cliff, the springs pouring from the cave into the green pool, the old empty niches high in the rock above them.]] When Jesus came to the region of Caesarea Philippi, He questioned His disciples.
+NARRATOR: [[THE ROCK OF THE SPRINGS: the great red-gold cliff seen from the green pool, clear water pouring from the dark cave at its foot, the old niches in the rock standing empty. No people anywhere.]] It was a place of rock and running water, where people had once prayed to pretend gods.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS seated on a flat stone beside the green pool, turned toward THE DISCIPLES with one open hand, His face calm and kind.]] Who do people say the Son of Man is?
+NAOMI: Son of Man — that is the name Jesus most often called Himself.
+THE DISCIPLES(castor): [[THE ROCK OF THE SPRINGS: THE DISCIPLES sitting on the rocks around the green pool, two of them counting answers off on their fingers and shrugging. No John the Baptist in this scene. No Elijah in this scene.]] Some say John the Baptist; others say Elijah;
+THE DISCIPLES(castor): [[THE ROCK OF THE SPRINGS: more of THE DISCIPLES joining in, one scratching his beard, another spreading both hands wide. No Jeremiah in this scene.]] and still others, Jeremiah or one of the prophets.
+PIP: One, two, three, FOUR guesses!
+NAOMI: Good guesses, little lamb — great prophets, every one. But a guess is not an answer. Listen.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS leaning forward on His flat stone, looking slowly round the whole circle of THE DISCIPLES, the spring water bright behind Him.]] But what about you?
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: close on JESUS, His eyes steady and warm, one hand open on His knee, waiting.]] Who do you say I am?
+NARRATOR: [[THE ROCK OF THE SPRINGS: THE DISCIPLES gone quiet and looking at one another, nobody wanting to be first; JESUS waiting on His flat stone.]] The water went on running. Nobody spoke.
+NARRATOR: [[THE ROCK OF THE SPRINGS: PETER taking one step forward out of the circle toward JESUS, drawing a big breath, the green pool bright behind him.]] Then Simon Peter answered,
+PETER(leo): [[THE ROCK OF THE SPRINGS: PETER standing before JESUS with one hand on his own heart, his face wide open and sure.]] You are the Christ, the Son of the living God.
+ELI: [awe] He SAID it! Right out loud!
+NAOMI: The Christ — the Anointed One, the promised King that every one of our stories has been waiting for.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS on His feet now, both hands on the shoulders of PETER, smiling into his face. No Jonah in this scene.]] Blessed are you, Simon son of Jonah!
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS with one hand on the shoulder of PETER and the other lifted toward the open sky; PETER looking up where He points.]] For this was not revealed to you by flesh and blood, but by My Father in heaven.
+NAOMI: Peter did not work that out by being clever, little ones. The Father showed it to his heart.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS with one hand still on the shoulder of PETER, the other lifted toward the great red-gold cliff rising behind them.]] And I tell you that you are Peter, and on this rock I will build My church,
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS and PETER small at the foot of the cliff, the dark mouth of the cave behind them and bright water pouring out of it into the sun.]] and the gates of Hades will not prevail against it.
+PIP: [giggles] Peter means ROCK! But Naomi — he SANK in the lake. Just like a rock!
+NAOMI: [warm] He did, little lamb — and he is about to wobble again. But hear the promise: Jesus will build a family that nothing can knock down. Not even the dark gates of death.
+NARRATOR: [[THE ROCK OF THE SPRINGS: JESUS with one finger laid gently to His own lips, THE DISCIPLES leaning close in a tight circle around Him.]] Then He admonished the disciples not to tell anyone that He was the Christ. Not yet. First they had to learn what KIND of King He came to be.
+NARRATOR: [[THE ROCK OF THE SPRINGS: JESUS standing with THE DISCIPLES on the path, pointing away south over the far blue hills, His face grave and gentle; the men following His hand with troubled eyes.]] From that time on Jesus began to show His disciples that He must go to Jerusalem and suffer many things...
+NAOMI: [softly] Hold my hand for the next part, little ones. And remember — it ends in joy.
+NARRATOR: [[THE ROCK OF THE SPRINGS: the faces of THE DISCIPLES stunned and still, one with his hand over his mouth; JESUS seen from behind, speaking quietly to them.]] ...and that He must be killed and on the third day be raised to life.
+ELI: [whispers] The third day... raised to LIFE?
+NAOMI: Tuck that in your treasure-box — we will open it another night. But Peter heard only the sad half.
+NARRATOR: [[THE ROCK OF THE SPRINGS: PETER drawing JESUS a few steps away from the others by the sleeve, behind a boulder beside the green pool, shaking his head hard.]] Peter took Him aside and began to rebuke Him — that means, to tell Him off.
+PETER(leo): [[THE ROCK OF THE SPRINGS: PETER with both hands held up flat in front of JESUS, as if to block the road south.]] Far be it from You, Lord!
+PETER(leo): [[THE ROCK OF THE SPRINGS: close on PETER, his brows knotted with love and alarm, shaking his head; JESUS listening quietly.]] This shall never happen to You!
+PIP: [gasp] He told JESUS off?
+NARRATOR: [[THE ROCK OF THE SPRINGS: JESUS turning to face PETER squarely, His face firm and sorrowful, never angry; THE DISCIPLES watching from beside the pool.]] But Jesus turned and said to Peter,
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS with one hand raised, palm out, steady and firm, sending PETER back to the path behind Him; PETER stepping back with his mouth open. No Satan in this scene.]] Get behind Me, Satan! You are a stumbling block to Me.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS with His hand lowered now and resting on the arm of PETER, His eyes kind again; PETER looking at the ground.]] For you do not have in mind the things of God, but the things of men.
+ELI: [puzzled] But Naomi — Peter was trying to be KIND!
+NAOMI: [tender] He was, Eli. But do you remember the smooth voice in the wilderness, offering Jesus a crown the easy way? Jesus heard that same old idea in His friend's mouth — and He would not listen to it for one second. A stumbling block is a stone you trip on.
+PIP: A rock AND a tripping-stone? In ONE day?
+NAOMI: [warm] In one day, little lamb. And Jesus kept him anyway.
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: evening light; JESUS standing among THE DISCIPLES again, looking from face to face, PETER back in the circle with the rest.]] Truly I tell you, some who are standing here will not taste death
+JESUS(yeshua): [[THE ROCK OF THE SPRINGS: JESUS lifting His eyes from THE DISCIPLES to the snow-topped mountain far beyond the cliff, its peak catching the last gold of the sun.]] before they see the Son of Man coming in His kingdom.
+NAOMI: Some of them would SEE the King's brightness with their own eyes. And look what the Book tells next, lamplighters...
+ELI: Some said this and some said that —
+PIP: guesses falling, flat, flat, flat!
+ELI: Then Peter stood and said it true —
+PIP: The Christ, the Son of God, is YOU!
+NARRATOR: [[THE MOUNTAIN OF LIGHT: late afternoon on the steep stony path far below the summit; JESUS climbing ahead in His cream robes, and behind Him PETER, JAMES and the young one, four small figures on the long slope.]] After six days Jesus took with Him Peter, James, and John the brother of James...
+NARRATOR: [[THE MOUNTAIN OF LIGHT: seen from far off — the steep pale mountainside rising into a band of white cloud, and four tiny climbers on its path, JESUS in cream robes leading PETER, JAMES and the young one.]] ...and led them up a high mountain by themselves.
+PIP: One, two, three friends. Only three!
+NARRATOR: [[THE MOUNTAIN OF LIGHT: the four climbers coming up through the floor of white cloud into clear evening air — PETER puffing with his hands on his knees, JAMES pulling the young one up over a rock, JESUS waiting for them just above.]] Up and up they climbed. Past the last bent bushes. Past the snow. Up through the clouds themselves.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: dusk on the bare pale summit; JESUS kneeling a little apart on the rock with His face lifted and His hands open; PETER, JAMES and the young one sitting down heavily behind Him, wrapped in their cloaks.]] He went up on the mountain to pray. And Jesus prayed... and prayed... while the first stars came out.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: night; PETER, JAMES and the young one fast asleep in a heap against a boulder with their cloaks pulled up to their chins, PETER with his mouth open; beyond them JESUS still kneeling in prayer under the stars.]] Meanwhile Peter and his companions were overcome by sleep.
+PIP: [giggles] They fell ASLEEP? On the special mountain?
+NAOMI: [warm] Sound asleep, little lamb. But oh, what they are about to wake to. Eli — here comes your wish.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: JESUS kneeling in prayer, just beginning to be transfigured — a first soft white-gold light rising in His face from within, the dark rock around His knees starting to glow.]] And as He was praying, the appearance of His face changed...
+NARRATOR: [[THE MOUNTAIN OF LIGHT: JESUS transfigured, rising from His knees on the summit rock, His face bright as the sun and His robes turning dazzling white, light spilling over the stones at His feet.]] There He was transfigured before them.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: seen wide and reverent — JESUS transfigured, standing on the summit with His arms a little open, His face bright as the sun, His robes dazzling white, white-gold light pouring out of Him in every direction over the rock, the snow and the sea of cloud below, the night around Him turned to day.]] His face shone like the sun, and His clothes became as white as the light. The whole vast night, little ones, lit by one Man.
+PIP: [puzzled] Trans-FIGGY?
+NAOMI: [warm] Trans-FIG-ured, little lamb. It means changed, so that what was hidden on the inside shows on the outside.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: close on JESUS transfigured — the same kind face clearly seen, shining from within, the folds of His robes whiter than new snow.]] His clothes became radiantly white, brighter than any launderer on earth could bleach them. Whiter than the best washing day in the world.
+ELI: [awe] Naomi... the light is not shining ON Him. It is coming OUT of Him!
+NAOMI: [tender] There is your wish, Eli. Over the manger, the light came down. At the river, it opened the sky. Tonight it pours from the inside — because it was His all along.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: JESUS transfigured at the center of the summit, and standing in the glow on either side of Him, turned toward Him in quiet talk, MOSES, the old shepherd in his dusty-brown desert robe and ochre head-cloth, and ELIJAH, the wild-haired prophet in his garment of hair and leather belt.]] Suddenly Moses and Elijah appeared before them, talking with Jesus.
+PIP: [gasp] MOSES! And ELIJAH! From OUR lamp!
+NAOMI: Our old, old friends, little lamb. Moses, from the night of the sea. Elijah, from the night of the fire on the mountain, who heard the whisper. Hundreds and hundreds of years later — alive, and standing with Jesus.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: PETER, JAMES and the young one stirring against their boulder, blinking and rubbing their eyes, a strong white-gold light falling across their sleepy faces.]] But when they awoke...
+NARRATOR: [[THE MOUNTAIN OF LIGHT: PETER, JAMES and the young one pushed up on their hands, eyes wide and mouths open; before them JESUS transfigured, with MOSES and ELIJAH beside Him.]] ...they saw Jesus' glory and the two men standing with Him.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: MOSES and ELIJAH leaning close to JESUS transfigured, their faces grave and glad; MOSES with one hand lifted toward the far south, where the land lies hidden under the cloud.]] They appeared in glory and spoke about His departure, which He was about to accomplish at Jerusalem.
+NAOMI: Departure — His going-out. And the Book's own word here is EXODUS. Do you remember the night of the sea, when Moses led God's people out through the water? Look how the story rhymes: Jesus is about to lead a greater going-out. Tuck that word away.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: an old shepherd coming down a dark mountain with two stone tablets in his arms, his face glowing with soft light, the people at the mountain's foot shading their eyes; no text anywhere.]] Now watch the lamp — do you remember Moses coming down the mountain of fire? The Book says "his face had become radiant from speaking with the LORD." Exodus, chapter thirty-four.
+ELI: [excited] The shiny face! But Naomi — Moses only BORROWED his shine, like the moon does. Jesus is the SUN!
+NAOMI: Best catch of the night, Eli. Borrowed light on Moses; light from the inside in Jesus. And Moses, who begged to see the glory and saw only its edge? Many who love this Book have noticed it: tonight he stands and looks at the glory in a face. The Book says God gave us "the light of the knowledge of the glory of God in the face of Jesus Christ." Second Corinthians, chapter four.
+PIP: And Naomi! Moses never got to walk into the promised land. He only looked at it from far away!
+NAOMI: [softly] So he did, little lamb. And look where he is standing tonight. Right inside it. A tender treasure, that one.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: MOSES and ELIJAH beginning to turn away into the brightness; PETER scrambling to his feet with one hand stretched out to stop them, JAMES and the young one still on their knees; JESUS transfigured in the middle.]] As Moses and Elijah were leaving, Peter said to Jesus,
+PETER(leo): [[THE MOUNTAIN OF LIGHT: PETER on his feet before JESUS transfigured, both arms flung wide, his bearded face lit and delighted.]] Lord, it is good for us to be here.
+PETER(leo): [[THE MOUNTAIN OF LIGHT: PETER pointing eagerly at three bare patches of rock, one after another, as if measuring them; behind him JESUS transfigured, with MOSES and ELIJAH.]] If You wish, I will put up three shelters—one for You, one for Moses, and one for Elijah.
+PIP: [giggles] He wants to build TENTS! In the middle of the glory! One, two, three tents!
+NAOMI: [warm] Dear Peter. The Book says, "He did not know what he was saying." He wanted to keep the moment forever. And he set Jesus in a row with the other two — as if all three were the same.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: a bright cloud of white-gold light rolling down over the summit from above, already covering the rock; PETER stopped with his mouth open and one arm still pointing, JAMES and the young one shrinking back; JESUS transfigured calm at the center.]] While Peter was still speaking, a bright cloud enveloped them.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: PETER, JAMES and the young one huddled close together as the soft bright cloud closes round them, holding on to one another's cloaks, their faces lit gold.]] And they were afraid as they entered the cloud.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: the whole summit inside the bright cloud, everything soft white and gold; PETER, JAMES and the young one dim kneeling shapes; one warm light brightening high above them.]] And a voice from the cloud said,
+VOICE(atlas): [[THE MOUNTAIN OF LIGHT: inside the bright cloud, ONE soft ray of warm light falling from above and resting on JESUS transfigured, who stands with His face lifted. No figure of the LORD in this scene.]] This is My beloved Son, in whom I am well pleased.
+VOICE(atlas): [[THE MOUNTAIN OF LIGHT: the bright cloud glowing all around; PETER, JAMES and the young one on their knees with their faces turned toward JESUS transfigured in the soft ray of warm light. No figure of the LORD in this scene.]] Listen to Him!
+PIP: [whispers] The river words! He said them AGAIN!
+NAOMI: [softly] The very same words, little lamb — your treasure, opened on a mountain. And this time, three new ones.
+ELI: [whispers] Listen to HIM.
+NAOMI: And Moses was standing right there to hear it. Long ago he had told God's people: "The LORD your God will raise up for you a prophet like me from among your brothers. You must listen to him." Deuteronomy, chapter eighteen. Not three tents, Peter. Not Moses. Not Elijah. HIM.
+NAOMI: Did you see the promise KEPT, lamplighters?
+NARRATOR: [[THE MOUNTAIN OF LIGHT: seen wide — PETER, JAMES and the young one lying flat on the rock with their faces hidden in their arms and their cloaks over their heads, the bright cloud soft and thinning above them.]] When they heard this, they fell facedown in terror.
+NAOMI: [softly] Hold my hand. Now watch what Jesus does.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: the cloud gone, the summit grey and quiet under the stars; JESUS in His plain cream robes, no longer shining, bending down over PETER with one sturdy hand resting on his shoulder; JAMES and the young one still face down beside him.]] Then Jesus came over and touched them.
+JESUS(yeshua): [[THE MOUNTAIN OF LIGHT: close on JESUS, His ordinary kind face bent near in the starlight, His hand under the elbow of PETER, lifting him.]] [softly] Get up
+JESUS(yeshua): [[THE MOUNTAIN OF LIGHT: JESUS crouched among the three, one hand on the shoulder of JAMES and the other on the bowed head of the young one, His face gentle in the starlight.]] [softly] Do not be afraid.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: PETER, JAMES and the young one lifting their heads and looking all round the bare starlit summit — only rock and snow and sky — and JESUS standing alone before them in His plain cream robes, His hands open.]] And when they looked up, they saw no one except Jesus.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: seen wide — the bare starlit summit, empty rock and snow where the two visitors stood, and JESUS alone in His plain cream robes with PETER, JAMES and the young one small kneeling shapes before Him. No Moses in this scene. No Elijah in this scene.]] No Moses. No Elijah. No cloud. Only Him.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: close and quiet — the sturdy carpenter's hand of JESUS clasping the big rough hand of PETER and pulling him to his feet, starlight on them both.]] [whispers] The same hands. The same kind face. All that glory... and still close enough to touch.
+ELI: [softly] He had all THAT inside Him the whole time... and He let it go quiet again. So they would not be afraid of Him.
+NAOMI: [tender] You found it yourself, Eli. And when the cloud was gone, and the prophets, and the shining — the One they had left was the only One they needed. Jesus only.
 ELI: The mountain blazed with hidden day —
 PIP: two old friends came from far away!
-ELI: The cloud came down, the Voice spoke true —
-PIP: "This is My Son — now LISTEN, you!"
-NAOMI: So, little ones — tonight's one clear thing is the Father's own four words, and they outrank everything Naomi has ever said by this lamp: LISTEN TO HIM. When His words and any other words disagree — a friend's, a fear's, even a beloved teacher's — His win. That is what the mountain was FOR.
-NAOMI: Quiz time, lamplighters! Which two old friends from our earliest stories stood with Jesus in the glory? Shout it out!
-ELI: MOSES and ELIJAH! The lamp knew their faces!
-NAOMI: And what was the Father's one command from the bright cloud? Shout it out!
-PIP: "LISTEN TO HIM!"
-NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: This is my Son, my Chosen One; listen to him. Luke, chapter nine, verse thirty-five.
-ELI: This is my Son.
+ELI: The cloud came down, the Voice rang true —
+PIP: Listen to HIM! That's me and you!
+NARRATOR: [[THE MOUNTAIN OF LIGHT: grey dawn; JESUS leading PETER, JAMES and the young one down the steep stony path below the summit, the floor of cloud turning pink beneath them.]] As they were coming down the mountain, Jesus commanded them,
+JESUS(yeshua): [[THE MOUNTAIN OF LIGHT: JESUS stopped on the path and turned back to the three, one finger lifted gently; PETER, JAMES and the young one listening closely.]] Do not tell anyone about this vision until the Son of Man has been raised from the dead.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: PETER, JAMES and the young one walking a few steps behind JESUS down the path with their heads together, whispering, the young one holding up three fingers.]] So they kept this matter to themselves, discussing what it meant to rise from the dead.
+PIP: [puzzled] Rise from the dead? What does THAT mean?
+NAOMI: They wondered too, little lamb. Lay it beside your third-day treasure. It opens one morning, in a garden.
+ELI: But Naomi — why go DOWN at all? Peter was right. It WAS good up there!
+NAOMI: [tender] Because down the mountain is where the hurting people are, Eli. And down that road is Jerusalem. He walked down on purpose.
+NARRATOR: [[THE MOUNTAIN OF LIGHT: sunrise; far below the summit, four small figures going down into the morning cloud, JESUS first, and the golden thread of light running down the path ahead of Him toward the south.]] Down from the light He came, toward the hardest road of all. And Jesus did not turn back.
+NAOMI: Peter never forgot that night. When he was an old man he wrote it in a letter: "we were eyewitnesses of His majesty." Second Peter, chapter one. And he said God's word is like "a lamp shining in a dark place".
+PIP: [excited] A LAMP! Like OURS!
+NAOMI: So, little ones — tonight's one clear thing: the Father Himself told us who Jesus is, and what to do about it. This is My Son. Listen to Him. When His words are happy, listen. And when His words are hard, like the road to Jerusalem — listen then most of all.
+NAOMI: And you, little one, by your lamp — is there a voice you listen to more than His? A fear? A crowd of guesses? Be very still tonight, and tell Him: I am listening. And if you are afraid, He says to you what He said on the mountain: Get up. Do not be afraid.
+NAOMI: Quiz time, lamplighters! Which two old friends from our lamp stood with Jesus in the light? Shout it out!
+ELI: MOSES and ELIJAH!
+NAOMI: And what three words did the Father say last, out of the bright cloud? Shout it out!
 PIP: Listen to HIM!
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Luke, chapter nine. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: Lamp down low. Say it slow. So your heart will always know.
+NAOMI: "This is My beloved Son, in whom I am well pleased. Listen to Him!" Matthew, chapter seventeen, verse five.
+ELI: This is My beloved Son —
+PIP: Listen to HIM!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Matthew, chapters sixteen and seventeen. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — the hardest, most wonderful night before Jerusalem: a friend of Jesus dies... and stays four days in the tomb... and then hears his own name called. And you will learn the shortest verse in the whole Book — only two words — and why they might be its most precious.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — a message comes running from a village called Bethany: "the one You love is sick." And Jesus does the strangest thing of all... He waits. Bring your bravest heart — and keep your third-day treasure close.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

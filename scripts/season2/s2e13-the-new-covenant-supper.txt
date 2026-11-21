@@ -1,66 +1,159 @@
 # S2E13 — Jesus and the New Covenant Supper
-# PROMISE: You will sit at the most important supper ever eaten — where the King washes feet, bread becomes a forever-promise, and two words are given to carry for the rest of your life: Remember Me.
+# PROMISE: You will sit at the most important supper ever eaten — where the King kneels to wash feet, the old rescue-supper becomes a brand-new forever-promise, and two words are given to carry all your life: Remember Me.
 # REPEATABLE — "Remember Me."
-# ARC — WANT: Eli wants to know why one supper matters so much | NEED: the covenant is made NEW in Him — and remembering Him is how hearts stay close | TURN: "This is My body... the new covenant" | TEAR-BEAT: "Love one another as I have loved you," spoken over the eleven after the night has taken its shadow (~74%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon", "the fisherman", "the big fisherman".
-# CAST — JOHN THE BELOVED: Physical — the youngest disciple, late teens, smooth-faced with dark curls, quick observant eyes, a listener's stillness beside Peter's storm. Personality — leans close at the supper (John 13:25); stays at the cross and receives a mother (John 19:26-27); runs faster but waits at the tomb door (John 20:4-5). Aliases — "the beloved disciple", "the young one".
+# ARC — WANT: Eli wants to know why THIS Passover supper is different from all the hundreds before it | NEED: to see that Jesus Himself is the Lamb of the supper, and that remembering Him keeps hearts close | TURN: "This is My body, given for you" — Eli sees why nobody needs to ask where the lamb is | TEAR-BEAT: "As I have loved you," spoken to the eleven after one friend has gone out into the night (~70%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands; at table his patched earth-tone working tunic is dried and layered with a plain travel cloak and sash. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon", "Simon Peter".
+# CAST — JOHN THE BELOVED: Physical — the youngest disciple, late teens, deliberately drawn as a YOUNGER ECHO of the Master's own registered look (locked): the same deep warm tan, the same dark wavy hair worn a little shorter, beardless and smooth-faced, quick observant eyes, a listener's stillness beside Peter's storm — always beardless, always in disciple's earth-tones, never cream robes. Personality — leans close at the supper (John 13:25); stays at the cross and receives a mother (John 19:26-27); runs faster but waits at the tomb door (John 20:4-5). Aliases — "the beloved disciple", "the young one".
 # CAST — JUDAS: Physical — a neat, capable man, trimmed beard, the money bag at his belt (John 12:6) worn like a responsibility, eyes that stop meeting others as the season darkens. Personality — competent, trusted, disappointed; chooses wrongly and is swallowed by sorrow (Matt 27:3); written as a friend who fell, never a monster. Aliases — "the treasurer".
-# GROUP — THE TWELVE: twelve Galilean working men in earth-tone robes and sashes, distinct silhouettes (tall, short, broad, young), always framed as a traveling household around one center; Peter, John and Judas carry the featured faces.
+# CAST — THOMAS: Physical — a wiry realist with a furrowed brow, travel cloak always half-packed, hands that need to touch to trust. Personality — braver than his reputation (John 11:16); asks the question everyone has (John 14:5); his honest doubt becomes the Gospels' highest cry (John 20:28). Aliases — "the twin", "the honest doubter".
+# CAST — PHILIP: Physical — a practical Galilean with a counter's squint, neat beard, fingers that tally. Personality — the calculator (John 6:7); asks to be shown the Father (John 14:8); finds Nathanael with an invitation (John 1:46). Aliases — "the calculator".
+# GROUP — THE DISCIPLES: the twelve apostles at the supper — Galilean working men in earth-tone robes and sashes, warm tan to deep brown skin, dark hair, most bearded and one a beardless youth, distinct shapes (tall, short, broad, young), reclining on cushions around a low table, always gathered close around one center; after one of them goes out into the night they are eleven. Their lines are tagged THE DISCIPLES.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
 # PLACE — THE UPPER ROOM: a large furnished upstairs room in Jerusalem, low U-shaped table with reclining cushions, oil lamps on stands, one window of deepening evening blue, a water jar, basin and towel by the door.
-# NOTE — GOD: the Father is never depicted; warm light alone.
-# NOTE — JESUS: the registered design; He speaks ONLY what the Gospels record.
-# NOTE — RESTRAINT: Judas is grief, never a villain — his leaving is played as the room's light losing one lamp; the cup-words are given gently and exactly; no shadow is allowed to swallow the supper's warmth.
+# PLACE — THE JERUSALEM GATE: a great arched gate in the honey-coloured city wall at the foot of the hill of olives — a stone road rising to it, the wall and the white-and-gold temple shining above, crowds pouring out through the arch.
+# PLACE — THE MOUNT OF OLIVES ROAD: the steep stony road winding down the hill of olives toward Jerusalem — grey-green olive groves on either side, date palms by the way, and across the deep valley the whole golden city on its hill, the temple blazing white and gold.
+# NOTE — GOD: never staged as a figure. Tonight the Father is spoken of, never shown; His presence is the warm lamplight and the golden thread only.
+# NOTE — JESUS: the registered design. He speaks only words the Gospels of Luke and John record at this supper. At the foot-washing He stays FULLY ROBED in His cream robe: only the outer cloak is laid aside, and a long linen towel is tied over the robe.
+# NOTE — RESTRAINT: everyone RECLINES on cushions at a low U-shaped table — no chairs, no long straight table, never the famous painting. One round loaf and ONE plain clay cup; the cup is never shown red or spilling. Judas is a friend who chose wrongly: sorrow, no sinister lighting, no shadow tricks, no coins shown — he simply goes out into the night. The registry also holds a Season 1 JUDAH: the word Judah is kept out of every story line (if one ever needs it, its direction must say: No Judah in this scene.). The cross is not shown or described tonight; the children are told twice that the sad night ahead is not the end.
 
-NARRATOR: [[Palette: deep lamplit amber against evening blue. Three-second cold open: a low table being laid in an upstairs room — cups, flat bread, bitter herbs, the Passover settings — and along the table's full length, the golden Thread lies quietly, luminous and at rest, like a ribbon laid for an honored guest.]] Do you see where the Thread is lying tonight, little ones? Straight down the middle of a supper table. Every promise the lamp has ever followed... is about to be gathered up into bread and cup. Tonight is the most important supper ever eaten.
+NARRATOR: [[THE JERUSALEM GATE: festival afternoon; pilgrim families with bundles and children on shoulders pouring in through the great arch, and in the middle of them one servant-man in a plain brown tunic carrying a large clay water jug on his shoulder.]] Jerusalem is bursting for the great feast, little ones. And somewhere in this crowd walks a man who has no idea he is a signpost. Watch for the water jug.
+NARRATOR: [[THE UPPER ROOM: the large upstairs room empty and waiting at dusk — the low U-shaped table bare, cushions set round it, the oil lamps not yet lit, the water jar, clay basin and folded towel by the door, and one hair-thin golden thread of light drifting in at the window. No people anywhere.]] And up an outside stair, a room is waiting. A table. A basin. A towel. Tonight, lamplighters, the oldest supper in the world becomes brand-new.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — tonight: a basin and a towel, the oldest supper made brand-new, one friend who walks out into the dark... and two words to carry all your life. Sing it with me!
+NAOMI: Then gather close, lamplighters — tonight: a basin and a towel, one round loaf and one plain cup, a friend who walks out into the dark... and two words to carry all your life. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-ELI: [softly] Naomi — it's just a supper. Bread and a cup. Why does THIS meal matter more than all the others?
-NAOMI: [warm] Because at this one, Eli, the Host did not just serve the meal... He BECAME it. You'll see. Come upstairs.
-NARRATOR: [[Jerusalem at Passover dusk: lamplit windows, pilgrim songs; Peter and John carrying preparations up an outside stair to the large upper room, furnished and ready, exactly as Jesus had said they would find it.]] It was Passover — the great remembering-night of Israel, when every family told the old rescue story: the night God brought His people out of Egypt, and the lamb's mark on the doorposts meant safety inside. Jesus sent Peter and John ahead: "Prepare the Passover for us." And when the hour came, He reclined at the table, and the twelve apostles with Him. And He said — hear the longing in it, little ones — "I have EARNESTLY desired to eat this Passover with you... before I suffer."
-NARRATOR: [[The footwashing, unhurried and astonishing: Jesus rising from supper, laying aside His outer robe, tying the servant's towel around His waist, pouring water into the basin — then kneeling at the first pair of dusty fisherman feet.]] And then the Master of the feast did something no master had ever done. He got up from supper... took off His robe... tied a servant's towel around His waist... and knelt down with a basin to wash His friends' dusty feet. The hands that lit the stars, little ones — washing between toes.
-PIP: [gasp] The KING washed their FEET? That was the lowest servant's job!
-PETER(rex): Lord — do YOU wash MY feet? Never! You shall NEVER wash my feet!
-JESUS(yeshua): If I do not wash you... you have no share with Me.
-PETER(rex): Then Lord — not my feet only, but also my hands and my head!
-NAOMI: [warm] All-or-nothing Peter — from "never" to "all of me" in one breath! And when Jesus had finished, He told them plainly why: "I have given you an example — as I have done to you, you also should do to one another." The greatest one in the room, little ones, is the one holding the towel. That is the whole kingdom, kneeling on a floor.
-NARRATOR: [[The supper proper: the lamplit faces around the U of the table; Jesus taking the flat Passover bread in His carpenter's hands; the room hushing; the Thread along the table glowing softly toward His hands.]] Then, as they ate, Jesus took bread. And when He had given thanks... He broke it. And He gave it to them with words that made the oldest supper in the world brand-new:
-JESUS(yeshua): This is My body... given for you. Do this... in remembrance of Me.
-NARRATOR: [[Memory-echo: the golden dream-space above the scene opens on the OLD shadow — an ancient priest-king in Salem's gates, bringing out bread and wine to bless a battle-weary Abram under the stars — one breath, then it dissolves down into the bread and cup on the table.]] Do you see the old picture, little ones? Long, long ago — on one of our earliest lamp-nights — a mysterious priest-king named Melchizedek came out to meet Abram with... bread, and wine, and a blessing. The lamp drew it, and we wondered at it, and tucked it away. THOUSANDS of years that picture waited. Tonight the true Priest-King lifts the bread with His own hands... and the shadow finds its face.
-NARRATOR: [[The cup: Jesus lifting the Passover cup, the lamplight gathering in it; every face around the table.]] And likewise He took the cup, after supper, and said:
-JESUS(yeshua): This cup that is poured out for you... is the NEW covenant... in My blood.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: the old covenant star-field — that wide blazing sky once promised to Abram — now gathered down, all its stars, into the shine of one lifted cup; no text anywhere.]] Watch the lamp — treasure-box time, and it is the deepest one of the season. COVENANT, little ones — Pip, you remember: a big forever-promise, God's favorite kind. The rainbow was one. The star-field over Abram was one. And tonight Jesus says: here is the NEW one — not written on stone, not sealed with a rainbow... sealed with HIMSELF. Given for YOU. And the handle He put on it is small enough for any hand at this lamp: remember Me. When you see bread broken, little ones — remember Me. It is how hearts stay close across any distance. It is why, two thousand years later, His family still gathers at tables and says His words. We are still remembering. He is still close.
-NARRATOR: [[The shadow, handled gently: Jesus troubled in spirit — "one of you will betray Me" — dismay rippling the lamplit faces; young John leaning back against Jesus' shoulder to ask "Lord, who is it?"; Jesus passing the morsel of bread, the old gesture of friendship, to JUDAS; their eyes meeting a last time — Jesus' full of sorrowing love, Judas' sliding away.]] But there was a shadow at the table, little ones, and Jesus knew it. "One of you," He said quietly, "will betray Me." And He handed Judas the morsel — in those days, a gift of honor from host to friend; one last open door — and said: "What you are going to do... do quickly." And Judas took the bread... and went out. And the Book says it in three words that shiver: AND IT WAS NIGHT.
-NARRATOR: [[Hold: the eleven looking at one another across the lamplit table, the empty place among them; two full breaths.]] Eleven, now.
-PIP: [softly] He gave him the friendship-bread... even then. Even KNOWING.
-NAOMI: [tender] Even then, little lamb. The door was open to the very last step. Judas is not a monster in our story — he is a friend who chose wrongly, and the sorrow of it never left Jesus' face. Be gentle when you think of him... and keep your own hand in the Shepherd's.
-NARRATOR: [[The tear-beat, warm against the dark: the eleven remaining faces in the lamplight, frightened and loving; Jesus looking around the table at each one slowly, the way a father memorizes his children; the Thread along the table glowing its steadiest gold of the whole season.]] And when the shadow had gone out, Jesus looked around at His eleven — His own, the Book says, whom He loved to the end — and gave them the commandment He had saved for last: "A NEW commandment I give to you: love one another. As I have LOVED you... so you also are to love one another. By this everyone will know that you are Mine."
-ELI: [softly] As I have loved you... that's the towel. And the bread. And the morsel to Judas. He showed them all night what the commandment looked like... before He ever said it.
-NAOMI: [tender] Best listening you have ever done at this lamp, Eli. He never gives a command He hasn't already worn like a towel.
-ELI: The basin washed the dusty day —
-PIP: the bread was broken in the old new way!
-ELI: "Remember Me," the King's request —
-PIP: two little words that hold the rest!
-NAOMI: So, little ones — Eli's question: why does one supper matter so much? Because at that table the old forever-promise became NEW, and its seal is Jesus Himself — given for you. And He asked only one thing back, so small a child can carry it and so large a lifetime can't finish it: remember Me. So we will, lamplighters. At every bread-breaking, at every lamp-lighting... we will.
-NAOMI: Quiz time, lamplighters! What did Jesus tie around His waist before supper? Shout it out!
-PIP: A TOWEL! The King became the servant!
-NAOMI: And what two words did He give us to carry — what do we do with the bread and the cup? Shout it out!
-ELI: "REMEMBER ME!" And we still do!
+ELI: [puzzled] Naomi... God's people ate the Passover supper every single year. Hundreds and hundreds of suppers! Why is THIS one the one we tell about?
+NAOMI: [warm] Hold that question in both hands, Eli. Treasure-box first.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a family of long ago standing round a low table by lamplight in travel cloaks, sandals on and staffs in hand, a roasted lamb and flat bread before them, and behind them a wooden doorway marked dark red on its top and both sides; no text anywhere.]] Watch the lamp — do you remember the night before the sea? Every family took a lamb. They marked the doorposts, and ate their supper dressed for the road. And God said, "when I see the blood, I will pass over you."
+PIP: [whispers] And everybody under the lamb's mark was SAFE.
+NAOMI: Safe, little lamb. And God told them: eat this supper every year, and tell your children why. So for more than a thousand years they did — a lamb, flat bread, and a cup. Now watch what Jesus does with it. And hear this first: tonight's story walks toward a sad night. The sad night is not the end.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: morning; JESUS standing on the stony road among the olive trees with PETER and the young one before Him, the golden city across the valley.]] Then came the day of Unleavened Bread on which the Passover lamb was to be sacrificed. Jesus sent Peter and John, saying,
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS with one hand held out toward the city across the valley, PETER and the young one listening closely.]] Go and make preparations for us to eat the Passover.
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: PETER spreading both big hands in a question, the young one beside him looking up at JESUS.]] "Where do You want us to prepare it?" they asked.
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: close on JESUS, a small knowing smile, pointing down the road toward the far city wall.]] When you enter the city, a man carrying a jug of water will meet you. Follow him to the house he enters,
+PIP: [excited] The water jug! I SAW him!
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS laying one hand on the shoulder of PETER and one on the shoulder of the young one, sending them.]] and say to the owner of that house, 'The Teacher asks: Where is the guest room, where I may eat the Passover with My disciples?'
+JESUS(yeshua): [[THE MOUNT OF OLIVES ROAD: JESUS watching PETER and the young one start down the stony road toward the city, their cloaks swinging.]] And he will show you a large upper room, already furnished. Make preparations there.
+NARRATOR: [[THE JERUSALEM GATE: PETER and the young one just inside the great arch, and the servant-man with the large clay water jug on his shoulder walking toward them through the crowd; PETER pointing at him, astonished. No Jesus in this scene.]] So they went and found it just as Jesus had told them.
+NARRATOR: [[THE UPPER ROOM: PETER setting one round loaf and ONE plain clay cup on the low U-shaped table while the young one lights the oil lamps on their stands, one by one.]] And they prepared the Passover.
+NARRATOR: [[THE UPPER ROOM: evening; JESUS reclining on cushions at the center of the low U-shaped table with THE DISCIPLES reclining all round it, warm lamplight, one round loaf, ONE plain clay cup, and the golden thread lying along the table like a ribbon.]] When the hour had come, Jesus reclined at the table with His apostles.
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS, looking round at His friends with great tenderness, one hand open on the table beside the golden thread.]] I have eagerly desired to eat this Passover with you before My suffering.
+NAOMI: Eagerly desired — that means He had been longing for this supper. A hard night was coming, and what He wanted most was to be with His friends.
+NARRATOR: [[THE UPPER ROOM: JESUS reclining quite still, His eyes lifted to the one window of deep evening blue, while THE DISCIPLES eat and talk around Him.]] It was now just before the Passover Feast, and Jesus knew that His hour had come to leave this world and return to the Father.
+ELI: [gasp] His HOUR! At the wedding He said His hour had not come yet!
+NAOMI: You kept that a long time, Eli. Tonight, it has come.
+NARRATOR: [[THE UPPER ROOM: JESUS looking slowly along the table at each lamplit face of THE DISCIPLES, the way a father looks at his children.]] Having loved His own who were in the world, He loved them to the very end.
+NARRATOR: [[THE UPPER ROOM: JESUS risen from His cushion and standing fully robed in His cream robe, tying a long linen towel over the robe at His waist, His outer cloak folded on the cushion; THE DISCIPLES staring up at Him.]] So He got up from the supper, laid aside His outer garments, and wrapped a towel around His waist.
+NARRATOR: [[THE UPPER ROOM: JESUS by the door, fully robed with the towel tied over His robe, pouring water from the water jar into the clay basin.]] After that, He poured water into a basin...
+NARRATOR: [[THE UPPER ROOM: JESUS kneeling on the floor beside the low table, fully robed, the towel tied over His robe and the clay basin before Him, washing the dusty feet of one of THE DISCIPLES, who sits stiff with astonishment.]] ...and began to wash the disciples' feet and dry them with the towel that was around Him.
+PIP: [gasp] The KING is washing FEET? That's the littlest servant's job!
+NAOMI: The very lowest job in the house, little lamb. Dusty roads, dusty sandals, dusty toes.
+PIP: [giggles] Twelve friends... that's twenty-four feet!
+NAOMI: [softly] Twenty-four. Remember that number, little lamb.
+NARRATOR: [[THE UPPER ROOM: JESUS on His knees sliding the clay basin along the floor to PETER, who has pulled both feet back under his cloak, his eyebrows high.]] He came to Simon Peter, who asked Him,
+PETER(leo): [[THE UPPER ROOM: close on PETER, shocked, looking down at JESUS kneeling before him with the towel.]] Lord, are You going to wash my feet?
+JESUS(yeshua): [[THE UPPER ROOM: JESUS kneeling, looking up at PETER, both hands resting on the rim of the clay basin.]] You do not realize now what I am doing, but later you will understand.
+PETER(leo): [[THE UPPER ROOM: PETER shaking his curly head hard, both palms held up to stop JESUS.]] Never shall You wash my feet!
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS kneeling, His face gentle and very serious, the towel in His hands, PETER above Him.]] Unless I wash you, you have no part with Me.
+PETER(leo): [[THE UPPER ROOM: PETER thrusting both feet out and holding out both hands as well, his curly head bowed low toward JESUS.]] not only my feet, but my hands and my head as well!
+PIP: [giggles] First NO feet — then ALL of him! Peter wants a whole BATH!
+JESUS(yeshua): [[THE UPPER ROOM: JESUS smiling as He dries the feet of PETER with the towel, the clay basin between them.]] Whoever has already bathed needs only to wash his feet, and he will be completely clean. And you are clean, though not all of you.
+NAOMI: [softly] Though not all of you. Keep that small sad sentence. He knew something nobody else at the table knew.
+NARRATOR: [[THE UPPER ROOM: JESUS reclining again at the center of the table in His cream robe and cloak, the wet towel and the clay basin set aside, THE DISCIPLES looking down at their clean feet.]] When Jesus had washed their feet and put on His outer garments, He reclined with them again and asked,
+JESUS(yeshua): [[THE UPPER ROOM: JESUS looking round the table, one hand open in a question.]] Do you know what I have done for you? You call Me Teacher and Lord, and rightly so, because I am.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS pointing gently from one of THE DISCIPLES to the next, all round the table.]] So if I, your Lord and Teacher, have washed your feet, you also should wash one another's feet.
+JESUS(yeshua): [[THE UPPER ROOM: close on the carpenter's hands of JESUS resting on the folded damp towel beside the golden thread.]] I have set you an example so that you should do as I have done for you.
+ELI: [awe] So the greatest one in the room... is the one holding the towel?
+NAOMI: That is His whole kingdom, Eli — kneeling on a floor.
+ELI: The King got up and tied a towel on —
+PIP: and washed their feet till the dust was gone!
+ELI: So if you would be great, here's what to do —
+PIP: kneel down low, the way He knelt for you!
+NARRATOR: [[THE UPPER ROOM: JESUS reclining with one hand at His heart, His kind face troubled and sorrowful; THE DISCIPLES falling quiet.]] After Jesus had said this, He became troubled in spirit and testified,
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS, His eyes lowered to the bread on the table, speaking quietly.]] Truly, truly, I tell you, one of you will betray Me.
+NAOMI: Betray — that means to turn against a friend who trusts you.
+NARRATOR: [[THE UPPER ROOM: THE DISCIPLES turning to look at one another all round the U of the table, open hands and worried brows in the lamplight.]] The disciples looked at one another, perplexed as to which of them He meant.
+NARRATOR: [[THE UPPER ROOM: the beloved disciple reclining close at the side of JESUS, his young beardless face turned up to Him.]] One of His disciples, the one whom Jesus loved, was reclining at His side.
+NARRATOR: [[THE UPPER ROOM: PETER across the corner of the table, nodding and beckoning with one hand to the young one, who reclines beside JESUS.]] So Simon Peter motioned to him to ask Jesus which one He was talking about.
+JOHN THE BELOVED(naksh): [[THE UPPER ROOM: the beloved disciple leaning back against the shoulder of JESUS and whispering up to Him.]] [whispers] Lord, who is it?
+JESUS(yeshua): [[THE UPPER ROOM: JESUS holding a small piece of bread over a clay bowl, the young one close at His side.]] It is the one to whom I give this morsel after I have dipped it.
+NARRATOR: [[THE UPPER ROOM: JESUS reaching across the low table to place the small piece of bread in the hand of JUDAS, a neat man with the money bag at his belt; their eyes meet in plain warm lamplight, the face of JESUS full of sorrowing love.]] Then He dipped the morsel and gave it to Judas.
+NAOMI: Many who love this Book have noticed: to hand a friend bread from your own dish was a kindness. One more open door.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS speaking low to JUDAS, who holds the piece of bread and looks down at it.]] What you are about to do, do quickly.
+NARRATOR: [[THE UPPER ROOM: JUDAS rising quietly from his cushion with the money bag at his belt; THE DISCIPLES glancing up, puzzled; JESUS watching him go with sorrowful love.]] But no one at the table knew why Jesus had said this to him. Since Judas kept the money bag, some thought he was sent to buy what was needed for the feast.
+NARRATOR: [[THE UPPER ROOM: JUDAS seen from behind, small in the open doorway, stepping out into plain deep-blue night, the warm lamplit room behind him. No Jesus in this scene.]] As soon as he had received the morsel, Judas went out into the night.
+NARRATOR: [[THE UPPER ROOM: close on one empty cushion at the low table in the lamplight, the golden thread still lying whole along the table beside it. No people anywhere.]] One cushion, empty. Eleven friends now.
+PIP: [softly] Naomi... twenty-four feet. He washed Judas's feet too?
+NAOMI: [tender] The Book says He washed the disciples' feet — and Judas was still at the table, little lamb. Judas is not a monster in our story. He is a friend who chose wrongly, and it grieved Jesus. Be gentle when you think of him... and keep your own hand in the Shepherd's.
+NARRATOR: [[THE UPPER ROOM: JESUS reclining at the center of the table with the eleven of THE DISCIPLES, lifting the one round loaf in His carpenter's hands, His eyes raised in thanks, the golden thread glowing along the table.]] And He took the bread, gave thanks...
+NARRATOR: [[THE UPPER ROOM: JESUS breaking the round loaf in two and holding one half out to PETER and the other to the young one.]] ...and broke it, and gave it to them, saying,
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS holding out the two halves of the broken loaf in His open hands.]] This is My body, given for you; do this in remembrance of Me.
+ELI: [excited] He took it, gave thanks, broke it, and gave it — just like on the green hillside!
+NAOMI: The same four things, Eli. And do you remember — born in the House of Bread, laid in a feeding-trough? He told the crowd, "I am the bread of life." Tonight the Bread gives Himself.
+NARRATOR: [[THE UPPER ROOM: JESUS lifting the ONE plain clay cup in both hands, lamplight warm on its rim, THE DISCIPLES hushed.]] In the same way, after supper He took the cup, saying,
+JESUS(yeshua): [[THE UPPER ROOM: JESUS holding the ONE plain clay cup out toward THE DISCIPLES, His face calm and loving.]] This cup is the new covenant in My blood, which is poured out for you.
+NARRATOR: [[THE UPPER ROOM: the ONE plain clay cup passing carefully from hand to hand among THE DISCIPLES round the U of the table, JESUS watching each of them.]] And the one cup went round the table, from hand to hand to hand.
+PIP: Covenant! I know that one — a big forever-promise!
+NAOMI: God's favorite kind, little lamb. At the mountain, long ago, the people promised to keep His covenant — and they broke it. So, on the night of the weeping prophet, God said through Jeremiah: "I will make a new covenant." And, "I will forgive their iniquities and will remember their sins no more." Jeremiah, chapter thirty-one.
+ELI: [awe] Naomi... it is the Passover table. Bread, and a cup. But He never pointed at a lamb. He said MY body. Given for you. Is HE the lamb?
+NAOMI: [tender] You found it yourself, Eli. That is why this supper is the one we tell about. At the river John cried, Behold the Lamb! And the Book says it plainly: "Christ, our Passover lamb, has been sacrificed." First Corinthians, chapter five, verse seven.
+NAOMI: Did you see the promise KEPT, lamplighters?
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: under a sky of stars a priest-king in white robes holding out a round loaf and a cup to a tired traveler with a staff; no text anywhere.]] Watch the lamp — one older picture still. Do you remember the night of the priest-king, who met Abram with bread and wine and a blessing? Look how the story rhymes: tonight a greater Priest-King holds out bread and a cup.
+NARRATOR: [[THE UPPER ROOM: JESUS looking round at the eleven of THE DISCIPLES, who lean in close to Him over the broken loaf and the clay cup.]] Then He looked round at the friends who were left, and called them something very tender.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS with both hands held open toward THE DISCIPLES, the young one close at His side.]] Little children, I am with you only a little while longer.
+PIP: [whispers] He called the big fishermen little children.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS reclining upright, one finger gently raised, every face turned to Him.]] A new commandment I give you: Love one another.
+JESUS(yeshua): [[THE UPPER ROOM: close on the face of JESUS in the lamplight, His eyes shining with love, the damp towel and the broken loaf on the table before Him, the golden thread glowing its steadiest gold.]] [softly] As I have loved you, so you also must love one another.
+JESUS(yeshua): [[THE UPPER ROOM: PETER, the young one and the others of THE DISCIPLES drawn close together shoulder to shoulder, JESUS in their midst.]] By this everyone will know that you are My disciples, if you love one another.
+ELI: [softly] As I have loved you... that's the towel. And the bread. And the morsel for Judas. He showed them all night what it looks like — before He ever said it.
+NAOMI: [tender] Best listening you have ever done at this lamp, Eli. He never gives a command He has not already worn like a towel.
+ELI: One round loaf and one plain cup —
+PIP: the old, old supper all lit up!
+ELI: Remember Me, we heard Him say —
+PIP: and love each other the very same way!
+PETER(leo): [[THE UPPER ROOM: PETER leaning far forward on his cushion toward JESUS, his brow creased with worry.]] Lord, where are You going?
+JESUS(yeshua): [[THE UPPER ROOM: JESUS turning to PETER, one hand lifted a little toward the dark window.]] Where I am going, you cannot follow Me now, but you will follow later.
+NAOMI: You will follow later. Tuck that in your treasure-box — we will open it another night.
+PETER(leo): [[THE UPPER ROOM: PETER with one big fist pressed to his chest, his chin lifted, looking straight at JESUS.]] why can't I follow You now? I will lay down my life for You.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS laying one hand on the shoulder of PETER, His face kind and sad.]] Will you lay down your life for Me?
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS and PETER face to face, the big fisherman's eyes gone wide.]] Truly, truly, I tell you, before the rooster crows, you will deny Me three times.
+NAOMI: A rooster, lamplighters. Tuck him in your treasure-box too. And do not be hard on Peter — he meant every word. Now listen to what Jesus says next, to friends with frightened hearts.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS looking round at the worried faces of THE DISCIPLES, both hands open and lowered in calm.]] Do not let your hearts be troubled. You believe in God; believe in Me as well.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS lifting one hand toward the window, where the evening blue has filled with stars.]] In My Father's house are many rooms.
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS, a small sure smile, His hand over His heart.]] If it were not so, would I have told you that I am going there to prepare a place for you?
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a narrow crowded lane at night, every doorway full, a tired householder shaking his head at a carpenter and a young woman in blue on a small grey donkey; no text anywhere.]] Watch the lamp — do you remember the night the light came down? No room. Not one room in the whole town for Him. And tonight He says: I am going to make room for YOU.
+PIP: [awe] He got NO room... and He gives us MANY rooms!
+JESUS(yeshua): [[THE UPPER ROOM: JESUS with both arms held open wide toward THE DISCIPLES, as if welcoming them in at a door.]] And if I go and prepare a place for you, I will come back and welcome you into My presence, so that you also may be where I am.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS reclining calm and sure, looking round the table.]] You know the way to the place where I am going.
+THOMAS(cosmo): [[THE UPPER ROOM: THOMAS, wiry, with a furrowed brow, half-risen on his cushion and holding one open hand out honestly toward JESUS.]] we do not know where You are going, so how can we know the way?
+JESUS(yeshua): [[THE UPPER ROOM: JESUS looking at THOMAS, one hand laid flat on His own chest.]] I am the way and the truth and the life.
+JESUS(yeshua): [[THE UPPER ROOM: close on JESUS, lamplight on His face, the golden thread on the table running straight toward Him.]] No one comes to the Father except through Me.
+PHILIP(castor): [[THE UPPER ROOM: PHILIP, neat-bearded, leaning in with both hands open, earnest, looking at JESUS.]] Lord, show us the Father, and that will be enough for us.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS turning to PHILIP with a patient, loving look, one hand on his arm.]] Philip, I have been with you all this time, and still you do not know Me? Anyone who has seen Me has seen the Father.
+JESUS(yeshua): [[THE UPPER ROOM: JESUS and the eleven of THE DISCIPLES gathered close in the warm lamplight, the fear gone soft in their faces.]] I will not leave you as orphans; I will come to you.
+NARRATOR: [[THE UPPER ROOM: JESUS and the eleven of THE DISCIPLES risen to their feet round the low table, faces lifted, singing together in the lamplight.]] And when they had sung a hymn...
+NARRATOR: [[THE MOUNT OF OLIVES ROAD: night under a full moon; JESUS walking ahead up the stony road among the silver olive trees, THE DISCIPLES following close behind Him, the city dark across the valley.]] ...they went out to the Mount of Olives.
+NARRATOR: [[THE UPPER ROOM: the room empty again, the lamps burning low, half a broken loaf and the ONE plain clay cup on the low table, and the golden thread lying along the table like a ribbon. No people anywhere.]] Behind them the room was quiet. Half a loaf. One cup. And two words, waiting for every child who would ever hear them: Remember Me.
+NAOMI: So, little ones — tonight's one clear thing: the old rescue-supper became brand-new, because Jesus Himself is its Lamb. His body, given for you. A new covenant, a new commandment — and one small thing asked back: remember Me.
+NAOMI: And you, little one, by your lamp — next time you see bread broken, or somebody kneeling down to help, say it softly: I remember You. And wash somebody's feet this week. Carry the cups. Take the lowest job, smiling.
+NAOMI: Quiz time, lamplighters! What did Jesus tie around His waist before He knelt down? Shout it out!
+PIP: A TOWEL! And He washed twenty-four feet!
+NAOMI: And what two words go with the bread and the cup? Shout it out!
+ELI: Remember ME! And we still do!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: This is my body, given for you; do this in remembrance of me. Luke, chapter twenty-two, verse nineteen.
-ELI: Given for you.
-PIP: Do this... and remember Me.
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Luke, chapter twenty-two, and John, chapter thirteen. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: "This is My body, given for you; do this in remembrance of Me." Luke, chapter twenty-two, verse nineteen.
+ELI: This is My body, given for you —
+PIP: do this, and remember Me!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Luke, chapter twenty-two, and John, chapters thirteen and fourteen. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones... the hardest night and the heaviest day of all our nights together — a garden of olive trees, a hill, and the Lamb doing what every lamb in every story was ever pointing to. I will hold your hands the whole way through. And I give you tomorrow's secret TONIGHT, to carry like a lamp: Sunday is coming.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — a garden of old olive trees at night, and the saddest night in the whole story. I will hold your hands the whole way through. And I give you its secret now, to carry like a lamp: the sad night is not the end. Sunday is coming.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread lying along the lamp's stone table like a ribbon, luminous and at rest.]] Like and follow for the next Lamplight story.
