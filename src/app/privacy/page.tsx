@@ -1,12 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 
-const sections = [
+const sections: { title: string; content: ReactNode }[] = [
   {
     title: "Information We Collect",
     content: "We collect information you provide directly, including your name, email address, payment information, and content you upload to our platform. We also collect usage data such as pages visited, features used, and interaction patterns to improve our services.",
@@ -22,6 +23,43 @@ const sections = [
   {
     title: "Photos, Faces & Retention",
     content: "Photo tools process the images you choose to upload. Restorations and headshots stay in your account with your untouched originals until you ask us to delete them. Passport and visa photo orders are deleted 7 days after creation if unpaid and 30 days after purchase. Photo-to-video files are deleted after 90 days. Event galleries, including every photo and the face data used for guest search, are deleted when the event expires (90 days after it goes live) or when the organiser deletes it. Face matching for event galleries runs on the device: the organiser's browser computes a numeric face signature for each event photo, and a guest's selfie is compared on the guest's own phone and is never uploaded to us. Organisers must tell their guests that photos are searchable by face, guests can hide photos of themselves from the gallery, and face search can be switched off for any event. We never use your photos or face data to train AI models, and we never sell or share them for advertising.",
+  },
+  {
+    title: "Google & YouTube Data",
+    content: (
+      <>
+        Virafold uses YouTube API Services. When you choose to connect a YouTube channel under
+        Settings → Connected accounts, you sign in with Google and grant Virafold permission to:
+        upload the videos you choose to publish to your channel; set their thumbnails, captions and
+        privacy status (for example, switching a scheduled video to public); and read your channel&apos;s
+        name, ID and picture, and the view, like and comment counts of the videos Virafold uploaded,
+        so we can show you how they perform. We store the access tokens Google gives us, your
+        channel ID and name, and the IDs of the videos we uploaded for you. We use this data only to
+        provide these features to you. We never sell it, never use it for advertising, never use it
+        to train AI models, and never share it with anyone except as needed to deliver the features
+        you ask for or when required by law. Our use and transfer of information received from
+        Google APIs adheres to the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-neon-purple hover:underline">
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements. Disconnecting YouTube in Virafold deletes the
+        tokens we hold; you can also revoke Virafold&apos;s access at any time from your{" "}
+        <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer" className="text-neon-purple hover:underline">
+          Google Account&apos;s third-party connections
+        </a>{" "}
+        page. To have all stored YouTube data deleted, disconnect the channel or email
+        justin@virafold.ai, and we will delete it within 30 days. By connecting YouTube you agree to
+        the{" "}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="text-neon-purple hover:underline">
+          YouTube Terms of Service
+        </a>
+        , and Google&apos;s handling of your data is described in the{" "}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-neon-purple hover:underline">
+          Google Privacy Policy
+        </a>
+        .
+      </>
+    ),
   },
   {
     title: "Data Sharing",
@@ -61,7 +99,7 @@ export default function PrivacyPage() {
           </Link>
 
           <h1 className="text-3xl font-bold text-foreground mb-2">{t("privacy.title")}</h1>
-          <p className="text-sm text-cyber-muted mb-10">Last updated: November 17, 2026</p>
+          <p className="text-sm text-cyber-muted mb-10">Last updated: November 20, 2026</p>
 
           <div className="space-y-8">
             {sections.map((section, i) => (
