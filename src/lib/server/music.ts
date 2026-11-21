@@ -480,8 +480,83 @@ function sh(cmd: string, args: string[], cwd?: string): Promise<number> {
   });
 }
 
+// --- Composed cue library (ElevenLabs Music) ---
+//
+// The synthesized cues are General-MIDI flute/strings/harp. The composed
+// library gives the same moods real period colour — lyre, wooden flute, oud,
+// frame drum — plus three cues the synth set never had: a lamp-room lullaby,
+// a wordless choir for heaven, and the golden-thread motif. Each is composed
+// ONCE (composeElCues), cached as cue_el_<name>.wav beside the synth cues and
+// preferred from then on; a missing file simply means the synth cue plays.
+// Dropping an empty file named cue_el_off into the music dir switches the
+// whole library off.
+const EL_STYLE =
+  " Ancient Near East folk instruments only: lyre, small harp, wooden flute, oud, frame drum, soft hand percussion. " +
+  "Gentle underscore that sits quietly beneath a storyteller's voice, for children aged 3 to 7. " +
+  "INSTRUMENTAL ONLY, no vocals, no singing, no modern drums, no synthesizers. " +
+  "Even energy from start to finish with no big ending, so it loops cleanly.";
+export const EL_CUE_PROMPTS: Record<string, { ms: number; prompt: string }> = {
+  theme: { ms: 60_000, prompt: "A warm, hopeful opening theme for a bedtime Bible story series: a simple singable melody on wooden flute over rolling lyre arpeggios, soft frame drum heartbeat, major key, lamplight and starlight." + EL_STYLE },
+  shepherd: { ms: 60_000, prompt: "A calm pastoral storytelling bed: a slow lyre pattern with a few long wooden-flute notes, open hillside at dusk, unhurried, major key, very sparse." + EL_STYLE },
+  joy: { ms: 60_000, prompt: "A bright dancing celebration: quick plucked oud and lyre, a skipping wooden flute tune, light frame drum and hand claps, village feast, major key, moderate tempo." + EL_STYLE },
+  night: { ms: 60_000, prompt: "A hushed night-time bed: very slow single harp notes with long silences between them and one soft low flute, still and safe, starlit, almost a lullaby." + EL_STYLE },
+  tension: { ms: 60_000, prompt: "Gentle suspense for young children: a low sustained drone, a slow soft frame-drum pulse like a heartbeat, a few uneasy plucked oud notes in a minor key. Worried, never frightening, no loud hits." + EL_STYLE },
+  wonder: { ms: 60_000, prompt: "Awe and wonder: shimmering harp glissandi and high lyre harmonics, a slow rising wooden-flute phrase, wide open and luminous, major key." + EL_STYLE },
+  sorrow: { ms: 60_000, prompt: "Tender sadness: a slow solo wooden flute lament over two soft lyre chords, minor key, lots of space, comforting rather than bleak." + EL_STYLE },
+  majesty: { ms: 60_000, prompt: "Quiet majesty: stately slow lyre chords, a noble flute melody, deep frame drum on every fourth beat, reverent, a king's hall at night, major key." + EL_STYLE },
+  travel: { ms: 60_000, prompt: "A walking-pace journey tune: steady plucked oud in an easy two-step rhythm like footsteps on a road, light hand percussion, a wandering flute line, onward and hopeful." + EL_STYLE },
+  storm: { ms: 60_000, prompt: "A storm at sea told for children: rolling low frame drums like waves, urgent plucked oud tremolo, a swirling flute, minor key, exciting but not scary, no thunder sound effects." + EL_STYLE },
+  lullaby: { ms: 60_000, prompt: "A cozy fireside lullaby for the storyteller's lamp room: one small harp playing a slow rocking pattern with a few soft high bell-like notes, extremely quiet and warm, major key, a grandmother humming distance away." + EL_STYLE },
+  heaven: { ms: 60_000, prompt: "Heaven opening: a soft wordless choir of women and children singing long open 'ah' vowels in slow glowing major chords, with distant harp shimmer. Serene and radiant, no lyrics, no words, no drums. Even energy with no big ending, so it loops cleanly." },
+  thread: { ms: 10_000, prompt: "A ten-second musical signature: one clear five-note rising melody on lyre, answered once by a wooden flute, then a soft harp shimmer that rings out to silence. Tender and luminous, like a golden thread of light. Instrumental only, no vocals." },
+};
+
+const elCuePath = (name: string) => path.join(MUSIC_DIR, `cue_el_${name}.wav`);
+
+/** The composed cue for this name, if the library holds one and is switched on. */
+function elCue(name: string): string | null {
+  try {
+    if (fs.existsSync(path.join(MUSIC_DIR, "cue_el_off"))) return null;
+    const p = elCuePath(name);
+    return fs.existsSync(p) && fs.statSync(p).size > 100_000 ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Compose every missing library cue (one-off; a few minutes and a few music
+ * credits). Levelled to sit where the synthesized cues sit (about -27 LUFS)
+ * with soft edges so the loop point never clicks. Returns the names written.
+ */
+export async function composeElCues(key: string, only?: string[], log: (s: string) => void = () => {}): Promise<string[]> {
+  fs.mkdirSync(MUSIC_DIR, { recursive: true });
+  const done: string[] = [];
+  for (const [name, def] of Object.entries(EL_CUE_PROMPTS)) {
+    if (only && !only.includes(name)) continue;
+    const out = elCuePath(name);
+    if (fs.existsSync(out) && fs.statSync(out).size > 100_000) { log(`${name}: already composed`); continue; }
+    const buf = await elCompose(key, def.prompt, def.ms);
+    if (!buf) { log(`${name}: composition failed`); continue; }
+    const raw = path.join(MUSIC_DIR, `cue_el_${name}.src.mp3`);
+    fs.writeFileSync(raw, buf);
+    const secs = def.ms / 1000;
+    const tmp = path.join(MUSIC_DIR, `cue_el_${name}.tmp.wav`);
+    const code = await sh("ffmpeg", ["-y", "-i", raw, "-t", secs.toFixed(2),
+      "-af", `loudnorm=I=-27:TP=-6:LRA=9,afade=t=in:d=0.4,afade=t=out:st=${(secs - 1).toFixed(2)}:d=1,aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo`,
+      tmp]);
+    if (code !== 0 || !fs.existsSync(tmp) || fs.statSync(tmp).size < 100_000) { log(`${name}: convert failed`); fs.rmSync(tmp, { force: true }); continue; }
+    fs.renameSync(tmp, out);
+    done.push(name);
+    log(`${name}: composed`);
+  }
+  return done;
+}
+
 /** Render (and cache) one cue to a wav; null when FluidSynth is unavailable. */
 async function ensureCue(name: string): Promise<string | null> {
+  const composed = elCue(name);
+  if (composed) return composed;
   const cue = CUES[name];
   if (!cue) return null;
   fs.mkdirSync(MUSIC_DIR, { recursive: true });
@@ -790,7 +865,25 @@ export async function buildAmbience(
  * faded and concatenated into score.wav inside the plan dir.
  */
 // Score v2 cue labels: moods plus the sing-along pulse and musical rests.
-type ScoreCue = Mood | "song" | "quiet" | "jingle";
+type ScoreCue = Mood | "song" | "quiet" | "jingle" | "lullaby" | "heaven";
+
+// Heaven speaks or sings: the wordless choir (composed library only).
+const HEAVEN_RE = /\b(angels?|heavenly host|glory to god|glory of the lord|heavens? (was |were )?opened|hosanna)\b/i;
+// The golden thread: Naomi's "watch the lamp" look-backs, and a promise kept.
+const THREAD_RE =
+  /watch the lamp|came true|promise kept|kept his (word|promise)|just as (the angel|he|it) had (told|said)|no word from god will ever fail/i;
+
+/** The score cue for one spoken beat. The two library-only cues are chosen
+ *  only when the library holds them — otherwise the mood cue plays as before. */
+function scoreCueFor(b: { text: string; frame?: boolean }): ScoreCue {
+  const spoken = b.text.replace(/\[\[[\s\S]*?\]\]/g, " ");
+  if (HEAVEN_RE.test(spoken) && elCue("heaven")) return "heaven";
+  const mood = moodFor(b.text);
+  // The lamp room has its own quiet lullaby whenever nothing dramatic is
+  // being said there — the fireside is home, and should sound like it.
+  if (b.frame === true && (mood === "shepherd" || mood === "night" || mood === "wonder") && elCue("lullaby")) return "lullaby";
+  return mood;
+}
 
 // Call-and-response holds — the score rests so kids answer into quiet.
 const SCORE_INTERACT_RE =
@@ -798,7 +891,7 @@ const SCORE_INTERACT_RE =
 // The film's biggest lines get two seconds of silence first, then a bloom —
 // nothing makes a miracle land like the music holding its breath.
 const CLIMAX_RE =
-  /\bpeace\.?,? be still\b|let there be light|your faith has made you|today,? salvation|and he answered me|it is very good|rise,? and go your way|the battle is the lord'?s|god himself will provide|the lord has made room|i am with you wherever you go/i;
+  /the light came down|the word became flesh|it is finished|he is not here|he has risen|lazarus,? come out|this is my beloved son|\bpeace\.?,? be still\b|let there be light|your faith has made you|today,? salvation|and he answered me|it is very good|rise,? and go your way|the battle is the lord'?s|god himself will provide|the lord has made room|i am with you wherever you go/i;
 
 /** The series' signature jingle, composed ONCE via ElevenLabs Music and reused
  *  by every film — repetition is what turns a jingle into a ritual. */
@@ -904,7 +997,7 @@ export async function ensureFilmSongs(
 
 export async function buildScore(
   planDir: string,
-  beats: { text: string; start: number; dur: number; song?: boolean }[],
+  beats: { text: string; start: number; dur: number; frame?: boolean; song?: boolean }[],
   duration: number,
   lead: number,
   tail: number,
@@ -927,7 +1020,7 @@ export async function buildScore(
       } else {
         if (inSong) jingleDone = true;
         inSong = false;
-        cue = SCORE_INTERACT_RE.test(b.text) ? "quiet" : moodFor(b.text);
+        cue = SCORE_INTERACT_RE.test(b.text) ? "quiet" : scoreCueFor(b);
       }
       const start = lead + b.start;
       const end = start + b.dur;
@@ -1065,6 +1158,22 @@ export async function buildScore(
         const w = await ensureCue("stinger");
         if (w) hits.push({ wav: w, at, vol: 0.9 });
         if (hits.length >= 6) break;
+      }
+    }
+    // The golden-thread motif: the same five notes every time Naomi looks back
+    // ("watch the lamp") and, a little louder, when a promise is kept — so the
+    // children learn to hear the thread before they can explain it.
+    {
+      const w = elCue("thread");
+      let lastThread = -999, count = 0;
+      for (const b of w ? beats : []) {
+        if (b.song) continue;
+        const spoken = b.text.replace(/\[\[[\s\S]*?\]\]/g, " ");
+        const at = lead + b.start;
+        if (!THREAD_RE.test(spoken) || at - lastThread < 40) continue;
+        lastThread = at;
+        hits.push({ wav: w!, at: at + 0.3, vol: /watch the lamp/i.test(spoken) ? 1.1 : 1.4 });
+        if (++count >= 8) break;
       }
     }
     for (const m of motifs ?? []) {
