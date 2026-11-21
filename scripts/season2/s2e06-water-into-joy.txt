@@ -1,66 +1,158 @@
-# S2E06 — Jesus at the Wedding: Water into Joy
-# PROMISE: You will watch a party run out of joy — and Jesus quietly fill six stone jars with the best there ever was.
+# S2E06 — Jesus and the Three Waters: Water into Joy
+# PROMISE: You will watch Jesus meet three empty things — six stone jars, an old teacher's night-time questions, and a woman's water jar at noon — and fill every one of them with joy.
 # REPEATABLE — "Do whatever He tells you!"
-# ARC — WANT: Pip wants a happy story with a party in it | NEED: to learn Jesus is the saver of joy — and the best is in His timing | TURN: Mary's five words to the servants | TEAR-BEAT: "you have kept the good wine until now" — the first sign, glory shown, friends believing (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
+# ARC — WANT: Eli wants to know what Jesus' very FIRST wonder will be — thunder? fire? | NEED: to see that He comes to fill what is empty, and that His first sign is joy | TURN: a mother's five words to the servants, "Do whatever He tells you" | TEAR-BEAT: at the well He says "I who speak to you am He" — and she leaves her jar behind (~78%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
 # CAST — MARY: Physical — (the ministry era) the same face aged to about 45, lines of long treasuring, the same blue and white linen soft with age, the white veil edged in blue now faded, dignified and quiet. Personality — points others to Him ("do whatever He tells you" — John 2:5); stands at the cross when nearly all have fled (John 19:25). Aliases — "His mother".
-# GROUP — THE WEDDING SERVANTS: busy household servants in plain linens, trays and jars in hand, faces that have seen the cellar is empty.
+# CAST — THE STEWARD: Physical — the master of the banquet at the Cana wedding: a stout cheerful man of about 50, warm brown skin, a trimmed grey-flecked beard, a striped festive robe with a broad sash, a garland of green leaves on his head, a clay tasting-cup in his hand. Personality — tastes the new wine and does not know where it is from (John 2:9); honest astonished delight. Aliases — "the master of the banquet".
+# CAST — NICODEMUS: Physical — an elderly ruling teacher of about 70, warm tan lined face, long grey beard, rich dark robes with scholar's tassels, a small clay oil lamp in his hand by night (John 3:2), careful eyes learning wonder. Personality — comes by night with questions, defends by day with law (John 7:50), carries myrrh at the end in open daylight (John 19:39). Aliases — "the teacher who came by night".
+# CAST — THE SAMARITAN WOMAN: Physical — a strong-faced woman of about 35 at a noon well, warm brown skin, dark hair under a russet head-cloth, a clay water jar on her hip, layered Samaritan robes of ochre and rust, eyes braced for judgment that doesn't come. Personality — quick-witted at the well (John 4:11); leaves the jar and becomes her town's first evangelist (John 4:28-29). Aliases — "the woman at the well".
+# GROUP — THE WEDDING SERVANTS: four household servants of the Cana wedding, young men and women with warm tan skin and dark hair, plain undyed linen tunics with the sleeves tied back, clay pitchers and one long-handled dipping-ladle in their hands.
+# GROUP — THE DISCIPLES: five of the first followers, Galilean working men in earth-tone robes and sashes, sun-browned and dark-haired, four bearded and one a beardless youth, sandals white with road dust. Their lines are tagged THE DISCIPLES.
+# GROUP — THE CROWD: the townspeople of Sychar in Samaria — men, women and children with warm brown skin, in layered striped robes and head-cloths, hurrying out of their town together. Their lines are tagged THE CROWD.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE CANA COURTYARD: a hill-town wedding courtyard strung with lamps and garlands, long low tables, dancing space of packed earth, six great stone water-jars along a wall, night sky warm above.
-# NOTE — GOD: the Father is never depicted; warm light alone.
-# NOTE — JESUS: the registered design, in natural light among people — a guest among guests; He speaks ONLY what the Gospels record.
+# PLACE — THE CANA COURTYARD: the lamp-hung courtyard of a village house at a wedding feast — long low tables and woven mats under a vine trellis, garlands of leaves, musicians with flutes and hand-drums, and against one wall SIX tall stone water jars standing in a row.
+# PLACE — THE NIGHT ROOFTOP: the flat roof of a house in Jerusalem late at night — a low parapet, a woven mat and one small clay lamp set on the plaster, an outside stair coming up from a dark lane, the sleeping city and the moonlit temple beyond, a night wind moving.
+# PLACE — THE WELL OF SYCHAR: an ancient deep well with a low stone rim worn by ropes, at a crossing of roads below a green mountain in Samaria — noon heat, white dust, ripening grain fields all around, a walled town on the slope beyond.
+# NOTE — GOD: never staged as a figure. Tonight the Father does not speak aloud; He is spoken OF ("God so loved the world"). His presence is warm light only.
+# NOTE — JESUS: the registered face, in natural light among people — a guest at a feast, a teacher on a roof by one small lamp, a tired traveler on the rim of a well. He speaks only words the Gospel of John gives Him.
+# NOTE — RESTRAINT: the wine is simply "the best wine" — cups lifted in gladness, nobody drunk or unsteady. The bride and groom are seen only at a happy distance and say nothing. The bronze snake appears only small inside the remembering-circle, never a live snake, never a bite. The woman's past is one gentle narrated line: no husbands are named, shown or discussed. No one in Samaria is mocked. The cross is not shown; "lifted up" is planted, not explained.
 
-NARRATOR: [[Palette: lamplit festival warmth. Three-second cold open: a wedding courtyard in full joy — music, clapping, whirling dancers — and in the corner, one servant tipping the last jar over a cup... and nothing comes out.]] Tonight, little ones, we go to a party. A real one — music and dancing and honey-cakes. And right in the middle of it, the joy runs out. Watch what Jesus does when joy runs out.
+NARRATOR: [[THE CANA COURTYARD: night, a wedding feast in full joy under the vine trellis — musicians with flutes and hand-drums, guests clapping in a ring, lamps glowing, the SIX tall stone water jars in a row against the wall, the bride and groom only small and far at the head table.]] Tonight, little ones, we go to a wedding. Music and dancing and honey-cakes — a whole village, happy for days.
+NARRATOR: [[THE CANA COURTYARD: in a quiet corner of the feast, one of THE WEDDING SERVANTS tipping a clay pitcher upside down over a cup, and not one drop coming out; a second servant staring into another empty pitcher. No Jesus in this scene.]] And right in the middle of the party... the joy runs out. Watch what happens to empty things when Jesus is near.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — tonight: a wedding, six enormous jars, five words from a mother that you should keep forever... and the very first sign. Sing it with me!
+NAOMI: Then gather close, lamplighters — tonight there are three waters: water in six stone jars, water and wind on a rooftop at night, and water in a deep old well. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-PIP: [excited] A PARTY story! With dancing? And cakes? Naomi, can it have cakes?
-NAOMI: [warm] Cakes and dancing both, little lamb — weddings in those days went on for DAYS. Whole villages came. And running out of food or drink was not a small oops... it was a family's shame in front of everyone they knew. Hold that, and come to Cana.
-NARRATOR: [[The Cana courtyard alive: garlands, oil lamps, circle-dancing, the bride and groom beaming; among the guests, Jesus and His new friends; His mother moving through the crowd like someone who helped cook.]] On the third day there was a wedding at Cana in Galilee, and the mother of Jesus was there. Jesus also was invited, with His disciples — the Rock, the introducer, the counter, the fig-tree man, all of them, washed and smiling at a party.
-ELI: [giggles] It's so strange and so WONDERFUL — Jesus at a party, clapping with everybody!
-NAOMI: Where else would Joy Himself be, Eli? Mark it well: His very first wonder won't happen in a temple... it happens at a FEAST.
-NARRATOR: [[The servants' corner: tipped jars, worried whispers, the steward counting cups with a grey face; Mary nearby, reading the trouble in one glance.]] But partway through the feast... the wine ran out. The joy-cup of the whole celebration — empty. The family about to be shamed before the village. And Jesus' mother saw it. And did the wisest thing anyone in all our stories ever does with a problem.
-MARY(liora): [softly] They have no wine.
-NAOMI: [softly] Look at that, little ones. She didn't tell Him WHAT to do or HOW to do it. She just carried the empty thing to Jesus and laid it down in front of Him. That is called prayer, lamplighters — you can do it with anything.
-JESUS(yeshua): Dear woman... what does this have to do with Me? My hour has not yet come.
-NARRATOR: [[Mary holding her Son's eyes a long gentle moment — thirty years of treasuring in one look — then turning to the servants with complete calm.]] His hour — His great showing-hour — had not yet come. But His mother, who had treasured Him in her heart since Bethlehem, simply turned to the servants... and gave them, and us, five words to keep for life:
-MARY(liora): Do whatever He tells you.
-ELI: [awe] Five words... and she wasn't even worried anymore.
-NAOMI: Because she knew WHO she had handed the problem to, Eli. Say them with me, little ones: do... whatever... He tells you. There is the whole secret of following, wrapped small enough for a pocket.
-NARRATOR: [[The six great stone jars along the wall — each one huge, waist-high to a grown man, for the washing customs; servants looking at them, then at Jesus.]] Now standing by the wall were six stone water-jars, each one big enough to hide a whole Pip inside — twenty, thirty gallons apiece. And Jesus said to the servants: "Fill the jars with water." And they filled them... up to the brim.
-PIP: [giggles] Big enough to hide a whole ME?
-NAOMI: With room for your giggle besides, little lamb. To the BRIM, the Book says — no halfway obedience in this story.
-JESUS(yeshua): Now draw some out... and take it to the master of the feast.
-NARRATOR: [[Resolve-echo, in-scene — the device's first showing: as the servant's ladle dips, the water deep in the jar GLOWS briefly with the warm vignette-gold the children have watched above the lamp all their nights... then the glow settles, and it is simply, impossibly, deep red wine — His wine.]] And the servants drew it out... Little ones — LOOK. Do you see that gold, down in the water?
-PIP: [whispers] It's the LAMP-gold... IN the water!
-NARRATOR: The promise-gold, little lamb — all our nights it has hovered ABOVE things, and now, for the first time, it is IN the thing. The water remembers its Maker... and blushes into wine.
-NARRATOR: [[The master of the feast tasting, eyes widening; calling the bridegroom over, baffled and delighted.]] And the master of the feast tasted it — he didn't know where it came from, only the servants knew — and he called the bridegroom over, amazed: "Everyone serves the good wine first... but YOU have kept the good wine until NOW."
-NARRATOR: [[The tear-beat, warm and unhurried: the party surging back to full joy, the family's honor saved and doubled; at the edge of the lamplight, Jesus watching the dancing with quiet delight; His new friends looking from the jars to Him, to each other, their faces changing forever.]] The best... kept until now. This was the first of His signs, little ones — done at Cana in Galilee. No thunder. No trumpet. Most of the party never knew. But He showed His glory... and His disciples believed in Him.
-PIP: [softly] He saved the party... and almost nobody even knew it was Him.
-NAOMI: [tender] That is so like Him it could be His signature, little lamb. Joy, rescued quietly, with the best saved for exactly the right moment.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: a table being set with cup upon cup, each one fuller than the last; no text anywhere.]] Watch the lamp — treasure-box time! Keep this one safely, little ones: with Jesus, the best is never behind you. The master of the feast said more than he knew — "you have kept the good wine until now." Write it on your heart for the grey days: with Him, the best is always still coming.
-ELI: The jars stood empty, joy ran dry —
-PIP: His mother knew just where to fly!
-ELI: "Do whatever He tells you to" —
-PIP: and the water blushed the whole night through!
-NAOMI: So, little ones — tonight's one clear thing rides in His mother's five words: do whatever He tells you. Not "understand everything first." Not "fill half the jar." Whatever He tells you, to the brim — and then watch what only He can do with your plain water.
-NAOMI: Quiz time, lamplighters! What five words did Mary say to the servants? Shout it out!
-PIP: "DO WHATEVER HE TELLS YOU!"
-NAOMI: And what did the master of the feast say about the new wine? Shout it out!
-ELI: "You kept the BEST until NOW!"
+ELI: [excited] Naomi! Jesus has His friends now. So what is the very FIRST wonder He does? Thunder? Fire from the sky?
+NAOMI: [warm] Hold that question, Eli. The answer may surprise you.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a wide slow river under a hot sky turning deep red from bank to bank, and a bearded old shepherd-prophet in a rough cloak stretching a wooden staff out over it; no text anywhere.]] Watch the lamp — treasure-box first. Do you remember the night of the hard king in Egypt? The first sign God gave Moses turned water into blood. A sad sign. A warning. Keep it in your hand, and come to a village called Cana.
+NARRATOR: [[THE CANA COURTYARD: MARY in her faded blue and white at the courtyard gate, her face lighting up as JESUS walks in out of the dusk with THE DISCIPLES behind him, garlands and lamps overhead.]] On the third day a wedding took place at Cana in Galilee. Jesus' mother was there, and Jesus and His disciples had also been invited to the wedding.
+NAOMI: Look how the story rhymes, little ones. The very first wedding was in God's own garden — remember our night in Eden? And here He comes to a wedding as a guest.
+PIP: [giggles] Does Jesus clap with the music?
+NAOMI: [warm] The Bible does not say, little lamb. But He was there. And where He is, joy is safe.
+NARRATOR: [[THE CANA COURTYARD: the corner by the six stone water jars; THE WEDDING SERVANTS whispering over empty clay pitchers with worried faces; MARY standing near them, understanding it all in one glance. No Jesus in this scene.]] But before the feast was over, the wine ran out. In that village an empty cup meant shame for the whole family. And Jesus' mother saw.
+MARY(liora): [[THE CANA COURTYARD: MARY beside JESUS at the edge of the lamplight, her hand resting lightly on his sleeve, speaking low; JESUS turned toward her to listen.]] They have no more wine.
+NAOMI: [softly] She did not tell Him what to do. She carried the empty thing to Jesus and set it down. That is praying, lamplighters.
+JESUS(yeshua): [[THE CANA COURTYARD: JESUS looking at MARY with calm kind eyes, one open hand turned gently upward between them.]] Woman, what is that to you and to Me?
+JESUS(yeshua): [[THE CANA COURTYARD: close on JESUS, his face quiet and thoughtful, lamplight on his cream robes, the dancers soft and far behind him.]] My hour has not yet come.
+NAOMI: Woman was a polite word in those days, like saying dear lady. And His HOUR... tuck that in your treasure-box. We will open it another night.
+NARRATOR: [[THE CANA COURTYARD: MARY holding the gaze of JESUS for one long gentle moment, a small sure smile on her lined face.]] His mother did not argue. She did not fret. She knew whose hands the trouble was in.
+MARY(liora): [[THE CANA COURTYARD: MARY turned to THE WEDDING SERVANTS, one hand pointing them toward JESUS, perfectly calm.]] Do whatever He tells you.
+ELI: Five words! Do whatever He tells you!
+NAOMI: And they rhyme with an older night, Eli. Remember the hungry years in Egypt, when Pharaoh told everyone, "Go to Joseph and do whatever he tells you"? Joseph gave bread. Watch what Jesus gives.
+NARRATOR: [[THE CANA COURTYARD: exactly SIX tall stone water jars in a row against the wall, each as high as a grown man's waist, every one standing empty; THE WEDDING SERVANTS looking from the jars to one another.]] Now six stone water jars had been set there for washing. Each could hold from twenty to thirty gallons.
+PIP: One, two, three, four, five, SIX! Big enough to hide a whole ME!
+JESUS(yeshua): [[THE CANA COURTYARD: JESUS standing by the six stone water jars, one sturdy hand resting on the rim of the first jar, looking at THE WEDDING SERVANTS.]] Fill the jars with water.
+NARRATOR: [[THE CANA COURTYARD: THE WEDDING SERVANTS pouring clay pitchers of clear water into the six stone water jars, water brimming and running over the rims onto the packed earth.]] Splash after splash, pitcher after pitcher. So they filled them to the brim.
+NAOMI: To the BRIM. No halfway obeying in this story.
+JESUS(yeshua): [[THE CANA COURTYARD: JESUS nodding to one of THE WEDDING SERVANTS, who holds the long-handled dipping-ladle and a clay cup above the first full stone jar.]] Now draw some out,
+NARRATOR: [[THE CANA COURTYARD: close on the mouth of one stone water jar as the ladle of one of THE WEDDING SERVANTS dips in — the clear water has turned a deep ruby red, and a soft gold glow rises from inside the jar onto the servant's astonished face.]] The servant dipped the ladle... and the water glowed to life. It was not water any more.
+PIP: [gasp] It CHANGED!
+NARRATOR: [[THE CANA COURTYARD: one of THE WEDDING SERVANTS carrying the full clay cup carefully in both hands between the low tables toward THE STEWARD, a stout man in a striped robe with a garland of leaves on his head.]] And they carried it, just as He said, to the master of the banquet.
+NARRATOR: [[THE CANA COURTYARD: THE STEWARD sipping from the clay cup, his eyebrows flying up and his whole round face opening in delight; THE WEDDING SERVANTS behind him hiding their smiles.]] And the master of the banquet tasted the water that had been turned into wine. He did not know where it was from, but the servants who had drawn the water knew.
+THE STEWARD(cosmo): [[THE CANA COURTYARD: THE STEWARD drawing the young bridegroom aside by the elbow — a happy young man in a wedding garland — and holding the clay cup up between them.]] Everyone serves the fine wine first,
+THE STEWARD(cosmo): [[THE CANA COURTYARD: THE STEWARD laughing, lifting the clay cup high toward the lamps, the young bridegroom staring at it in happy puzzlement.]] But you have saved the fine wine until now!
+NAOMI: The best wine, kept for last! And so much of it — six jars full.
+ELI: [awe] Naomi! Moses' first sign turned water into something sad. Jesus' FIRST sign turned water into JOY!
+NAOMI: [tender] You found it yourself, Eli. Not thunder. Not fire. Many who love this Book have noticed it: a warning then, gladness now.
+NARRATOR: [[THE CANA COURTYARD: the feast surging back to full joy — flutes, hand-drums, cups lifted; at the edge of the lamplight JESUS watching the dancing with quiet gladness, MARY smiling beside him.]] Jesus performed this, the first of His signs, at Cana in Galilee. He thus revealed His glory...
+NARRATOR: [[THE CANA COURTYARD: THE DISCIPLES standing close together by the six stone water jars, looking from the jars to JESUS with wide wondering faces, one of them with a hand pressed to his chest.]] ...and His disciples believed in Him.
+PIP: He saved the party... and almost nobody knew it was Him!
+NAOMI: And one day, little lamb, there will be a greater feast than Cana. The Book promises, "Blessed are those who are invited to the marriage supper of the Lamb." Tuck that in your treasure-box.
+ELI: Six stone jars, all standing dry —
+PIP: fill them up, right to the sky!
+ELI: Do whatever He tells you to —
+PIP: and watch what only He can do!
+NAOMI: Second water, lamplighters. Jesus went up to the great city, Jerusalem. And one night, somebody important came looking for Him in the dark.
+NARRATOR: [[THE NIGHT ROOFTOP: deep night; NICODEMUS, an elderly teacher in rich dark robes, climbing the last steps of the outside stair with a small clay lamp cupped in his hand, glancing back at the dark lane below.]] Now there was a man of the Pharisees named Nicodemus, a leader of his people. He knew the Scriptures by heart... and still he had questions.
+PIP: [puzzled] Nick-o-DEE-mouse?
+NAOMI: [warm] Nicodemus, little lamb. No mouse anywhere. A wise old teacher.
+NARRATOR: [[THE NIGHT ROOFTOP: JESUS sitting on the woven mat beside the one small clay lamp, looking up in welcome; NICODEMUS stepping onto the roof with his own lamp lowered, the moonlit temple far behind them.]] He came to Jesus at night, when the streets were dark and still.
+NICODEMUS(helios): [[THE NIGHT ROOFTOP: NICODEMUS sitting down facing JESUS across the small clay lamp, one hand open in respect.]] Rabbi, we know that You are a teacher who has come from God.
+NICODEMUS(helios): [[THE NIGHT ROOFTOP: close on NICODEMUS, grey beard and careful eyes lit from below by the lamp, his hands folded.]] For no one could perform the signs You are doing if God were not with him.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS leaning a little toward NICODEMUS, the lamp between them lighting both faces.]] Truly, truly, I tell you, no one can see the kingdom of God unless he is born again.
+NICODEMUS(helios): [[THE NIGHT ROOFTOP: NICODEMUS with his grey head tilted and both palms turned up, honestly puzzled.]] How can a man be born when he is old?
+PIP: [giggles] A grandpa can't be a baby again!
+NAOMI: That is just what he thought, little lamb. Born again means a brand-new start that only God can give. A new heart.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS holding up one hand gently as he teaches NICODEMUS, the starry sky wide behind him.]] Truly, truly, I tell you, no one can enter the kingdom of God unless he is born of water and the Spirit.
+NARRATOR: [[THE NIGHT ROOFTOP: a night wind crossing the roof — the lamp flame leaning sideways, the edge of the woven mat lifting, the robes of JESUS and NICODEMUS stirring, NICODEMUS turning his face to feel it.]] And up on that rooftop, we can imagine, the night wind began to move.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS lifting his open hand into the moving air, NICODEMUS watching the hand, his beard stirring in the wind.]] The wind blows where it wishes. You hear its sound, but you do not know where it comes from or where it is going.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS laying his hand over his own heart, his eyes on NICODEMUS, the lamp flame steady again.]] So it is with everyone born of the Spirit.
+NAOMI: You cannot see the wind. You only see what it does. God's Spirit is like that, little ones.
+NICODEMUS(helios): [[THE NIGHT ROOFTOP: NICODEMUS leaning forward over the small clay lamp, his careful eyes wide.]] How can this be?
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS raising one arm high, as if lifting something up on a tall pole, NICODEMUS following it upward with his eyes. No Moses in this scene.]] Just as Moses lifted up the snake in the wilderness, so the Son of Man must be lifted up,
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS lowering his hand, open, toward NICODEMUS, like someone holding out a gift.]] that everyone who believes in Him may have eternal life.
+ELI: [excited] The snake on the pole! The night of the bronze snake in the desert!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a tall wooden pole standing among desert tents with a small bronze snake fastened at its top, shining in the sun, and weary people on the sand lifting their faces to look up at it; no text anywhere.]] Watch the lamp — the very one, Eli. The people were hurt and dying, and God gave them one way: look up, and live. "If anyone who was bitten looked at the bronze snake, he would live." And Jesus says that picture was about HIM. John, chapter three, verses fourteen and fifteen.
+PIP: [whispers] Look up... and live.
+NAOMI: Lifted up. Tuck those two words away — we will open them another night. Did you see the promise KEPT, lamplighters? Now hear the most famous words in the whole Book.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: close on JESUS, his kind face lit warm by the small clay lamp, the sleeping city and the stars behind him.]] For God so loved the world that He gave His one and only Son,
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS with both hands open wide, toward NICODEMUS and the whole dark city beyond the parapet.]] that everyone who believes in Him shall not perish but have eternal life.
+JESUS(yeshua): [[THE NIGHT ROOFTOP: JESUS and NICODEMUS face to face, NICODEMUS very still, his own lamp forgotten beside his knee.]] For God did not send His Son into the world to condemn the world, but to save the world through Him.
+NAOMI: Condemn means to shut someone out. He did not come for that. He came to save.
+NARRATOR: [[THE NIGHT ROOFTOP: NICODEMUS going slowly down the outside stair alone with his small clay lamp, looking back up once toward the roof, the first grey of dawn behind the temple.]] The Bible does not tell us what Nicodemus answered. He went back down into the night, carrying those words.
+NAOMI: Watch for that old teacher, lamplighters. Tonight he comes in the dark. We will meet him again.
+NAOMI: Third water. Jesus set out for Galilee, and the road ran through Samaria. His people and the Samaritans had not been friends for hundreds of years.
+NARRATOR: [[THE WELL OF SYCHAR: high noon, white heat; JESUS walking up the dusty road to the old well with tired shoulders, THE DISCIPLES going on ahead of him toward the walled town. No Jacob in this scene.]] So He came to a town of Samaria called Sychar. Jacob's well was there. His disciples had gone into the town to buy food.
+NARRATOR: [[THE WELL OF SYCHAR: JESUS sitting alone on the low stone rim of the well, weary, wiping his brow with the back of his hand, the grain fields shimmering in the heat.]] Jesus, weary from His journey, sat down by the well. It was about the sixth hour — the hot middle of the day.
+NAOMI: Weary! The One who made every river... tired and thirsty. He truly became one of us.
+NARRATOR: [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN coming down the white road alone with a clay water jar on her hip, her eyes lowered; JESUS seated on the rim of the well, watching her come.]] And a Samaritan woman came to draw water. She came all alone, in the heat, when nobody else was there.
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS seated on the rim of the well, looking up at THE SAMARITAN WOMAN with a kind face, one hand held out a little.]] Give Me a drink.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN stopped short with the water jar held against her, her guarded eyes wide with surprise at JESUS.]] How can You ask for a drink from me, a Samaritan woman?
+NAOMI: Nobody from His people would even share her cup. But Jesus speaks to her first.
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS opening his hand from the well toward THE SAMARITAN WOMAN, his face warm.]] If you knew the gift of God and who is asking you for a drink, you would have asked Him, and He would have given you living water.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN pointing down into the deep dark mouth of the well with her free hand, one eyebrow raised at JESUS.]] You have nothing to draw with and the well is deep. Where then will You get this living water?
+PIP: He doesn't even have a bucket!
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS touching the worn stone rim of the well, then looking back at THE SAMARITAN WOMAN.]] Everyone who drinks this water will be thirsty again.
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS with one hand laid on his own chest; THE SAMARITAN WOMAN listening, her water jar lowered onto the stone rim.]] But whoever drinks the water I give him will never thirst.
+JESUS(yeshua): [[THE WELL OF SYCHAR: close on JESUS, noon light bright on his face, his hand opening upward like a spring rising.]] Indeed, the water I give him will become in him a fount of water springing up to eternal life.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a great bare rock in a dry desert with clear water pouring out of a cleft in its side, and thirsty people cupping their hands to drink; no text anywhere.]] Watch the lamp — do you remember the night of the thirsty desert, when water poured out of the rock? The Bible says something astonishing about it: "that rock was Christ." The One who gave water then is sitting on the well.
+ELI: [awe] So the living water is... HIM?
+NAOMI: Him, Eli. A gladness inside you that never runs dry.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN holding her empty water jar out toward JESUS with both hands.]] Sir, give me this water so that I will not get thirsty and have to keep coming here to draw water.
+NARRATOR: [[THE WELL OF SYCHAR: JESUS and THE SAMARITAN WOMAN seated a little apart on the rim of the well, she looking down at her hands, he looking at her with steady kindness.]] Then Jesus spoke gently about her own life — the sad and tangled parts she kept hidden. He knew every bit of it. And He stayed.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN lifting her face to JESUS, astonished, one hand at her collar.]] I see that You are a prophet.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN gazing away toward the green mountain, wistful, one hand on her water jar; JESUS watching her.]] I know that Messiah, called Christ, is coming. When He comes, He will explain everything to us.
+NAOMI: [whispers] Messiah. The promised Rescuer. Every night by this lamp has been waiting for Him. Listen.
+JESUS(yeshua): [[THE WELL OF SYCHAR: close on JESUS looking straight at THE SAMARITAN WOMAN, calm and tender, noon light all around him.]] I who speak to you am He.
+NARRATOR: [[THE WELL OF SYCHAR: THE SAMARITAN WOMAN perfectly still, one hand risen to her mouth, her eyes filling and shining; JESUS seated quietly before her on the rim of the well.]] [whispers] He said it plainly. Not to a king. Not to a priest. To a woman with an empty jar.
+NARRATOR: [[THE WELL OF SYCHAR: THE DISCIPLES arriving up the road with bundles of bread, stopping in surprise a few steps from JESUS and THE SAMARITAN WOMAN.]] Just then His disciples returned and were surprised that He was speaking with a woman. But no one asked Him why.
+NARRATOR: [[THE WELL OF SYCHAR: the clay water jar left standing alone on the stone rim of the well, and THE SAMARITAN WOMAN running up the white road toward the walled town with her robes flying; JESUS watching her go.]] Then the woman left her water jar, and went back into the town.
+PIP: She forgot her jar!
+NAOMI: She did not need it just then, little lamb. She had found better water.
+THE SAMARITAN WOMAN(aurora): [[THE WELL OF SYCHAR: far up the road at the gate of the walled town, THE SAMARITAN WOMAN calling out to THE CROWD with one arm flung back toward the well.]] Come, see a man who told me everything I ever did. Could this be the Christ?
+ELI: Come and see! Just like by the lake last time!
+THE DISCIPLES(castor): [[THE WELL OF SYCHAR: THE DISCIPLES holding out a round loaf of bread to JESUS, who sits on the rim of the well.]] Rabbi, eat something.
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS smiling and gently waving the loaf away, his eyes on the road to the town; THE DISCIPLES glancing at one another.]] My food is to do the will of Him who sent Me and to finish His work.
+JESUS(yeshua): [[THE WELL OF SYCHAR: JESUS standing and pointing across the ripening grain fields, where THE CROWD is streaming down the road from the walled town in pale robes; THE DISCIPLES turning to look.]] I tell you, lift up your eyes and look at the fields, for they are ripe for harvest.
+NARRATOR: [[THE WELL OF SYCHAR: THE CROWD gathered close around JESUS at the well, children at the front, THE SAMARITAN WOMAN among them with a shining face.]] So when the Samaritans came to Him, they asked Him to stay with them, and He stayed two days. And many more believed because of His message.
+THE CROWD(castor): [[THE WELL OF SYCHAR: late golden light; THE CROWD turned toward THE SAMARITAN WOMAN with their hands on their hearts, JESUS standing in the middle of them.]] We now believe not only because of your words; we have heard for ourselves, and we know that this man truly is the Savior of the world.
+NAOMI: Savior of the WORLD — and a town of outsiders said it first. Tuck that away too. One day every nation will say it.
+NARRATOR: [[THE WELL OF SYCHAR: evening gold; the clay water jar still standing forgotten on the stone rim of the well, the road empty, lamps beginning to glow in the walled town on the slope. No people anywhere.]] And the jar? As far as the Bible tells us, it just stood there on the well. She had a spring inside her now.
+ELI: Jars of stone and a well so deep —
+PIP: He gives water we get to keep!
+ELI: Come and see, the whole town ran —
+PIP: living water, for every land!
+NAOMI: So, little ones — tonight's one clear thing: Jesus fills what is empty. Empty jars. An old teacher's empty answers. A thirsty heart at a well. Bring Him the empty thing, do whatever He tells you — and He gives joy that does not run out.
+NAOMI: And you, little one, by your lamp — is something in you empty tonight? Sad, or lonely, or just thirsty inside? Tell Jesus, the way His mother did. He already knows all about you. And He stays.
+NAOMI: Quiz time, lamplighters! What five words did Jesus' mother say to the servants? Shout it out!
+PIP: Do whatever He TELLS you!
+NAOMI: And what did the woman leave behind at the well when she ran to tell her town? Shout it out!
+ELI: Her water JAR!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: His mother said to the servants: do whatever He tells you. John, chapter two, verse five.
-ELI: Do whatever He tells you.
-PIP: Whatever He tells you — to the BRIM!
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: John, chapter two. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: "whoever drinks the water I give him will never thirst." John, chapter four, verse fourteen.
+ELI: Whoever drinks the water I give him —
+PIP: will NEVER thirst!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: John, chapters two, three and four. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — a little boat, a great black storm, waves taller than houses... and Jesus, fast asleep on a pillow in the back. Bring your bravest hearts — and listen for the Voice the sea still remembers.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — a little boat far out on the lake, a great dark storm... and Jesus fast asleep on a cushion in the back. Bring your bravest hearts.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

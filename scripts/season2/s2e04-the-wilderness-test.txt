@@ -1,71 +1,148 @@
 # S2E04 — Jesus and the Wilderness Test
-# PROMISE: You will watch the smooth twisting voice from the garden try again — and lose, three times, to a hungry Man with the written word.
+# PROMISE: You will watch the smooth twisting voice from the garden try again in a desert with no food — and lose, three times, to a hungry Man holding the written word.
 # REPEATABLE — "It is written!"
-# ARC — WANT: Eli wants to know how anyone beats the twisty voice | NEED: God's word, kept by heart, is how | TURN: "Be gone, Satan!" | TEAR-BEAT: angels come and care for the hungry, tired, faithful Jesus (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — SATAN (the tempter): Physical — never fully seen: a voice, a long shadow at the frame's edge, sand lifting where no wind is. Personality — quotes scripture smoothly out of shape (Matt 4:6); offers shortcuts; departs "until an opportune time" (Luke 4:13). Aliases — "the tempter", "the enemy".
+# ARC — WANT: Eli wants to know how anyone beats the twisty voice | NEED: to see that God's word, kept by heart, is how — and that Jesus stood where everyone before Him fell | TURN: "Away from Me, Satan!" | TEAR-BEAT: angels come and care for the hungry, tired, faithful Jesus (~72%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# GROUP — THE ANGELS: three or four figures of gentle light, faces too bright to see, in long plain white robes, hands open and kind, a soft white-gold glow all around them; no wings needed; they kneel and serve and never speak.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE JUDEAN WILDERNESS: a vast bone-dry badland of wind-carved stone and dust under a white sun, no green thing anywhere, heat shimmering the horizons.
-# NOTE — GOD: the Father is never depicted; warm light and the remembered Voice alone.
-# NOTE — JESUS: the registered design; forty days hungry — drawn tired and lean but never weak of eye; He speaks ONLY what the Gospels record.
-# NOTE — RESTRAINT: the tempter is a voice and a shadow at the frame's edge, never a monster, never costumed horror; the children are reminded the whole test ends in victory BEFORE it is told.
+# PLACE — THE JORDAN FORD: a wide shallow river bend among reeds and tamarisk trees, desert hills golden beyond, the water bright and slow, crowds-worthy gravel banks.
+# PLACE — THE JUDEAN WILDERNESS: a silent waste of bare chalk-white and tawny hills cut by dry ravines — no tree, no house, loose round stones the size of loaves scattered on the ground, a hard blue sky by day and bitter stars by night.
+# PLACE — THE TEMPLE PINNACLE: the highest corner of the temple wall in Jerusalem — a narrow ledge of pale stone at a dizzy height, the courts tiny far below, the city's flat roofs and the deep valley falling away beneath, wind and open sky.
+# PLACE — THE MOUNTAIN OF KINGDOMS: a bare, very high mountain peak above the wilderness — a single ledge of dark rock in the wind, and far below in every direction a shimmering map of the world: tiny walled cities, towers, roads and harbors glittering to the horizon.
+# NOTE — GOD: never staged as a figure. Tonight the Father does not speak aloud; His word is the written word in His Son's mouth, and His care comes by angels.
+# NOTE — JESUS: the registered face; after forty days He is drawn tired and lean, dusty, but never weak of eye. He speaks only the words Matthew gives Him.
+# NOTE — RESTRAINT: the tempter is never a body, never horns, never a monster — only a smooth voice and a long dark shadow lying across the ground from outside the picture. No fall is shown from the temple; nobody is seen bowing on the mountain. The children are told before the story begins that the voice loses.
 
-NARRATOR: [[Palette: white heat and bone. Three-second cold open, remembering paired with fulfillment: a flash of the garden — the copper-gold gleam coiled in the green, "Did God really say...?" hanging in the air — then the same whisper curling across an empty desert where there is no green at all.]] Do you remember the smoothest voice in the garden, little ones? The one that twisted God's words... and won? Tonight it comes back for a rematch. And tonight — hold this before we even begin — tonight, it LOSES.
+NARRATOR: [[THE JORDAN FORD: the gravel bank empty in bright morning, the slow water still rippling, and one line of wet footprints leading up out of the river and away toward the golden desert hills. No people anywhere.]] Last time, little ones, the sky opened over a river, and the Father called His Son beloved. And then — straight from the water — the wet footprints turned away from every town...
+NARRATOR: [[THE JUDEAN WILDERNESS: bare chalk-white hills under a hard blue sky, round stones the size of loaves scattered on the ground, one thin line of footprints going in among them. No people anywhere.]] ...into the driest, emptiest place there is. No bread. No well. No friend. And something with a smooth, smooth voice was waiting there.
+NARRATOR: [[THE JUDEAN WILDERNESS: close on the stony ground — a long dark shadow lying across the ground from outside the picture, stretching over the round stones. No people anywhere.]] Do you remember the voice in the garden that twisted God's words... and won? Tonight it tries again. But hold this before we even begin — tonight, it LOSES.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — and did you bring your memory verses, like I asked? Good. Tonight you will see exactly what they are for. Sing with me!
+NAOMI: Then gather close, lamplighters — and did you bring your memory verses, like I asked? Good. Tonight you will see exactly what they are for. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-ELI: [softly] Naomi... when the twisty voice tricked Eve, she LISTENED to it. How do you beat a voice like that?
-NAOMI: [warm] Tonight's whole answer, Eli, fits in three words. Count how many times you hear them.
-NARRATOR: [[Jesus walking alone into the badlands, the Jordan's green ribbon vanishing behind Him; the Spirit's brightness going before Him like a pillar of morning.]] Straight from the river — from the opened sky and the Father's "beloved" — the Spirit led Jesus out into the wilderness. Forty days and forty nights He fasted there. No bread. No table. No friend. And after forty days... He was hungry.
+ELI: [softly] Naomi... when the twisty voice tricked Eve, she LISTENED to it. And Adam did too. How does anybody beat a voice like that?
+NAOMI: [warm] Tonight's whole answer fits in three little words, Eli. Count how many times you hear them. But treasure-box first.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a green garden at golden evening, one tree heavy with bright fruit at its center, a copper-gold serpent coiled along a low branch, two small figures far off among the leaves; no text anywhere.]] Watch the lamp — do you remember the night of the garden? A tree full of food. A garden full of everything. And a smooth voice asking, "Did God really say" what He said? The first Adam had every good thing... and he listened, and he fell.
+PIP: [whispers] That was the saddest night.
+NAOMI: It was, little lamb. But ever since that night, the whole Book has been waiting for Someone to stand where Adam fell. And the Bible gives Jesus a name you have never heard by this lamp: "the last Adam." Tonight you will see why. And remember — I have already told you how it ends.
+PIP: The smooth voice LOSES!
+NAOMI: It loses. Now — back to the river.
+NARRATOR: [[THE JORDAN FORD: JESUS walking up out of the bright shallow water onto the gravel bank, his cream robe wet to the waist, his face calm and glad.]] Then Jesus, full of the Holy Spirit, returned from the Jordan...
+NARRATOR: [[THE JORDAN FORD: JESUS standing on the bank with his face lifted, one white dove circling high above him in the blue, the reeds bending in a soft wind.]] The dove was still over Him. The Father's word was still warm in His ears: beloved Son.
+NARRATOR: [[THE JORDAN FORD: JESUS seen from behind, walking away from the reeds and the green water toward the bare golden hills, small on the path.]] ...and He was led by the Spirit into the wilderness, to be tempted by the devil.
+PIP: [puzzled] TENTED by the devil? Like... camping?
+NAOMI: [warm] TEMP-ted, little lamb. Tempted means tugged — tugged toward the wrong thing, by someone who makes it sound like the right thing. And notice who led Him there. He was not lost. The Spirit led Him. This desert was a battle He walked into on purpose.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS walking alone, very small, down a dry ravine between bare tawny hills at noon, his shadow short at his feet.]] No tree. No house. No well. Only stones, and sky, and silence.
+NARRATOR: [[THE JUDEAN WILDERNESS: night under bitter stars; JESUS sitting against a rock wrapped in his cloak, and a little way off a desert fox and a wild goat lying down quietly, watching him without fear.]] Mark tells us one small thing more: He was with the wild animals.
+NARRATOR: [[THE JUDEAN WILDERNESS: grey dawn; JESUS kneeling on the bare ground with both hands open and lifted, his face turned up to the paling sky.]] He ate nothing during those days. He prayed. And the sun came up, and the sun went down.
+PIP: One day... two days... three days...
+NARRATOR: [[THE JUDEAN WILDERNESS: red sunset; JESUS walking along a bare ridge, a thin dark shape against the glowing sky.]] Ten days. Twenty days.
+NARRATOR: [[THE JUDEAN WILDERNESS: cold blue moonlight; JESUS sitting on a flat rock with his cloak pulled close, his head bowed in prayer, his face grown lean.]] Thirty days. And still not one bite.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS seated on the ground among the round stones, thin and dusty now, his face tired but his eyes steady, one hand resting on his empty middle.]] After fasting forty days and forty nights, He was hungry.
 PIP: [gasp] FORTY days? With no snacks AT ALL?
-NAOMI: Not one, little lamb. Remember your hungriest afternoon ever... and then stretch it over forty days. THAT hungry. And that, of course... is exactly when the voice came.
-NARRATOR: [[The test of bread: Jesus seated among wind-rounded stones that look achingly like loaves fresh from an oven; at the frame's edge, a long thin shadow falls across the sand where nothing stands, and the dust lifts where there is no wind.]] It came smooth as oil, the way it always comes.
-SATAN(zagan): If You are the Son of God... speak, and make these stones become bread.
-ELI: [whispers] What if the voice is RIGHT this time, Naomi? He's so HUNGRY...
-NAOMI: [softly] Watch, Eli. And hold your verse the way He is about to hold His.
-NARRATOR: [[Close on the stones: so very like loaves; close on Jesus' lean, steady face.]] He could have, little ones. The Voice that said "let there be light" could have said "let there be bread." But listen — listen for the three words —
-JESUS(yeshua): It is written: man shall not live by bread alone, but by every word that comes from the mouth of God.
-NARRATOR: [[Memory-echo: the golden dream-space above the lamp opens on the OLD shadow — small white manna lying like frost on the morning ground of a desert camp, children gathering it in baskets — one breath, then it dissolves upward into the lamp.]] "It is written." Jesus reached for the old, old words — words about MANNA, little ones, the bread God once rained on hungry wanderers in another desert — words that said: God's word feeds deeper than bread. The hungriest Man in the world... fed Himself on scripture.
-ELI: [awe] He used a MEMORY VERSE!
-NAOMI: He used a memory verse, Eli. Keep counting.
-NARRATOR: [[The test of the leap: in a blink, the pinnacle of the temple — the holy city far below, crowds like scattered seed; the long shadow lies across the parapet stones.]] Then the tempter took Him to the highest point of the temple. And this time — mark the sneakiness, little ones — the voice brought a verse of its OWN.
-SATAN(zagan): If You are the Son of God, throw Yourself down — for it is WRITTEN: He will command His angels concerning You... and on their hands they will bear You up.
-NAOMI: [softly] Do you hear it, lamplighters? The enemy can QUOTE the Book — the garden trick in new clothes: true words, twisted sideways, to dare God instead of trusting Him.
-JESUS(yeshua): Again it is written: you shall not put the Lord your God to the test.
-NARRATOR: [[The test of the crown: a high mountain; below, like toys of gold and marble, all the kingdoms of the world glittering in a false light; the shadow stretches long and hungry across them.]] Last of all, the tempter took Him up a high mountain and showed Him all the kingdoms of the world and their glory — every crown, every throne, every shining city — and made the oldest, emptiest offer there is.
-PIP: [whispers] Don't listen to it... don't listen to it...
-SATAN(zagan): All these... I will give You... if You will fall down and worship me.
-NARRATOR: [[Jesus turning — for the first time facing the shadow full on; His tired face utterly unafraid; the light around Him rising.]] A shortcut, little ones. The crown without the cross. The kingdoms without the rescue. And Jesus — hungry, dusty, forty days tired — stood to His full height.
-JESUS(yeshua): Be gone, Satan! For it is written: you shall worship the Lord your God, and Him only shall you serve.
-NARRATOR: [[The shadow tears away like a rag in wind; the lifted sand falls; the white light of the desert turns suddenly honest and clean.]] And the devil left Him — ran out of twists, out of verses, out of sideways words. Three temptations. Three "it is written"s. The voice that won in a garden full of everything... lost in a desert full of nothing.
-PIP: [awe] The garden rematch... and JESUS won it!
-NAOMI: [tender] For Adam, for Eve, for every one of us who ever listened to the twisty voice — He won it, little lamb. The new beginning stood where the old one fell.
-NARRATOR: [[The tear-beat, gentle and unhurried: evening falls soft over the badlands; angels — bright, kind, quiet — come to Jesus where He sits spent among the stones, bringing bread and water and company; He closes His eyes; the light wraps Him like a blanket.]] And behold... angels came, and ministered to Him. Bread at last. Water at last. Company at last. The Father had not forgotten His hungry, faithful Son for one single moment of the forty days.
-NARRATOR: [[Hold: the bread, the water, the quiet angels, the resting King; three full breaths; no words.]] ...Just look at it a moment, little ones.
-ELI: [softly] He got His bread anyway... just not from the trickster.
-NAOMI: [softly] Always from the Father, Eli.
-ELI: Three times the twisty voice came round —
-PIP: three times the written word stood ground!
-ELI: "It is written!" — one, two, THREE —
-PIP: and the beaten shadow had to flee!
-NAOMI: So, little ones — tonight's one clear thing: the twisty voice is real, and it will find your hungriest afternoon too. And the shield Jesus used is the very one in your hands every night by this lamp: God's word, KNOWN BY HEART. Every memory verse we tuck away is bread for a desert day. That is what they are for, lamplighters. That is what they have always been for.
+NAOMI: Not one crumb, little lamb. Think of your hungriest afternoon ever... and stretch it over forty days. And look how the story rhymes: Moses was forty days on the fiery mountain without bread. Elijah walked forty days to the mountain of God. And God's people wandered a wilderness like this one for forty YEARS. Keep that number in your hand.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS seated among the round stones in low evening sun; a long dark shadow lying across the ground from outside the picture, sliding slowly toward his feet.]] And that, of course, is exactly when the voice came. The tempter came to Him.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS sitting very still, his head turned a little as if listening; a long dark shadow lying across the ground from outside the picture, and a little dust lifting where there is no wind.]] It came smooth as oil, the way it always comes. No growl. No roar. Just a kind-sounding voice, at the hungriest moment.
+SATAN(sirius): [[THE JUDEAN WILDERNESS: JESUS seated, looking straight ahead, calm; a long dark shadow lying across the ground from outside the picture, its tip just touching his sandals.]] If You are the Son of God,
+SATAN(sirius): [[THE JUDEAN WILDERNESS: JESUS seated; a long dark shadow lying across the ground from outside the picture, bending toward the round stones scattered beside him.]] tell these stones
+SATAN(sirius): [[THE JUDEAN WILDERNESS: close on the ground at the sandalled feet of JESUS — round stones the size of loaves, warm golden-brown in the low sun, looking exactly like fresh bread; a long dark shadow lying across the ground from outside the picture.]] to become bread.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS looking down at one round stone beside his knee, the low sun making it glow like a loaf just out of the oven.]] And oh, little ones... those stones looked so very much like loaves.
+ELI: [whispers] Naomi... He's so HUNGRY. And He COULD do it, couldn't He?
+NAOMI: [softly] He could, Eli. The Word who made the stars could make a loaf. But listen to the first little word: IF. At the river the Father said, You ARE My Son. The voice says... IF You are. It is the garden trick again — did God REALLY say? Watch what Jesus reaches for.
+NARRATOR: [[THE JUDEAN WILDERNESS: close on the sturdy carpenter's hands of JESUS resting open and still on his knees, one round stone lying untouched beside them.]] His hands did not move. He did not argue. He did not make up one clever new word. But Jesus answered:
+JESUS(yeshua): [[THE JUDEAN WILDERNESS: JESUS lifting his tired face, calm and sure, one hand laid over his heart; a long dark shadow lying across the ground from outside the picture.]] It is written:
+JESUS(yeshua): [[THE JUDEAN WILDERNESS: JESUS rising to his feet, the round stones left untouched on the ground around his sandals.]] Man shall not live on bread alone,
+JESUS(yeshua): [[THE JUDEAN WILDERNESS: JESUS standing with his face lifted to the open sky, warm evening light on his face, both hands open at his sides.]] but on every word that comes from the mouth of God.
+NARRATOR: [[THE JUDEAN WILDERNESS: the round stones lying plain and grey at the feet of JESUS; a long dark shadow lying across the ground from outside the picture, drawing back from him a little.]] The stones stayed stones. And for a moment, the smooth voice had nothing to say.
+PIP: It is written — that's ONE!
+ELI: [excited] Naomi! He used a MEMORY VERSE!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: small white manna lying like frost on the morning ground of a desert camp of tents, children gathering it into baskets; no text anywhere.]] He did, Eli! Watch the lamp — do you remember the night of the manna? God's people were hungry in a wilderness too, and they grumbled. God fed them bread from heaven, and Moses told them why: so they would understand that "man does not live on bread alone, but on every word that comes from the mouth of the LORD." THAT is the verse Jesus chose. Where they grumbled... He trusted.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS standing on the narrow ledge of pale stone at the highest corner of the wall, his robe pulled by the wind, the city's flat roofs spread out behind him.]] Then the devil took Him to the holy city — Jerusalem —
+NARRATOR: [[THE TEMPLE PINNACLE: looking down from the ledge past the sandalled feet of JESUS — the temple courts tiny far below, pilgrims small as scattered seeds on the pale paving.]] and set Him on the pinnacle of the temple.
+PIP: [puzzled] The PINEAPPLE of the temple?
+NAOMI: [giggles] The PINNACLE, little lamb! The very tip-top corner — higher than the highest roof you have ever seen. Hold my hand; it is a long way down. And remember who wins.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS on the ledge looking calmly out over the city; far below, small crowds of pilgrims climbing the broad steps to pray.]] Far below, people were coming up to pray. What a show it would be, if a man floated down among them!
+SATAN(sirius): [[THE TEMPLE PINNACLE: JESUS standing steady on the ledge; a long dark shadow lying across the ground from outside the picture, stretched along the pale stone toward him.]] If You are the Son of God,
+SATAN(sirius): [[THE TEMPLE PINNACLE: JESUS standing perfectly still; a long dark shadow lying across the ground from outside the picture, reaching past his feet and out over the edge like a pointing finger.]] throw Yourself down.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS with his feet planted on the ledge, his eyes steady; a long dark shadow lying across the ground from outside the picture, curling close about his sandals.]] And now — mark the sneakiness, little ones — the voice brought a verse of its OWN.
+SATAN(sirius): [[THE TEMPLE PINNACLE: JESUS on the ledge under a wide empty blue sky, nothing in the air but wind; a long dark shadow lying across the ground from outside the picture.]] For it is written: He will command His angels concerning You,
+SATAN(sirius): [[THE TEMPLE PINNACLE: close on the two hands of JESUS hanging quiet at his sides, the long drop blurred beyond them; a long dark shadow lying across the ground from outside the picture.]] and they will lift You up in their hands,
+SATAN(sirius): [[THE TEMPLE PINNACLE: close on the sandalled feet of JESUS set firmly on the stone edge; a long dark shadow lying across the ground from outside the picture.]] so that You will not strike Your foot against a stone.
+ELI: [gasp] The twisty voice knows the BIBLE?
+NAOMI: It can say the words, Eli. That is a song about trusting God — and the voice bent it into a dare: jump, and MAKE God prove He loves You. True words, twisted sideways. So learn this tonight: knowing one verse is good. Knowing the whole Book, and the heart of the One who gave it, is better.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS turning his back to the drop and facing in toward the white-and-gold sanctuary, not one toe over the edge.]] He did not jump. He did not even lean.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS standing safe and sure in the middle of the ledge, the wind gone gentle in his hair, his face peaceful.]] A son who knows his father loves him does not have to leap off a roof to find out. Jesus replied:
+JESUS(yeshua): [[THE TEMPLE PINNACLE: JESUS with one hand laid over his heart, his eyes calm; a long dark shadow lying across the ground from outside the picture.]] It is also written:
+JESUS(yeshua): [[THE TEMPLE PINNACLE: JESUS with his face lifted to the open sky, both feet firm on the pale stone.]] Do not put the Lord your God to the test.
+NARRATOR: [[THE TEMPLE PINNACLE: JESUS sitting down calmly on the ledge well back from the edge; a long dark shadow lying across the ground from outside the picture, slipping backward off the stone.]] And the dare fell flat on the temple stones.
+PIP: It is written — TWO!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a great brown rock in a dry desert valley with clear water pouring from it, thirsty families running toward it with clay jars; no text anywhere.]] Two! Watch the lamp — the night of the water from the rock. The people were thirsty, and they tested God. They said, "Is the LORD among us or not?" And afterward Moses told them: "Do not test the LORD your God as you tested Him at Massah." That is the very verse Jesus answered with. Where they tested... He trusted.
+ELI: The stones stayed stones, He would not eat —
+PIP: He would not jump to test His feet!
+ELI: The twisty voice said IF and TRY —
+PIP: It is written! was His reply!
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS standing on the single ledge of dark rock, the wind in his hair and robe, cloud drifting below.]] Again, the devil took Him to a very high mountain...
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS small on the ledge of dark rock, and far below him in every direction tiny walled cities, towers, roads and harbors glittering to the horizon.]] ...and showed Him all the kingdoms of the world and their glory.
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: the whole glittering world seen from the peak — walled cities, towers and harbors shining gold in every direction to the far edge of the sky. No people anywhere.]] Luke says it happened in an instant. Every city. Every throne. Every shining harbor — vast and golden, as far as eyes could see.
+SATAN(sirius): [[THE MOUNTAIN OF KINGDOMS: JESUS on the ledge, looking not at the cities but straight ahead; a long dark shadow lying across the ground from outside the picture, stretched over the dark rock toward the glittering world.]] All this I will give You,
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS standing quiet and unmoved; a long dark shadow lying across the ground from outside the picture, spreading wider over the rock.]] The voice said it had all been handed over, to give to anyone it wished. And then came the price.
+SATAN(sirius): [[THE MOUNTAIN OF KINGDOMS: JESUS standing upright; a long dark shadow lying across the ground from outside the picture, flat at his feet like a dark mat spread out to kneel on.]] if You will fall down
+SATAN(sirius): [[THE MOUNTAIN OF KINGDOMS: close on the calm unafraid face of JESUS, the gold of the far cities flickering on his cheek; a long dark shadow lying across the ground from outside the picture.]] and worship me.
+PIP: [whispers] Don't do it... don't do it...
+NAOMI: [softly] A shortcut, little lamb. Jesus came to be King of every kingdom — but by the long, hard road of love, never by one bow to the wrong one. Tuck this in your treasure-box: one day, on another mountain, He will say something about all the kingdoms. We will open it another night.
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS with his back to the glittering cities, dusty and lean, his eyes lowered for one breath.]] Hungry. Dusty. Forty days tired.
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS turning to face it full on — a long dark shadow lying across the ground from outside the picture — standing at his full height, clear light rising behind him.]] And He turned, and faced the shadow, and stood up straight.
+JESUS(yeshua): [[THE MOUNTAIN OF KINGDOMS: JESUS with one arm stretched out, pointing away past the edge of the picture; a long dark shadow lying across the ground from outside the picture, shrinking back.]] Away from Me, Satan!
+JESUS(yeshua): [[THE MOUNTAIN OF KINGDOMS: JESUS with one hand laid over his heart, his face steady and bright.]] For it is written:
+JESUS(yeshua): [[THE MOUNTAIN OF KINGDOMS: JESUS with his face lifted and both open hands raised to the sky above the peak.]] Worship the Lord your God
+JESUS(yeshua): [[THE MOUNTAIN OF KINGDOMS: JESUS kneeling on the dark rock with his face turned up to the light, his back to the glittering cities far below.]] and serve Him only.
+PIP: THREE! It is written, it is written, it is WRITTEN!
+ELI: [awe] Naomi... every single time, the answer was already inside Him. He didn't have to go looking. He had the words by HEART!
+NAOMI: [tender] You found it yourself, Eli. That is how the twisty voice is beaten.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: the foot of a dark smoking mountain at night, a crowd bowing around a small golden calf set on a stone, firelight on their backs; no text anywhere.]] Watch the lamp once more — the night of the fiery mountain, when God's people bowed down to a golden calf. And Moses told them afterward: "Fear the LORD your God, serve Him only". Three failures in the wilderness, little ones. And Jesus answered every test from the very pages where they failed.
+NAOMI: Did you see the promise KEPT, lamplighters?
+NARRATOR: [[THE MOUNTAIN OF KINGDOMS: JESUS kneeling in clean bright light; a long dark shadow lying across the ground from outside the picture, sliding backward off the rock and away.]] Then the devil left Him.
+NARRATOR: [[THE JUDEAN WILDERNESS: evening; JESUS standing alone among the round stones in soft honest light, and no shadow anywhere on the ground but his own.]] It had run out of twists. Three temptations. Three times: It is written.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS looking out over the bare empty hills, the round stones at his feet still only stones.]] The voice that won in a garden full of everything... lost in a desert full of nothing.
+NARRATOR: [[THE JUDEAN WILDERNESS: dusk; JESUS small among the hills, and far off at the very edge of the horizon one thin dark line of shadow, going away.]] And Luke adds this: When the devil had finished every temptation, he left Him until an opportune time.
+ELI: [puzzled] An opportune time? What is that?
+NAOMI: A better chance, Eli. The voice will come back — on a dark night, in another garden. And the oldest promise of all, "He will crush your head," is not finished yet. Tuck them both in your treasure-box; we will open them another night. And do not be afraid. I have read the end of the Book.
+NARRATOR: [[THE JUDEAN WILDERNESS: first stars; JESUS sinking down to sit against a rock, spent, his eyes closing, his hands loose in his lap.]] The forty days were over. He had won. And He was so very, very tired.
+NARRATOR: [[THE JUDEAN WILDERNESS: soft white-gold light spilling over the dark hills, and THE ANGELS, figures of gentle light, faces too bright to see, coming down the slope toward JESUS where he sits.]] Then light broke softly over the hills... and angels came...
+NARRATOR: [[THE JUDEAN WILDERNESS: THE ANGELS, figures of gentle light, faces too bright to see, kneeling around JESUS — one laying a cloak about his shoulders, one holding out a clay cup of water in both hands.]] ...and ministered to Him.
+NAOMI: [softly] Ministered — that means they took care of Him. The Bible does not tell us how. We can imagine water at last. Bread at last. Company at last.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS drinking from the clay cup with both hands, THE ANGELS, figures of gentle light, faces too bright to see, bending close and kind around him.]] He would not make His own bread. He would not call His own angels. He waited... and the Father sent them.
+NARRATOR: [[THE JUDEAN WILDERNESS: the quietest picture of the night — JESUS resting against the rock with his eyes closed and a small smile, THE ANGELS, figures of gentle light, faces too bright to see, keeping watch around him like lamps, the hair-thin golden thread of light resting across his open hand, the sky full of stars.]] [whispers] The Father had not forgotten His hungry, faithful Son. Not for one moment of the forty days.
+ELI: [softly] He got cared for anyway... just not by the trickster.
+NAOMI: [softly] Always by the Father, Eli.
+ELI: No bread, no bed, no friend in sight —
+PIP: He held God's word all through the night!
+ELI: Where Adam fell, the Son stood strong —
+PIP: the Father loved Him all along!
+NARRATOR: [[THE JUDEAN WILDERNESS: clear dawn; JESUS on his feet again, walking out between the bare hills with a steady stride, the round stones lying behind him.]] Morning came. And He got up, and walked out of the wilderness the way He had come in — full of the Spirit.
+NARRATOR: [[THE JORDAN FORD: JESUS walking north along the green riverbank in bright morning, the desert hills behind him, the road ahead running on toward far blue hills.]] Jesus returned to Galilee in the power of the Spirit. There were some fishermen He meant to find.
+NAOMI: Now do you see why the Bible calls Him "the last Adam"? The first Adam fell in a garden. God's people fell in the wilderness. Jesus stood — for them, and for us. The Book says it this way: "through the obedience of the one man the many will be made righteous."
+ELI: [awe] And Naomi — our lamp song! Your word is a lamp for my feet! That's what He DID!
+NAOMI: [warm] The very same, Eli. "Your word is a lamp to my feet and a light to my path." He walked the darkest road there is by that lamp. So can you.
+NAOMI: So, little ones — tonight's one clear thing: the twisty voice is real, and it will find your hungriest afternoon too. But Jesus has already beaten it. And the lamp He carried is the one in your hands every night: God's word, known by heart. Every verse we tuck away is bread for a desert day.
+NAOMI: And you, little one, by your lamp — do you ever feel that tug toward the wrong thing? Jesus knows exactly how it feels. He was "tempted in every way that we are, yet was without sin." So tell Him about it tonight. He has stood right there... and He will stand with you.
 NAOMI: Quiz time, lamplighters! What three words did Jesus answer the tempter with — all three times? Shout it out!
-ELI: "IT IS WRITTEN!"
-NAOMI: And when the test was over, who came to care for Him? Shout it out!
-PIP: ANGELS! With bread and water from the Father!
+ELI: "It is written!"
+NAOMI: And when the test was over, who came to take care of Him? Shout it out!
+PIP: ANGELS! The Father sent them!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: Man shall not live by bread alone, but by every word that comes from the mouth of God. Matthew, chapter four, verse four.
-ELI: Not by bread alone.
-PIP: By EVERY word from the mouth of God!
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Matthew, chapter four. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: "Man shall not live on bread alone, but on every word that comes from the mouth of God." Matthew, chapter four, verse four.
+ELI: Not on bread alone —
+PIP: but on EVERY word from the mouth of God!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Matthew, chapter four, and Luke, chapter four. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — Jesus starts gathering His friends: a fisherman who gets a brand-new name, and a man under a fig tree who finds out he was never once out of God's sight. And an old, old dream of a ladder full of angels... wakes up.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — Jesus comes back from the desert and walks along a lake shore, looking for fishermen. One of them gets a brand-new name. And a man under a fig tree finds out he was never once out of God's sight. Come and see!
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

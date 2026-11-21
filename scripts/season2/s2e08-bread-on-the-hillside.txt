@@ -1,67 +1,155 @@
 # S2E08 — Jesus and the Boy with the Loaves
-# PROMISE: You will watch one small boy's lunch, given whole, feed five thousand people — with twelve baskets left over.
+# PROMISE: You will watch one small boy's lunch feed five thousand people with twelve baskets left over — and hear Jesus say what the bread was really about.
 # REPEATABLE — "He is the Bread of Life!"
-# ARC — WANT: Pip wants to know if small gifts even count | NEED: small, given WHOLE, becomes enough in His hands | TURN: the boy hands over everything he brought | TEAR-BEAT: twelve baskets gathered — "that nothing may be lost" (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — ANDREW: Physical — Peter's younger brother, leaner build, shorter beard, the same fisherman's weathering, a satchel always ready. Personality — the introducer: brings Peter (John 1:42), the boy with loaves (John 6:8-9), the Greeks (John 12:22); content to connect and step aside. Aliases — "Peter's brother", "the introducer".
+# ARC — WANT: Eli wants to know if small gifts even count | NEED: to see that the Giver is Himself the gift — bread for forever, not just for supper | TURN: the whole small lunch goes into Jesus' hands | TEAR-BEAT: the beach empties as many walk away, and Peter answers, "Lord, to whom would we go?" (~80%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — THE BOY WITH THE LOAVES: Physical — a small boy of about 9 in a short undyed tunic, cropped curly dark hair, a cloth lunch-bundle holding five small round barley loaves and two little dried fish. Personality — the Bible gives him no name and no words (John 6:9); his whole lunch ends up in Jesus' hands; he never speaks. Aliases — "the boy with the loaves".
 # CAST — PHILIP: Physical — a practical Galilean with a counter's squint, neat beard, fingers that tally. Personality — the calculator: "two hundred denarii would not be enough" (John 6:7); "show us the Father" (John 14:8); finds Nathanael with "come and see" (John 1:46). Aliases — "the calculator".
-# CAST — THE BOY WITH THE LOAVES: Physical — a small boy with a basket — five barley loaves, two dried fish (John 6:9) — gap-toothed and willing. Personality — gives everything he brought; watches it become enough. Aliases — "the boy with the basket".
-# GROUP — THE TWELVE: twelve Galilean working men in earth-tone robes and sashes, distinct silhouettes (tall, short, broad, young), always framed as a traveling household around one center; Peter, John and Judas carry the featured faces.
-# GROUP — THE HILLSIDE CROWD: thousands of travel-dusty families seated in companies on green grass, mothers and babies, old men on cloaks, children weaving between groups.
+# CAST — ANDREW: Physical — Peter's younger brother, leaner build, shorter beard, the same fisherman's weathering, a satchel always ready. Personality — the introducer: brings Peter (John 1:42), the boy with loaves (John 6:8-9), the Greeks (John 12:22); content to connect and step aside. Aliases — "the introducer".
+# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon Peter", "Simon", "the fisherman", "the big fisherman".
+# GROUP — THE DISCIPLES: twelve Galilean working men in earth-tone robes and sashes, warm tan skin, dark hair and beards, distinct silhouettes (tall, short, broad, young), always close around Jesus like a traveling household. Their lines are tagged THE DISCIPLES.
+# GROUP — THE CROWD: thousands of travel-dusty Galilean families — sun-browned fathers in head-cloths, mothers with babies, old men on cloaks, barefoot children — warm tan skin, dark hair, plain period tunics and robes. Their lines are tagged THE CROWD.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE GREEN HILLSIDE: a broad grassy slope above the Galilee shore, spring-green and flower-flecked, the lake bright below, room for a city of people to sit down.
-# NOTE — GOD: the Father is never depicted; warm light alone.
-# NOTE — JESUS: the registered design; He speaks ONLY what the Gospels record.
+# PLACE — THE GALILEE SHORE: a freshwater sea ringed by steep golden hills, pebble beaches, drawn-up boats and spread nets, moody weather living in the bowl of the hills.
+# PLACE — THE GREEN HILLSIDE: a wide grassy slope above the freshwater sea in spring — thick green grass, wildflowers, a great natural bowl in the hills where thousands can sit, the blue water and far shore below, evening light turning gold.
+# PLACE — THE LAKESIDE SYNAGOGUE: the plain stone meeting-house of the fishing town by the lake — a cool pillared hall with stone benches round the walls, a raised reading-stand, a chest for scrolls behind a woven curtain, daylight through high narrow openings.
+# NOTE — GOD: never staged as a figure. Tonight the Father does not speak aloud; Jesus speaks of Him ("it is My Father who gives you the true bread from heaven"). His presence is warm evening light only.
+# NOTE — JESUS: the registered face, in simple cream robes. He speaks only words the Gospels give Him (John 6, Mark 6, Matthew 14). Warm with the boy, patient with Philip, sorrowful — never angry — when many walk away.
+# NOTE — RESTRAINT: the bread is never shown appearing by magic sparkle or pouring from the sky — it is simply always there in His hands as He breaks it. Numbers are exact: FIVE loaves, TWO fish, TWELVE baskets. The boy never speaks and never looks like Eli. No Moses, no manna-scene in the story pictures (the manna is seen only in the lamp's remembering-circle). Those who leave are sad walkers, not villains.
 
-NARRATOR: [[Palette: spring green and bread gold. Three-second cold open: a small boy's two hands holding up a little basket — five flat barley loaves, two dried fish — lifted toward a light that makes the humble basket shine like treasure.]] Tonight, little ones, the biggest crowd of the whole season gets hungry on a hillside... and heaven's answer is the smallest person there. Look hard at that basket. By the end of the night, you will never call anything you have "too small" again.
+NARRATOR: [[THE GREEN HILLSIDE: late afternoon; THE CROWD streaming up the grassy slope along every path from the water, thousands of small figures, children riding on their fathers' shoulders, the blue sea bright below.]] Last time, little ones, a storm lay down at one word. And now everybody wants to see the One who spoke it. They walk for miles. They forget all about supper.
+NARRATOR: [[THE GREEN HILLSIDE: close on a cloth lunch-bundle lying open on the grass — exactly FIVE small round barley loaves and exactly TWO little dried fish — with the two small brown hands of the boy with the loaves resting on it.]] But one small boy did not forget. Somebody packed him a lunch. Five little loaves. Two little fish.
+NARRATOR: [[THE GREEN HILLSIDE: wide — the whole green bowl of the hills filling with THE CROWD in the gold of evening, and among them the tiny figure of the boy with the loaves hugging his cloth lunch-bundle.]] Five thousand hungry people, and one lunch. Count carefully tonight, lamplighters... because the numbers are about to go wonderfully wrong.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — tonight: five loaves, two fish, five THOUSAND hungry people... and a boy about your size. Sing it with me!
+NAOMI: Then gather close, lamplighters — tonight: five loaves, two fish, five THOUSAND hungry people... and a boy about your size. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-PIP: [softly] Naomi... do small gifts even COUNT? When everybody else has big ones?
-NAOMI: [warm] Oh, little lamb. Tonight was kept in the Book two thousand years just to answer you. Watch the boy.
-NARRATOR: [[The green hillside filling and filling: families streaming up from every path, five thousand men besides mothers and children, all following the Man in cream robes.]] Great crowds had followed Jesus around the lake — because they had seen Him heal the sick, and nobody who met Him could stop talking about Him. And Jesus went up the hillside and sat down with His friends... and looked up, and saw an ocean of hungry people coming.
-NARRATOR: [[Jesus turning to PHILIP with the beginning of a smile — the Gospel says He already knew what He would do.]] And Jesus — who already knew exactly what He was about to do — turned to Philip the counter, and gave him a little test: "Where are we to buy bread, so that these people may eat?"
-PHILIP(castor): [flustered] Buy — BUY? Master, two hundred days' WAGES would not buy enough for each of them to have even a little!
-ELI: [giggles] You can hear him counting! Click, click, click — "impossible!"
-NAOMI: [warm] Philip did the math perfectly, Eli — and the math said NO. Remember that: the math was right, and the math was beaten anyway. Now here comes Andrew the introducer, doing the one thing he always does...
-NARRATOR: [[ANDREW making his way through the crowd with one small boy in tow — the boy clutching his basket, eyes enormous.]] Andrew found somebody. He always finds somebody. This time, it was a boy — just one small boy out of five thousand grown-ups.
-ANDREW(altair): Master... there is a boy here, with five barley loaves and two fish. But... what are they, for so many?
-NARRATOR: [[Close, tender, unhurried: the boy looking up at Jesus; Jesus looking back at the boy — not at the basket, at the BOY — with the full warmth of that calm kind face; the boy lifting the basket up with both hands, holding nothing back.]] And here is the turn of the whole night, little ones. The boy looked at the impossible crowd... and looked at Jesus... and handed over ALL of it. Not three loaves and keep two. Not one fish and hide one for later. Everything he brought, into those carpenter's hands.
-PIP: [awe] He gave the WHOLE basket...
-NAOMI: The whole basket, little lamb. Do you remember, long ago by this lamp, a story about two brothers and their gifts — and what we learned? God reads the heart behind the hands. The best turnip there ever was, given with your whole heart, would shine. Well — here is that lesson wearing sandals: five little loaves, given with a whole heart... about to out-feed every treasury in the land.
-JESUS(yeshua): Have the people sit down.
-NARRATOR: [[The companies settling onto the thick green grass in groups of fifty and a hundred, like garden beds of families; much grass in that place, the Book says; evening gold coming on.]] Now there was much grass in that place — the Shepherd sat His flock down on a green pasture, just like the old psalm — and they sat, five thousand men and all their families, rank on rank down the hillside.
-NARRATOR: [[The sign, reverent and warm: Jesus taking the loaves, lifting His face to heaven, giving THANKS — and as He breaks the bread, a memory-echo rises above the scene: the golden dream-space opening on the OLD shadow — small white manna lying like frost on desert ground, gathered by wandering families — one breath, then it dissolves down INTO the bread in His hands, and the bread glows warm gold and is simply bread again — His bread, and more of it every time His hands break it.]] And Jesus took the loaves, and when He had given thanks, He began to break them and give them out — and the bread just... kept... coming. Do you see the old picture shining through, little ones? Manna! Bread from heaven on the desert floor, every morning, for the wandering children of Israel! Their grandmothers told THAT story at bedtime — and now the Bread-giver Himself stood on a green hill, doing it again with His own hands.
-NARRATOR: [[The feeding, joyful montage: the Twelve hurrying basket after basket along the rows; children waving loaves; old men laughing; as much as anyone wanted, of bread and fish alike.]] And they all ate — as much as they WANTED, the Book says. Not rations. Not crumbs. Five thousand suppers from one small basket, with seconds for everybody.
+ELI: [softly] Naomi... everybody else has big things to give. Mine are always small. Do small gifts even COUNT?
+NAOMI: [warm] Oh, Eli. Tonight was kept in the Book two thousand years to answer you. Treasure-box first.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a newborn baby wrapped snug in white cloths, asleep in a stone feeding-trough full of straw inside a small cave-stable, one clay lamp burning; no text anywhere.]] Watch the lamp — do you remember the night the light came down? The little town was Bethlehem, and Bethlehem means House of Bread. And they laid the baby in a manger — right where the food goes. We tucked that away for a green hillside. Tonight, lamplighters, we are standing on it.
+PIP: [giggles] I brought my treasure-box AND my tummy!
+NARRATOR: [[THE GALILEE SHORE: a small wooden fishing boat with THE DISCIPLES aboard gliding in toward the pebble beach, JESUS standing in the bow in His cream robes, calm bright water all around.]] After this, Jesus crossed to the other side of the Sea of Galilee. His friends were tired, and He wanted them to rest.
+NARRATOR: [[THE GALILEE SHORE: THE CROWD hurrying along the pebble beach on foot, pointing out across the water at the little boat, old people leaning on sticks, children running ahead. No Jesus in this scene.]] But a large crowd followed Him, because they saw the signs He was performing on the sick. They ran together on foot from all the towns... and got there first!
+NARRATOR: [[THE GALILEE SHORE: JESUS stepping from the boat onto the pebbles, and THE CROWD waiting all along the beach, tired dusty faces turned toward Him, full of hope.]] When Jesus stepped ashore and saw a large crowd, He had compassion on them, because they were like sheep without a shepherd.
+NAOMI: Compassion — that means His heart hurt with theirs, and went out to meet them. He did not send one of them away.
+NARRATOR: [[THE GREEN HILLSIDE: JESUS seated on the grass high on the slope, one hand open as He teaches, THE DISCIPLES sitting close around Him, THE CROWD spread out below, listening.]] Then Jesus went up on the mountain and sat down with His disciples. And He began to teach them many things.
+NARRATOR: [[THE GREEN HILLSIDE: JESUS bending to lay His hand on the shoulder of a sick old man who is carried on a mat by his two sons; mothers with little ones waiting their turn in the warm afternoon light.]] He welcomed them and spoke to them about the kingdom of God, and He healed those who needed healing.
+NARRATOR: [[THE GREEN HILLSIDE: the sun low and orange over the far shore, long shadows across the grass; children in THE CROWD rubbing their tummies, a mother turning an empty bag upside down.]] The afternoon slipped by, and nobody went home. By now the hour was already late. And nobody had any supper.
+PIP: [whispers] My tummy would be SO loud.
+THE DISCIPLES(castor): [[THE GREEN HILLSIDE: THE DISCIPLES gathered in a worried knot before JESUS, one pointing at the sinking sun, another at THE CROWD covering the slope behind them.]] This is a desolate place, and the hour is already late. Dismiss the crowd so they can go to the surrounding countryside and villages and buy themselves something to eat.
+NAOMI: Desolate — that means empty. No shops. No bakers. Not one oven for miles.
+JESUS(yeshua): [[THE GREEN HILLSIDE: JESUS looking kindly round the circle of THE DISCIPLES, one open hand held out toward them.]] You give them something to eat.
+ELI: [puzzled] THEM? But they haven't got anything either!
+NARRATOR: [[THE GREEN HILLSIDE: JESUS turning to PHILIP beside Him with the beginning of a smile; PHILIP staring down the slope at THE CROWD still climbing toward them.]] When Jesus looked up and saw a large crowd coming toward Him, He said to Philip,
+JESUS(yeshua): [[THE GREEN HILLSIDE: close on JESUS, calm and warm, one sturdy hand resting on the shoulder of PHILIP.]] Where can we buy bread for these people to eat?
+NARRATOR: [[THE GREEN HILLSIDE: PHILIP counting on his fingers with a squint, his lips moving; JESUS watching him patiently, eyes kind.]] But He was asking this to test him, for He knew what He was about to do.
+PHILIP(castor): [[THE GREEN HILLSIDE: PHILIP throwing both hands wide in dismay toward THE CROWD, JESUS listening quietly beside him.]] Two hundred denarii would not buy enough bread for each of them to have a small piece.
+NAOMI: Two hundred denarii, little ones — more than half a year of hard work. Philip did his sums perfectly. And the sums said: impossible.
+PIP: [giggles] He ran out of fingers!
+NARRATOR: [[THE GREEN HILLSIDE: ANDREW coming up between the seated families with one guiding hand on the shoulder of the boy with the loaves, who hugs his cloth lunch-bundle to his chest and looks up with big dark eyes; JESUS turning toward them.]] Then another of His disciples, Andrew, came up the hill. And Andrew was not alone.
+ANDREW(altair): [[THE GREEN HILLSIDE: ANDREW presenting the boy with the loaves to JESUS; the cloth lunch-bundle open in the boy's two hands, showing exactly FIVE small round barley loaves and exactly TWO little dried fish.]] Here is a boy with five barley loaves and two small fish.
+PIP: [excited] One, two, three, four, FIVE loaves! One, TWO fish! That's lunch for ONE!
+ANDREW(altair): [[THE GREEN HILLSIDE: ANDREW glancing back over his shoulder at THE CROWD covering the whole slope, his free hand lifted helplessly; the boy with the loaves beside him, JESUS looking at the boy.]] But what difference will these make among so many?
+NAOMI: The Bible never tells us the boy's name, or one word he said. But we can imagine his heart going thump, thump, thump. Because listen to what Jesus said about that little lunch.
+JESUS(yeshua): [[THE GREEN HILLSIDE: JESUS kneeling down to the height of the boy with the loaves, both sturdy hands held out open, His face warm and glad.]] Bring them here to Me
+NARRATOR: [[THE GREEN HILLSIDE: close — the small hands of the boy with the loaves setting the whole cloth lunch-bundle, FIVE loaves and TWO fish, into the big open hands of JESUS; evening gold on both their faces.]] And the lunch went out of two small hands and into two strong ones. All five loaves. Both fish. Not a crumb kept back.
+PIP: [awe] The WHOLE lunch...
+NAOMI: [tender] The whole lunch, little lamb. Now watch what He does with small.
+JESUS(yeshua): [[THE GREEN HILLSIDE: JESUS standing with the cloth lunch-bundle held in one hand, His other arm sweeping gently out over the slope toward THE CROWD.]] Have the people sit down
+NARRATOR: [[THE GREEN HILLSIDE: THE DISCIPLES walking among the families with their arms spread low, and THE CROWD settling onto the thick green grass in neat groups like garden beds, the light turning gold.]] Now there was plenty of grass in that place. So they sat down in groups of hundreds and fifties on the green grass — about five thousand men, besides women and children.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a red-cheeked shepherd boy with a small harp sitting among sheep that lie resting in deep green grass beside still water; no text anywhere.]] Watch the lamp — do you remember the shepherd boy who became king? He sang, "The LORD is my shepherd; I shall not want. He makes me lie down in green pastures" Look how the story rhymes, little ones. Sheep without a shepherd... and Someone who sits them down on green grass.
+PIP: [whispers] He's the Shepherd!
+NARRATOR: [[THE GREEN HILLSIDE: JESUS standing before THE CROWD holding the five loaves in both hands, His face lifted to the evening sky; THE DISCIPLES waiting beside Him with empty hands; the boy with the loaves watching from the front row.]] Taking the five loaves and the two fish and looking up to heaven, Jesus spoke a blessing...
+NARRATOR: [[THE GREEN HILLSIDE: close on the sturdy carpenter's hands of JESUS breaking one small round barley loaf in two, warm gold light in the bread.]] ...and broke the loaves.
+NARRATOR: [[THE GREEN HILLSIDE: JESUS laying broken bread into the cupped hands of THE DISCIPLES one after another — and still there is bread in His hands.]] Then He gave them to His disciples to set before the people. And He divided the two fish among them all.
+NAOMI: Count what His hands did, lamplighters. He TOOK. He gave THANKS. He BROKE. He GAVE. Four things. Tuck that in your treasure-box — we will open it another night.
+PIP: Took, thanks, broke, gave!
+NARRATOR: [[THE GREEN HILLSIDE: THE DISCIPLES hurrying along the rows with their arms full of bread, families in THE CROWD reaching up, children holding bread in both hands; JESUS still breaking bread at the top of the slope.]] And the bread kept coming. Row after row after row. Every hand that reached up came down full.
 PIP: [gasp] It's not running OUT! Naomi — it's not running OUT!
-PIP: [giggles] Seconds! For five THOUSAND people! From MY size of basket!
-JESUS(yeshua): Gather up the leftover fragments... that nothing may be lost.
-NARRATOR: [[The tear-beat, golden and unhurried: twelve baskets coming back down the rows, each one FULL; the boy standing by Jesus, counting them with his mouth open — twelve baskets where his one had been; Jesus' hand warm on the boy's shoulder.]] And they gathered the leftovers... and filled TWELVE baskets. One small basket given whole — twelve great baskets handed back. And catch the tenderness in His order, little ones: "that nothing may be lost." The God of five thousand suppers... stoops to save the crumbs. Nothing given to Him is ever wasted. Nothing — and nobody.
-ELI: [softly] The boy's lunch didn't get smaller when he gave it... it got five thousand times bigger.
-NAOMI: [tender] That is heaven's math, Eli — and Philip the counter learned a brand-new kind of counting that day.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: one small basket pouring out an unending river of loaves; no text anywhere.]] Watch the lamp — treasure-box time! Later, Jesus told the crowds plainly what the sign MEANT — and here it is, the heart of tonight: "I am the Bread of Life. Whoever comes to Me shall not hunger." The bread on the hillside filled them for an evening, little ones. HE fills forever. The manna was the whisper; the hillside was the shout; and He Himself is the meal.
+NARRATOR: [[THE GREEN HILLSIDE: the widest picture of the night — the whole green bowl of the hills covered with THE CROWD eating together in the gold of sunset, the small cream-robed figure of JESUS at its center, the blue water shining beyond.]] One vast hillside, one small lunch... and they all ate and were satisfied. As much as they wanted, the Book says. Not crumbs. Supper.
+NARRATOR: [[THE GREEN HILLSIDE: PHILIP sitting on the grass beside the boy with the loaves, both with bread in their hands; PHILIP staring at his piece in wonder, his counting fingers gone still; the boy grinning.]] And we can imagine Philip, with warm bread in his own hands, forgetting every sum he ever knew.
+ELI: [excited] The lunch didn't get smaller when it was given away. It got five thousand times BIGGER!
+NAOMI: [warm] That is heaven's arithmetic, Eli. And many who love this Book have noticed an older picture inside this one. In the days after Elijah — remember the night of fire on the mountain? — the prophet Elisha fed a hundred men with twenty barley loaves, and "they ate and had some left over" The same shape, little ones. Only tonight it is far, far bigger.
+ELI: Left over? Is anything left over TONIGHT?
+NARRATOR: [[THE GREEN HILLSIDE: JESUS turning to THE DISCIPLES in the last gold light, pointing gently down the rows where broken pieces of bread lie on the grass.]] And when everyone was full, He said to His disciples,
+JESUS(yeshua): [[THE GREEN HILLSIDE: JESUS holding one small broken piece of bread carefully in His open palm, showing it to THE DISCIPLES.]] Gather the pieces that are left over, so that nothing will be wasted.
+NARRATOR: [[THE GREEN HILLSIDE: dusk; THE DISCIPLES walking back up the slope in a line, each one carrying a big woven basket heaped with broken bread — exactly TWELVE baskets in all.]] So they collected them and filled twelve baskets with the pieces of the five barley loaves left over by those who had eaten.
+NARRATOR: [[THE GREEN HILLSIDE: exactly TWELVE big woven baskets heaped with broken bread standing in a row on the grass before JESUS; the boy with the loaves beside Him counting them on his fingers with his mouth open, his empty lunch-cloth in his other hand; JESUS smiling down at him.]] Twelve baskets. More at the end than there ever was at the beginning.
+PIP: [excited] ...ten, eleven, TWELVE! I counted with him!
+NAOMI: And do you remember the night of the twelve stones by the river — one stone for every tribe of God's people? Many have noticed it: twelve tribes, twelve baskets. Enough for ALL His people. And not one piece wasted, Eli. Nothing given to Him is ever lost.
 ELI: Five little loaves, two fish, one boy —
-PIP: a hillside hushed, then LOUD with joy!
-ELI: He gave his all, and watched it grow —
-PIP: twelve baskets full had more to show!
-NAOMI: So, little ones — Pip's question: do small gifts count? Look at the boy and answer it yourselves. In Jesus' hands, small-given-whole beats big-kept-back every single time. Whatever is in your basket, lamplighters — your coins, your kindness, your five minutes, your one brave sentence — hand Him the whole basket. Then count what comes back.
-NAOMI: Quiz time, lamplighters! What did the boy give Jesus — some of his lunch, or ALL of it? Shout it out!
-PIP: ALL of it! The whole basket!
-NAOMI: And how many baskets of leftovers came back? Shout it out!
-ELI: TWELVE! So that nothing may be lost!
+PIP: a hillside hushed, then loud with joy!
+ELI: He took, gave thanks, He broke, He gave —
+PIP: twelve baskets full were left to save!
+NARRATOR: [[THE GREEN HILLSIDE: dusk; THE CROWD rising to their feet all over the slope, turning to one another with wide eyes, pointing up toward JESUS, who stands quietly beside the twelve baskets.]] When the people saw the sign that Jesus had performed, they began to say,
+THE CROWD(castor): [[THE GREEN HILLSIDE: THE CROWD pressing up the slope in the dusk with their arms raised, excited faces lit by the last light.]] Truly this is the Prophet who is to come into the world.
+NARRATOR: [[THE GREEN HILLSIDE: nightfall; JESUS walking away alone up a stony path toward the dark hilltop under the first stars, THE CROWD small and far below.]] Then Jesus, realizing that they were about to come and make Him king by force, withdrew again to a mountain by Himself.
+ELI: [puzzled] But He IS the King! Why did He slip away?
+NAOMI: Because they wanted a bread-king, Eli — a king to keep their tummies full. He came to give them something far better. Wait for the morning.
+NARRATOR: [[THE GALILEE SHORE: next morning, grey-gold light; THE CROWD wading out and climbing into small wooden fishing boats, pushing off across the water, shading their eyes to search the far side.]] The next day, the crowd got into the boats and went to Capernaum to look for Him.
+NARRATOR: [[THE LAKESIDE SYNAGOGUE: JESUS seated on a stone bench in the cool pillared hall, THE DISCIPLES near Him, and THE CROWD pressing in through the doorway, dusty and out of breath.]] And they found Him on the other side of the sea, teaching in the meeting-house of the fishing town.
+THE CROWD(castor): [[THE LAKESIDE SYNAGOGUE: THE CROWD gathering close around JESUS, a man in front spreading his hands in surprise.]] Rabbi, when did You get here?
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS looking steadily and kindly into the faces of THE CROWD, one hand raised a little.]] Truly, truly, I tell you, it is not because you saw these signs that you are looking for Me, but because you ate the loaves and had your fill.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS with one open hand turned upward, as if holding something that cannot be seen; THE CROWD leaning in to listen.]] Do not work for food that perishes, but for food that endures to eternal life, which the Son of Man will give you.
+NAOMI: Perishes — that means it goes stale, and then it is gone. Yesterday's supper was wonderful. But this morning... they were hungry all over again.
+PIP: I'm ALWAYS hungry all over again.
+THE CROWD(castor): [[THE LAKESIDE SYNAGOGUE: a young father in THE CROWD stepping forward with open hands, asking; JESUS turned toward him.]] What must we do to perform the works of God?
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS answering the young father gently, one hand laid flat on His own chest.]] The work of God is this: to believe in the One He has sent.
+THE CROWD(castor): [[THE LAKESIDE SYNAGOGUE: a grey-bearded man in THE CROWD folding his arms, others nodding beside him; JESUS waiting patiently.]] What sign then will You perform, so that we may see it and believe You?
+ELI: [gasp] A SIGN? They ATE one yesterday!
+THE CROWD(castor): [[THE LAKESIDE SYNAGOGUE: the grey-bearded man in THE CROWD pointing one finger upward, as if at something falling softly from the sky; JESUS listening.]] Our fathers ate the manna in the wilderness, as it is written: 'He gave them bread from heaven to eat.'
+ELI: [excited] The MANNA! Naomi — the bread on the ground!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: small white flakes of manna lying like frost on the desert floor at sunrise, families of long ago kneeling to gather it into clay jars before their tents; no text anywhere.]] Watch the lamp — the night of the manna! Every morning in the wilderness, bread from heaven, white on the ground, enough for each day. They remembered it themselves, Eli. Now listen to who was giving it all along.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS lifting one hand toward the high narrow openings where daylight falls into the hall, THE CROWD following His hand with their eyes. No Moses in this scene.]] Truly, truly, I tell you, it was not Moses who gave you the bread from heaven, but it is My Father who gives you the true bread from heaven.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS bringing His lifted hand slowly down to rest over His own heart, one shaft of daylight falling on His cream robes.]] For the bread of God is He who comes down from heaven and gives life to the world.
+PIP: [whispers] Comes DOWN... like the light came down!
+THE CROWD(castor): [[THE LAKESIDE SYNAGOGUE: THE CROWD holding out their open hands toward JESUS, eager, like children asking at a table.]] Give us this bread at all times.
+NARRATOR: [[THE LAKESIDE SYNAGOGUE: the hall gone very still, every face in THE CROWD turned to JESUS, who has risen to His feet in the shaft of daylight.]] And Jesus answered them with the words this whole night has been waiting for.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: close on JESUS, His calm kind face in the daylight, both hands open and held out toward the people.]] I am the bread of life.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS with His hands still open; a tired mother and her small daughter at the front of THE CROWD gazing up at Him.]] Whoever comes to Me will never hunger, and whoever believes in Me will never thirst.
+ELI: [awe] Naomi... He doesn't just GIVE the bread. He IS the bread!
+NAOMI: [tender] You found it yourself, Eli. John, chapter six, verse thirty-five. The manna was the whisper. The hillside was the shout. And He Himself is the meal. Bread fills a tummy until morning — Jesus fills a heart forever. Born in the House of Bread, laid where the food goes... do you see it now?
+NAOMI: Did you see the promise KEPT, lamplighters?
+PIP: [joyful] He is the Bread of Life!
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS with His arms a little open in welcome; a small child from THE CROWD has wandered up to stand right at His knee.]] Everyone the Father gives Me will come to Me, and the one who comes to Me I will never drive away.
+PIP: [softly] Never drive away. Not even the littlest.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: JESUS holding one hand out, palm up, as if offering bread; some in THE CROWD murmuring and frowning.]] I am the living bread that came down from heaven. If anyone eats of this bread, he will live forever.
+JESUS(yeshua): [[THE LAKESIDE SYNAGOGUE: close on JESUS, grave and tender, His open hand now laid upon His own chest.]] And this bread, which I will give for the life of the world, is My flesh.
+NAOMI: [softly] That one is deep, little ones — too deep for tonight. Tuck that in your treasure-box. We will open it another night, at a supper table.
+NARRATOR: [[THE LAKESIDE SYNAGOGUE: people in THE CROWD shaking their heads and whispering behind their hands, some already turning toward the door; JESUS watching them with sorrow in His eyes.]] On hearing it, many of His disciples said, "This is a difficult teaching. Who can accept it?"
+NARRATOR: [[THE GALILEE SHORE: grey afternoon; a long straggle of people walking away along the pebble beach with their backs turned; JESUS standing still beside a drawn-up boat watching them go, THE DISCIPLES close behind Him.]] From that time on many of His disciples turned back and no longer walked with Him.
+PIP: [whispers] They LEFT? After all that bread?
+NAOMI: They wanted the supper, little lamb, more than they wanted Him. And He did not chase them. He let them choose.
+NARRATOR: [[THE GALILEE SHORE: JESUS turning from the emptying beach to face THE DISCIPLES, the twelve of them standing in a quiet half-circle beside the spread nets.]] So Jesus asked the Twelve,
+JESUS(yeshua): [[THE GALILEE SHORE: close on JESUS, gentle and searching, the grey water behind Him.]] [softly] Do you want to leave too?
+NARRATOR: [[THE GALILEE SHORE: PETER stepping forward out of the half-circle of THE DISCIPLES, his big net-worn hands open at his sides, his eyes on JESUS.]] The beach was very quiet. Then Simon Peter replied,
+PETER(leo): [[THE GALILEE SHORE: PETER with one hand pressed to his chest, looking up into the face of JESUS.]] Lord, to whom would we go? You have the words of eternal life.
+PETER(leo): [[THE GALILEE SHORE: PETER and all of THE DISCIPLES drawing close around JESUS, evening light breaking gold through the cloud over the water.]] We believe and know that You are the Holy One of God.
+ELI: [softly] They stayed. Not for the bread. For HIM.
+NAOMI: [tender] For Him, Eli. The words of eternal life — keep hold of those words, lamplighters. We will hear them again.
+ELI: The bread was gone by morning light —
+PIP: but He stays near me day and night!
+ELI: Where would we go? There's none like You —
+PIP: the Bread of Life, forever true!
+NAOMI: So, little ones — tonight's one clear thing: Jesus does not only give bread. He IS the bread — the Bread of Life, come down from heaven for hungry hearts. And small things, put in His hands, are never too small.
+NAOMI: And you, little one, by your lamp — what is in your lunch-bundle? A kindness? A song? One brave sentence? Do not hide it because it is small. Put the whole of it in His hands tonight. And when your heart feels hungry... come to Him.
+NAOMI: Quiz time, lamplighters! How many loaves and how many fish were in the boy's lunch? Shout it out!
+PIP: FIVE loaves and TWO fish!
+NAOMI: And how many baskets were left over when everyone was full? Shout it out!
+ELI: TWELVE! So that nothing will be wasted!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: I am the bread of life; whoever comes to me shall not hunger. John, chapter six, verse thirty-five.
-ELI: The Bread of Life.
-PIP: Whoever comes shall not hunger!
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: John, chapter six. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: "I am the bread of life. Whoever comes to Me will never hunger, and whoever believes in Me will never thirst." John, chapter six, verse thirty-five.
+ELI: I am the bread of life —
+PIP: Whoever comes to Me will NEVER hunger!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: John, chapter six, and Mark, chapter six. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — no storms, no crowds... just Jesus sitting down to tell STORIES. A farmer flinging seed, one lost sheep... and a father who watches the road every single day. Bring your softest hearts. And Pip — tomorrow night you finally learn why I call you little lamb.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — the crowd grows so big that Jesus climbs into a boat, sits down... and tells STORIES. A farmer flinging seed, one lost sheep, and a father who watches the road every single day. Bring your softest hearts. And Pip — next time you finally learn why I call you little lamb.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

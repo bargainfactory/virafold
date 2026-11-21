@@ -1,64 +1,165 @@
 # S2E07 — Jesus and the Storm Asleep
-# PROMISE: You will ride the worst storm the lake ever threw — with the Maker of the sea asleep on a pillow in the back of your boat.
-# REPEATABLE — "Peace! Be still!"
-# ARC — WANT: Eli wants to know what to do when you are really, truly scared | NEED: to learn the Maker is IN the boat — and the sea still knows His voice | TURN: "Peace! Be still!" | TEAR-BEAT: the great calm — glass water and returning stars (~72%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet. Personality — first to speak, first to leap, first to sink (Matt 14:29-30); boasts, then breaks, then is restored over breakfast coals (John 21); the rock who learns rock-ness slowly. Aliases — "Simon", "the fisherman", "the big fisherman".
-# GROUP — THE TWELVE: twelve Galilean working men in earth-tone robes and sashes, distinct silhouettes (tall, short, broad, young), always framed as a traveling household around one center; Peter, John and Judas carry the featured faces.
-# PROP — THE FISHING BOAT: a broad-beamed Galilean fishing boat of weathered cedar, one mast and furled sail, oar-locks worn smooth, a raised stern seat with a rower's cushion — the same boat in every shot.
+# PROMISE: You will ride out two stormy nights on the lake — and find out whose voice the sea obeys, and whose hand is quick when you sink.
+# REPEATABLE — "Be still!"
+# ARC — WANT: Eli wants to know what to do when you are really, truly scared | NEED: to see that the Maker of the sea is IN the boat, watching and near even when He seems asleep or far away | TURN: "Silence! Be still!" — and the question "Who is this?" finds its answer, "Truly You are the Son of God" | TEAR-BEAT: Peter, sinking, cries three words — and the hand takes hold of him immediately (~72%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — PETER: Physical — a barrel-chested Galilean fisherman in his thirties, curly dark hair and full beard, net-calloused hands, patched working tunic always half-wet, sleeves rolled, barefoot in the boat. Personality — first to speak, first to leap, first to sink (Matthew 14:29-30); the rock who learns rock-ness slowly. Aliases — "Simon", "the big fisherman".
+# GROUP — THE DISCIPLES: twelve Galilean men in earth-tone tunics and cloaks, sun-browned and dark-haired, bearded and young together, fishermen's hands, always gathered close around one center. Their lines are tagged THE DISCIPLES.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
 # PLACE — THE GALILEE SHORE: a freshwater sea ringed by steep golden hills, pebble beaches, drawn-up boats and spread nets, moody weather living in the bowl of the hills.
-# NOTE — GOD: the Father is never depicted; warm light and the remembered Voice alone.
-# NOTE — JESUS: the registered design; He speaks ONLY what the Gospels record.
-# NOTE — RESTRAINT: the storm is wind, water and sound — peril felt through the disciples' faces, never a drowning image; the children are reminded before the storm breaks that the Maker is in the boat.
+# PLACE — THE LAKE IN STORM: the middle of the freshwater sea at night in a furious squall — black-green waves standing higher than the boat, spray and torn cloud, one small open wooden fishing boat with a single mast and a raised stern-deck pitching between the swells.
+# PLACE — THE STILL LAKE: the middle of the same freshwater sea at night gone perfectly calm — water flat and dark as polished glass from shore to shore, every star doubled in it, the ring of hills a soft black line far off, one small open wooden fishing boat with a single mast and a raised stern-deck resting motionless.
+# PLACE — THE GREEN HILLSIDE: a wide grassy slope above the freshwater sea in spring — thick green grass, wildflowers, a great natural bowl in the hills where thousands can sit, the blue water and far shore below, evening light turning gold.
+# NOTE — GOD: never staged as a figure. Tonight the Father does not speak aloud; Jesus goes up the mountain to pray to Him, and we see only Jesus kneeling under the sky.
+# NOTE — JESUS: the registered face. He speaks only the words the Gospels give Him tonight: seven short sayings. Asleep, He is peaceful, never cute; walking on the sea, He is upright, calm and unhurried — a man walking, not a ghost and not a glowing spirit.
+# NOTE — RESTRAINT: both storms are seen WIDE — wind, water and a small boat — never a terrifying wave in close-up. No one is shown drowning or under water: Peter sinks to the waist and is caught at once. Everyone is fully clothed in tunics. No lightning-lit faces, no monsters in the deep, no ghost is ever painted.
 
-NARRATOR: [[Palette: ink-blue and spray-white. Three-second cold open, remembering paired with fulfillment: the first dark waters of creation parting gently at a seam of light — then the same frame breaking into black storm-waves around a tiny lamplit boat.]] The waters heard one Voice at the beginning of everything, little ones... and the sea has never forgotten it. Tonight, it hears it again.
+NARRATOR: [[THE GALILEE SHORE: evening gold; one broad wooden fishing boat with a single mast pushed half into the shallows, its sail furled, a folded rower's cushion lying on the raised stern-deck. No people anywhere.]] A little boat, little ones. A long, tired day. And a Teacher who wanted to cross to the other side.
+NARRATOR: [[THE LAKE IN STORM: seen from far and high, the one small fishing boat tiny among dark swells, a single clay lamp glowing at its prow; on the raised stern-deck JESUS lying asleep on the cushion, small and peaceful.]] Then the wind came down, and the waves stood up... and in the back of the boat, Jesus was fast asleep.
+NARRATOR: [[THE LAKE IN STORM: the same far, high view; the boat's little lamp the only warm light in all the dark water, and one hair-thin golden thread of light drifting just above the mast.]] The sea heard one Voice at the beginning of everything, and it has never forgotten it. Tonight, lamplighters... it hears that Voice again.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — and hold hands for this one: tonight we sail into the worst storm the lake ever threw. But I will tell you the secret before we ever leave the beach: the Maker of the sea is IN the boat. Now sing, and sing it brave!
+NAOMI: Then gather close, lamplighters — and hold hands. Tonight we sail into a storm. But here is the secret before we ever leave the beach: the Maker of the sea is IN the boat. Sing it brave!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
 ELI: [softly] Naomi... what are you supposed to DO when you're really, really scared? Not pretend-scared. The real kind.
-NAOMI: [tender] The realest question there is, Eli. Tonight's story was kept safe for two thousand years just to answer it. Come aboard.
-NARRATOR: [[Evening gold on the Galilee shore: the fishing boat pushing off, Jesus and the Twelve aboard, other little boats following; the day's crowds waving from the beach.]] That day, when evening came, Jesus had taught the crowds until the sun leaned low. And He said to His friends: "Let us go across to the other side." So they took Him in the boat, just as He was — no supper, no rest — and other boats came along too.
-NARRATOR: [[The stern of the boat: Jesus settling onto the rower's cushion, drawing His cloak round, asleep almost at once — the deep, trusting sleep of the very tired.]] And Jesus — wrung out from giving all day — went to the stern, put His head on the cushion... and fell fast asleep.
-PIP: [giggles] He brought a PILLOW? Jesus had a PILLOW on the boat?
-NAOMI: [warm] The Book remembers the pillow especially, little lamb — I think Peter never forgot the sight. God's own Son, tired as a carpenter at sundown, asleep on a rower's cushion. Keep that picture. It matters in a minute.
-NARRATOR: [[The storm arriving the way lake storms do — all at once: the hills funneling black wind, the water standing up in ragged hills of its own, spray whipping the mast; the little lamp on the boat's prow guttering.]] And then — the way it happens on that lake, little ones, with no warning at all — a great windstorm came down. The waves rose up and BROKE into the boat, one after another, so that the boat was already filling. Fishermen who had worked that water all their lives — Peter, Andrew, James, John — men who knew every mood the lake had — went grey with fear. This was not a mood they knew.
-PIP: [yelping] The boat's turning into a SWIMMING POOL!
-NARRATOR: [[Frantic work in the pitching dark: Peter bailing like a windmill, ropes cracking, a wall of water looming — and in the stern, impossibly, Jesus still asleep on the cushion, rising and falling with the deck.]] They bailed. They hauled. They shouted each other's names. And in the stern... He slept on. The storm could not wake Him — because, little ones, nothing about that storm worried Him enough to wake for.
-PETER(rex): [urgent] Teacher! TEACHER! Don't You CARE that we are perishing?!
-NAOMI: [softly] Oh, I love Peter for asking it out loud — because haven't we all whispered it? "Don't You care?" It is the question under every storm, little ones. Watch what He does with it. He doesn't scold the question. He answers the STORM.
-NARRATOR: [[Jesus waking: one hand on the gunwale, rising unhurried against the pitching deck, hair whipping, utterly unafraid; He faces the howling dark and the standing waves.]] And He woke, and stood up in the sinking boat — and He REBUKED the wind, the way you'd settle a shouting child — and He said to the sea:
-JESUS(yeshua): Peace... Be still.
-NARRATOR: [[The tear-beat, vast and unhurried: the wind stops as if a door closed on it; the standing waves sink down like kneeling cattle; the water smooths to black glass — and in the glass, the stars come back on, one by one, doubled in the stillness; the boat rocks once more, gently, and is quiet; twelve soaked men stand in starlight, not one of them breathing.]] And the wind ceased... and there was a great calm. Not a lull, little ones. Not a break in the weather. A GREAT calm — the kind of stillness the world hasn't heard since the seventh day. The sea lay down like a lamb at His feet. It knew that Voice. It had known it since "let there be."
-ELI: [whispers] Peace... be still.
-PIP: [whispers] Peace... be still. The stars came back... you can see them IN the water.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: the first waters, gently parted in two great shining rooms at a seam of light; no text anywhere.]] Watch the lamp — treasure-box time. The Voice that said "let there be light" and got light... said "be still" and got stillness. Same Voice, little ones. Same obedient sea. The storm was never arguing with a teacher in a boat — it was interrupting its MAKER, and the moment He spoke, it remembered its manners.
-JESUS(yeshua): Why are you so afraid? Have you still no faith?
-NARRATOR: [[The Twelve in the washed starlight, awe bigger than their fear ever was, looking at the Man by the mast as if seeing Him for the first time.]] And they were filled with a great awe — bigger than the storm-fear, deeper, holier — and they said to one another: "Who then IS this... that even the wind and the sea obey Him?"
-ELI: [awe] That's the question, isn't it, Naomi. WHO IS HE — that's what the whole season keeps asking.
-NAOMI: [tender] And every episode answers a little more, Eli. The Voice from the sky said "My beloved Son." The sea just added its signature.
-ELI: The waves stood tall, the night went black —
-PIP: the boat was filling, front and back!
-ELI: Then one Word stood where fear had been —
-PIP: "PEACE! BE STILL!" — and the stars came in!
-NAOMI: So, little ones — Eli's question: what do you do when you are really, truly scared? You do what twelve soaked fishermen did: you go to Jesus and you say it out loud — even if it comes out crooked, like "don't You care?" He is not asleep because He has forgotten you. He is at rest because He already knows how the storm ends. The Maker is in your boat, lamplighters. The storm was never the strongest thing on that water.
-NAOMI: Quiz time, lamplighters! What did Jesus say to the sea? Shout it out!
-PIP: "PEACE! BE STILL!"
-NAOMI: And what came after the wind stopped — a little quiet, or a GREAT calm? Shout it out!
-ELI: A GREAT CALM! The sea remembered its Maker!
+NAOMI: [tender] The realest question there is, Eli. Hold it tight. Tonight's story answers it.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: the very first night — deep dark waters lying under darkness, and one soft warm light hovering low over them like a bird over its nest; no text anywhere.]] Watch the lamp — treasure-box first. Do you remember our very first night? Before there was any land at all, "darkness was over the surface of the deep. And the Spirit of God was hovering over the surface of the waters."
+NAOMI: And then God SPOKE. He told the seas where to stop. The Book remembers His very words to the sea: "You may come this far, but no farther; here your proud waves must stop"
+ELI: [awe] He talks to the SEA? And it listens?
+NAOMI: It always has. Keep one question in your hand tonight — WHOSE voice does the sea obey? Now. Down to the shore.
+NARRATOR: [[THE GALILEE SHORE: late afternoon; JESUS sitting in the fishing boat a little way off the pebble beach, one hand lifted as He teaches; a great crowd of families sitting and standing along the water's edge, listening.]] All day long Jesus had been teaching the crowds beside the lake, sitting in a boat, telling them stories about the kingdom of God.
+NARRATOR: [[THE GALILEE SHORE: evening gold; JESUS in the boat turning from the crowd to look across the darkening water; THE DISCIPLES standing knee-deep at the boat's side with ropes in their hands.]] When that evening came, He turned to His friends, the disciples.
+JESUS(yeshua): [[THE GALILEE SHORE: JESUS seated in the boat, one hand pointing across the wide water toward the far shore, His face calm and kind.]] Let us cross to the other side.
+NARRATOR: [[THE GALILEE SHORE: THE DISCIPLES pushing the boat off the pebbles and climbing in over its sides in their tunics, JESUS seated near the stern; the crowd waving from the beach; two or three other little boats pushing off behind.]] After they had dismissed the crowd, they took Jesus with them, since He was already in the boat. And there were other boats with Him.
+PIP: How many boats? I want to count!
+NAOMI: [warm] The Book does not say, little lamb. But count this: twelve friends and one Teacher.
+PIP: Thirteen in the boat!
+NARRATOR: [[THE GALILEE SHORE: dusk; the fishing boat out on quiet rose-gold water, its sail filled, the beach growing small behind; JESUS making His way to the raised stern-deck, THE DISCIPLES at the oars and ropes.]] Jesus was tired — as tired as you are after your very longest day.
+NARRATOR: [[THE GALILEE SHORE: twilight on calm water, close and gentle — JESUS lying asleep on the raised stern-deck of the boat, His head on the rower's cushion, His cloak drawn round Him, one sturdy hand open and relaxed.]] As they sailed, He fell asleep. Jesus was in the stern, sleeping on the cushion.
+PIP: [giggles] He had a PILLOW? Jesus had a pillow on the boat?
+NAOMI: [warm] The Book remembers the cushion especially. The One who made the sea, tired as a carpenter at sundown. He got tired just as we do, little lamb.
+NARRATOR: [[THE GALILEE SHORE: early night, the boat far out on smooth dark water, the first stars overhead; THE DISCIPLES rowing easily, one of them trimming the small clay lamp at the prow; JESUS asleep at the stern.]] The stars came out, one by one. Everything was quiet.
+NAOMI: Now hold my hand, because the wind is coming. Remember the secret — who is in the boat?
+ELI: The Maker of the sea!
+NARRATOR: [[THE LAKE IN STORM: seen wide — the first dark gust racing over the water toward the little boat, the sail snapping, cloud rolling across the stars; THE DISCIPLES small figures looking up from their oars.]] Soon a violent windstorm came up. It rushed past the hills and down onto the lake, all at once.
+NARRATOR: [[THE LAKE IN STORM: seen wide — the little boat climbing a dark swell, white spray flying over its bow, THE DISCIPLES small figures hauling down the sail together.]] And the waves were breaking over the boat, so that it was being swamped.
+PIP: [puzzled] Swamped? Like a frog pond?
+NAOMI: [warm] Swamped means filling up with water, little lamb — faster than they could scoop it out.
+NARRATOR: [[THE LAKE IN STORM: seen wide from above — THE DISCIPLES bailing with wooden buckets and clay bowls and pulling at the oars, PETER broad-shouldered at the steering oar, all in their soaked tunics; the boat's small lamp still burning.]] They scooped. They rowed. They pulled the ropes. Peter and the other fishermen had worked this lake all their lives... and this was more than they knew how to do.
+NARRATOR: [[THE LAKE IN STORM: seen wide — the boat sitting low between two swells, THE DISCIPLES small figures holding on to the mast and to one another, the little lamp a brave speck of gold.]] The boat was being swamped, and they were in great danger.
+NARRATOR: [[THE LAKE IN STORM: seen wide — the boat rising and falling between the swells, THE DISCIPLES crouched low in the middle; and on the raised stern-deck JESUS still asleep on the cushion, perfectly peaceful.]] But Jesus was sleeping. Up went the boat, and down... and still He slept.
+ELI: [puzzled] How can He SLEEP, Naomi? Doesn't He know?
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a wooden ship of long ago on a dark tossing sea, and deep in its hold a small bearded man curled asleep among the cargo jars; no text anywhere.]] Watch the lamp — do you remember the night of the runaway prophet? Jonah slept in a ship in a storm, too — hiding from God. This Sleeper is not hiding from anyone, Eli. He sleeps the way a child sleeps in his father's house. Keep Jonah handy.
+NARRATOR: [[THE LAKE IN STORM: seen from the middle of the boat — THE DISCIPLES scrambling toward the raised stern-deck on hands and knees, PETER reaching out to touch the shoulder of JESUS, who still sleeps on the cushion.]] So the disciples went and woke Him. They did the one right thing, little ones. They went to Him.
+THE DISCIPLES(castor): [[THE LAKE IN STORM: THE DISCIPLES gathered close round JESUS as He opens His eyes on the cushion, their wet faces frightened, their hands held out to Him.]] [urgent] Teacher, don't You care that we are perishing?
+NAOMI: [softly] Perishing means: we are not going to make it. Don't You care? It is the question under every storm. Now watch. He does not scold the question. He answers the STORM.
+NARRATOR: [[THE LAKE IN STORM: seen wide — JESUS rising to His feet on the raised stern-deck, one hand on the boat's side, cream robes blowing, His calm face turned toward the dark wind; THE DISCIPLES crouched behind Him.]] Then Jesus got up, in the rocking, filling boat. And He rebuked the wind and the sea.
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS standing on the stern-deck with one open hand lifted toward the wind, unafraid.]] Silence!
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS lowering His open hand, palm down, over the waves beside the boat, as one gentles an animal.]] Be still!
+NARRATOR: [[THE STILL LAKE: the instant of calm, seen wide — JESUS standing on the stern-deck with His hand still lowered, and all around the boat the water lying flat and dark as glass to the far hills, the cloud drawn back, stars returning overhead and doubled in the water; THE DISCIPLES motionless, staring.]] And the wind died down, and it was perfectly calm. The vast dark sea lay down at His feet like a lamb.
+NARRATOR: [[THE STILL LAKE: the quietest picture of the night — the little boat resting on glass-flat water, its small lamp steady, every star shining twice; JESUS standing, THE DISCIPLES kneeling in the boat, no one moving.]] [whispers] Shhh. Not a little quiet, little ones. Perfectly calm. One drop falls from an oar... and you can hear it.
+ELI: [whispers] Be still.
+PIP: [whispers] Be still. The stars came back... they're IN the water.
+NARRATOR: [[THE STILL LAKE: seen wide — two or three other little boats resting far off on the glass water, tiny figures standing up in them, all turned toward the one boat where JESUS stands.]] And the other little boats? We can imagine them rocking gently to a stop... every face turned toward one Man.
+ELI: [excited] Naomi! The first night! God told the seas where to stop — and He just DID it again! It's the same Voice!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: the first dark waters drawing back from a shore of new dry land, warm light resting on a quiet sea; no text anywhere.]] Watch the lamp — you spotted it, Eli. And an old song in the Book told who does such things. Psalm one hundred and seven: "Then they cried out to the LORD in their trouble, and He brought them out of their distress. He calmed the storm to a whisper, and the waves of the sea were hushed."
+NAOMI: And another song says to God, "You rule the raging sea; when its waves mount up, You still them." The songs said it of the LORD alone, little lamb. Did you see the promise KEPT, lamplighters?
+NARRATOR: [[THE STILL LAKE: JESUS turning from the calm water to face THE DISCIPLES, who kneel dripping in the boat; starlight on His kind face.]] Then Jesus turned to His friends, soaked and shaking in the starlight.
+JESUS(yeshua): [[THE STILL LAKE: JESUS looking down at THE DISCIPLES with gentle searching eyes, one hand open toward them.]] Why are you so afraid?
+JESUS(yeshua): [[THE STILL LAKE: JESUS with His open hand resting on the shoulder of the nearest of THE DISCIPLES, His face warm.]] Do you still have no faith?
+NAOMI: Faith means trusting Him — leaning your whole weight on Him, the way you lean on me. He wanted them to know who was in their boat.
+NARRATOR: [[THE STILL LAKE: THE DISCIPLES drawn close together in the middle of the boat, wide-eyed, whispering to one another, looking toward JESUS who stands at the stern against the stars.]] And now a new kind of fear came over them — not storm-fear, but trembling wonder. They asked one another:
+THE DISCIPLES(castor): [[THE STILL LAKE: THE DISCIPLES staring at JESUS, one of them pointing a slow hand at the glass-flat water.]] [awe] Who is this, that even the wind and the sea obey Him?
+NARRATOR: [[THE STILL LAKE: THE DISCIPLES wringing out their cloaks and scooping the last water from the boat under the stars, stealing glances at JESUS seated calm at the stern.]] Nobody answered. They looked at the stars, and they looked at Him.
+ELI: [awe] That's the question, Naomi. WHO IS THIS?
+NAOMI: [tender] The biggest question in the whole Book, Eli. And the old songs whispered the answer. Who rules the raging sea?
+PIP: [whispers] Only God.
+NAOMI: Now, Jonah. To calm his storm, he had to be thrown INTO the sea. Tonight the storm stopped at a word. And Jesus said it Himself: "now One greater than Jonah is here." Matthew, chapter twelve. He spoke of a sign of Jonah, too. Tuck that in your treasure-box — we will open it another night.
+ELI: [softly] He was asleep... and then He got up... and everything obeyed Him.
+NAOMI: [softly] Tuck that in beside it, Eli. We will whisper about it one bright morning.
+ELI: The wind came down, the waves stood tall —
+PIP: the boat filled up, and that's not all!
+ELI: Then up He stood where fear had been —
+PIP: Be still! Be still! And the stars came in!
+NARRATOR: [[THE GALILEE SHORE: first pale morning; the fishing boat gliding in to a quiet pebble beach on the far side, JESUS seated at the stern, THE DISCIPLES rowing gently, the water like silk.]] And they came safe to the other side — just as He had said.
+ELI: [excited] He SAID it! Let us cross to the other side! He never said, let us sink in the middle!
+NAOMI: [warm] Sharp ears, Eli. Now — another night, lamplighters, and another wind. Some lessons take two nights.
+NARRATOR: [[THE GREEN HILLSIDE: gold evening light; JESUS seated on the grassy slope among a great crowd of families, the blue water far below.]] It came after a long, wonderful day with a great crowd on a green hillside. What happened there is next time's story!
+NARRATOR: [[THE GALILEE SHORE: evening; JESUS standing on the pebbles with one hand on the bow of the fishing boat, sending it out; THE DISCIPLES climbing aboard and looking back at Him, PETER last, holding the rope.]] Immediately Jesus made the disciples get into the boat and go on ahead of Him to the other side, while He dismissed the crowds.
+NARRATOR: [[THE GREEN HILLSIDE: dusk; JESUS alone, kneeling in the grass high on the empty slope, His face lifted to the darkening sky, His hands open; far below, the lake and one tiny boat.]] After He had dismissed them, He went up on the mountain by Himself to pray. When evening came, He was there alone.
+NARRATOR: [[THE GALILEE SHORE: nightfall; the fishing boat pulling away over darkening water, THE DISCIPLES at the oars looking back toward the empty beach, the hills black against the last light. No Jesus in this scene.]] Out on the water it was already dark, and Jesus had not yet gone out to them.
+NARRATOR: [[THE LAKE IN STORM: seen wide — night; the small boat far from land, THE DISCIPLES bending at the oars against a hard wind, spray blowing from the wave-tops.]] The boat was already far from land, buffeted by the waves because the wind was against it.
+NAOMI: Buffeted — pushed and bumped about. They rowed and rowed and hardly moved.
+NARRATOR: [[THE GREEN HILLSIDE: night; JESUS standing on the high slope looking out over the dark lake, the wind in His robes; far below, the one tiny boat of THE DISCIPLES with its speck of lamplight.]] And from the mountain, Jesus could see that the disciples were straining to row. They could not see Him at all, little ones. But He could see them.
+ELI: [softly] He was watching them the whole time.
+NAOMI: [tender] The whole time, Eli.
+NARRATOR: [[THE LAKE IN STORM: seen wide — the darkest hour before dawn, the little boat labouring among the swells, THE DISCIPLES bowed over their oars, one thin grey line of light low in the east.]] And then, during the fourth watch of the night — the last dark hours before morning...
+NARRATOR: [[THE LAKE IN STORM: seen wide and far — JESUS walking upright on the surface of the dark water toward the little boat, calm and unhurried, the waves low and quiet beneath His sandals, a soft warm light about Him.]] ...Jesus went out to them, walking on the sea. Not swimming. Walking — the way you walk across the floor.
+PIP: [gasp] On TOP? On top of the WATER?
+NAOMI: On top, little lamb. Long ago the book of Job said of God, "He alone stretches out the heavens and treads on the waves of the sea." Treads means walks. He ALONE.
+ELI: And the night of the sea, Naomi! God made a path THROUGH the water!
+NAOMI: Look how the story rhymes, Eli. That night, a dry path through the sea. Tonight, He needs no path at all.
+NARRATOR: [[THE LAKE IN STORM: seen from behind THE DISCIPLES in the boat — they have dropped their oars and huddle together, pointing across the water at the far small figure of JESUS walking on the sea.]] When the disciples saw Him walking on the sea, they were terrified.
+THE DISCIPLES(castor): [[THE LAKE IN STORM: THE DISCIPLES clutching one another in the boat, wide-eyed, one of them pointing with a shaking hand out over the water.]] [gasp] It's a ghost!
+NAOMI: [warm] Not a ghost. Nothing scary out there at all — only their best Friend, coming the short way. Listen how fast He answers.
+NARRATOR: [[THE LAKE IN STORM: JESUS standing on the water a little way from the boat, near enough now to see His kind face, one hand lifted in greeting toward THE DISCIPLES.]] But Jesus spoke up at once:
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS standing calm on the dark water, His open hand held out toward the boat, warm light on His face.]] Take courage! It is I. Do not be afraid.
+NAOMI: [softly] Listen to what His words sound like. It is I. In the Gospel's own language, those words are simply: I AM.
+ELI: [awe] I AM! The burning bush! That was God's own NAME!
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a small desert thorn-bush wrapped in bright flame yet green and unburned, a pair of sandals set aside on the sand before it; no text anywhere.]] Watch the lamp — the bush that burned and was not burned up. "I AM WHO I AM." Many who love this Book have noticed it here, Eli... and gone very quiet.
+NARRATOR: [[THE LAKE IN STORM: THE DISCIPLES lowering their hands and leaning out over the boat's side, fear turning to wonder as they look at JESUS on the water; PETER pushing to the front.]] They knew that voice. And one of them was already pushing to the front.
+PETER(leo): [[THE LAKE IN STORM: PETER standing up in the rocking boat, both big hands gripping its side, leaning out toward JESUS on the water; THE DISCIPLES holding on to his tunic.]] Lord, if it is You,
+PETER(leo): [[THE LAKE IN STORM: PETER with one bare foot already up on the boat's side, his bearded face eager, his eyes fixed on JESUS.]] command me to come to You on the water.
+PIP: [giggles] Peter wants a turn!
+NAOMI: [warm] Peter always wants a turn. First to speak, first to leap.
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS on the water holding out one hand to PETER, a small glad smile on His face.]] Come.
+NARRATOR: [[THE LAKE IN STORM: seen wide — PETER lowering himself over the side of the boat in his tunic, his bare feet touching the surface of the water, JESUS waiting a few steps away with His hand out.]] Then Peter got down out of the boat...
+NARRATOR: [[THE LAKE IN STORM: seen wide — PETER walking upright on the water, arms out for balance, three steps from the boat, his eyes fixed on JESUS; THE DISCIPLES staring over the side behind him.]] ...walked on the water, and came toward Jesus. One step. Two steps. Three!
+PIP: [excited] One, two, three! He's DOING it!
+NARRATOR: [[THE LAKE IN STORM: seen wide — PETER stopped mid-step on the water, his head turned away from JESUS toward the blowing spray and the dark swells, his arms dropping.]] But when he saw the strength of the wind, he was afraid. His eyes had left Jesus and gone to the storm.
+NARRATOR: [[THE LAKE IN STORM: seen wide — PETER sunk to the waist in the dark water, both arms reaching up toward JESUS, who is already stepping to him; help one step away.]] And beginning to sink, he cried out:
+PETER(leo): [[THE LAKE IN STORM: PETER waist-deep in the water with both hands stretched up, his face turned to JESUS just above him.]] [urgent] Lord, save me!
+NAOMI: [softly] Three words. The shortest prayer in the Book, and one of the best. Now count how long he had to wait.
+NARRATOR: [[THE LAKE IN STORM: close and safe — the sturdy hand of JESUS clasped firm round the wrist of PETER, who is waist-deep; JESUS bending to him, steady on the water.]] Immediately Jesus reached out His hand and took hold of Peter.
+PIP: [whispers] Immediately. He didn't wait even one bit.
+ELI: [whispers] He didn't let him go under.
+NARRATOR: [[THE LAKE IN STORM: JESUS standing on the water holding PETER up by both arms, the two face to face, PETER dripping and safe, the wind still tugging at their clothes.]] [softly] He held him fast, there on top of the sea, and looked into his face.
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS holding PETER firmly by the arm, His face close and kind, no anger in it.]] You of little faith,
+JESUS(yeshua): [[THE LAKE IN STORM: JESUS with one arm round the shoulders of PETER, turning him gently back toward the boat.]] why did you doubt?
+NAOMI: [tender] Hear how gently He says it — with His hand still holding on. Peter had faith enough to cry out. And Jesus had more than enough hand.
+NAOMI: Peter will sink again one day — not in water. And this same hand will lift him again. Tuck that in your treasure-box — we will open it another night.
+NARRATOR: [[THE LAKE IN STORM: seen wide — JESUS and PETER side by side on the water at the boat's edge, JESUS still holding his arm, THE DISCIPLES reaching out over the side to pull them in, the swells already lower.]] And the two of them came back to the boat together.
+NARRATOR: [[THE STILL LAKE: the wind gone, the water smoothing flat and dark around the resting boat, the first rose-grey of dawn in the east; JESUS seated among THE DISCIPLES, PETER wrapped in a dry cloak beside Him.]] And when they had climbed back into the boat, the wind died down. Again! The sea knew who had just stepped aboard.
+NARRATOR: [[THE STILL LAKE: dawn light; THE DISCIPLES and PETER all kneeling in the boat with bowed heads before JESUS, who sits at the stern, the calm water turning gold around them.]] Then those who were in the boat worshiped Him. They bowed low, right there among the wet ropes, and said:
+THE DISCIPLES(castor): [[THE STILL LAKE: THE DISCIPLES kneeling with their faces lifted to JESUS, dawn light on every wet face, PETER nearest Him.]] [awe] Truly You are the Son of God!
+ELI: [awe] Naomi — they ANSWERED it! The first night they asked, who is this? And the second night they KNEW!
+NAOMI: [tender] You found it yourself, Eli. Truly, the Son of God. The Voice from our very first night... sitting in a fishing boat.
+NARRATOR: [[THE GALILEE SHORE: sunrise; the fishing boat sliding onto the pebble beach, JESUS stepping ashore, THE DISCIPLES and PETER wading in beside Him, the whole lake calm and shining behind them.]] And at once the boat reached the shore where they were heading. Home, safe, and dry.
+PIP: [giggles] Except Peter! Peter was soggy up to his MIDDLE!
+NARRATOR: [[THE GALILEE SHORE: PETER sitting on the pebbles in the sunrise, wringing out the hem of his tunic and looking up at JESUS, who stands beside him smiling; THE DISCIPLES hauling the boat up the beach.]] Soggy, and smiling. For Peter never forgot whose hand it was.
+ELI: When I am scared and waves are tall —
+PIP: three little words, that's all, that's all!
+ELI: Lord, save me! — and His hand is there —
+PIP: He's in my boat, and He does care!
+NAOMI: So, little ones — tonight's one clear thing: the One who made the sea was IN the boat. He is never too far away to see you. The storm was never the strongest thing on that water.
+NAOMI: And you, little one, by your lamp — what do you do when you are really, truly scared? You do what His friends did. You go to Jesus and say it out loud — even if it is only three words. Lord, save me. His hand is quick.
+NAOMI: Quiz time, lamplighters! What did Jesus say to the wild wind and the waves? Shout it out!
+PIP: SILENCE! BE STILL!
+NAOMI: And who climbed out of the boat, began to sink, and was caught by Jesus' hand? Shout it out!
+ELI: PETER! And Jesus caught him IMMEDIATELY!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: He said to the sea, "Peace! Be still!" And the wind ceased, and there was a great calm. Mark, chapter four, verse thirty-nine.
-ELI: Peace. Be still.
-PIP: And there was a GREAT calm.
-NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Mark, chapter four. That is where our lamp gets its oil... and it shines brightest in your own hands.
+NAOMI: "Be still and know that I am God." Psalm forty-six, verse ten.
+ELI: Be still —
+PIP: and know that I am GOD!
+NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Mark, chapter four, and Matthew, chapter fourteen. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — one small boy, five little loaves, two dried fish... and five thousand hungry people on a green hillside. Bring your lunch. You never know what He can do with it.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — that green hillside. A great hungry crowd, no shops for miles... and one small boy with five little loaves and two fish in his lunch. Bring your lunch. You never know what He can do with it.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.

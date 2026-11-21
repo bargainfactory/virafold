@@ -1,64 +1,162 @@
 # S2E03 — John the Baptist and the Lamb at the River
-# PROMISE: You will hear the sky itself open over a river — and finally learn why the lamb-keepers were told first.
+# PROMISE: You will hear the sky open over a river and a Voice name His Son — and you will finally learn why the lamb-keepers were told first.
 # REPEATABLE — "Behold the Lamb of God!"
-# ARC — WANT: Pip wants to know why shepherds got the first news | NEED: to learn that Jesus IS the Lamb — God's own provided Lamb | TURN: the heavens open and the Father speaks | TEAR-BEAT: "This is My beloved Son" over Jesus standing in the river (~70%)
-# CAST — JESUS: Physical — (the locked template, verbatim) a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face; sturdy carpenter's hands (Mark 6:3). Personality — speaks ONLY what the Gospels record (red-letter discipline); welcomes children (Mark 10:14); weeps openly (John 11:35); fierce only against hardness of heart; sets His face toward Jerusalem (Luke 9:51). Aliases — NONE registered (engine rule: explicit appearances only, never name-match recall).
-# CAST — JOHN THE BAPTIST: Physical — a lean, fasting-EMACIATED wilderness prophet: hollow cheeks and sharp bones under sun-scorched skin, a gaunt ascetic face in which the eyes burn like a desert hawk's; long matted LOCKS of dark hair — thick rope-like locks falling past his shoulders; a rough garment woven of camel's hair with a wide leather belt (Matt 3:4); river-wet to the knees. Personality — all arrow, no self: "He must increase, I must decrease" (John 3:30); fearless before crowds and kings; tender the moment he sees the Lamb (John 1:29). Aliases — "the Baptizer", "the voice in the wilderness".
+# ARC — WANT: Eli wants to know how anyone will KNOW that the grown-up Jesus is the promised One | NEED: to hear heaven itself say who He is, the beloved Son, and what He came to be, the Lamb | TURN: the One with nothing to wash steps into the river with everyone, and the sky opens | TEAR-BEAT: the Father's Voice over the Son at the water, "This is My beloved Son" (~60%)
+# SCRIPTURE: every quotation of the Bible is the Berean Standard Bible (public domain), word for word.
+# CAST — JESUS: Physical — a man of about 33 with deep warm tan, sun-browned Middle-Eastern skin, long dark wavy hair and beard, simple cream robes, a calm kind loving face, sturdy carpenter's hands. Personality — speaks only what the Gospels record; welcomes children; fierce only against hardness of heart. Aliases — none.
+# CAST — JOHN THE BAPTIST: Physical — a lean, fasting-EMACIATED wilderness prophet: hollow cheeks and sharp bones under sun-scorched skin, a gaunt ascetic face in which the eyes burn like a desert hawk's; long matted LOCKS of dark hair — thick rope-like locks falling past his shoulders; a rough garment woven of camel's hair with a wide leather belt (Matt 3:4); river-wet to the knees. Personality — all arrow, no self: "He must increase; I must decrease" (John 3:30); fearless before crowds and kings; tender the moment he sees the Lamb (John 1:29). Aliases — "the Baptizer", "the voice in the wilderness".
+# GROUP — THE CROWD: ordinary people of Judea come down to the river — farmers, fishermen, mothers with children, grandfathers with staffs, warm tan to deep brown faces, plain undyed and earth-coloured tunics, cloaks and head-cloths, dusty sandals. Their lines are tagged THE CROWD.
+# GROUP — THE TAX COLLECTORS: three well-dressed toll-gatherers in good striped robes with leather money-pouches at their belts, neat beards, lowered uncertain eyes, standing a little apart from everyone else. Their lines are tagged THE TAX COLLECTORS.
+# GROUP — THE SOLDIERS: four local soldiers off duty in plain leather jerkins over brown tunics, helmets held under their arms, no weapons drawn, tired ordinary faces. Their lines are tagged THE SOLDIERS.
+# GROUP — THE LEADERS: five priests and Levites sent down from Jerusalem — careful anxious men in clean white linen robes and white turbans with blue sashes, grey and dark beards, dusty from the road; specific worried men, never a caricature. Their lines are tagged THE LEADERS.
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
-# PLACE — THE JORDAN FORD: a wide shallow river bend among reeds and tamarisk trees, desert hills golden beyond, the water bright and slow, crowds gathered along the gravel banks.
-# NOTE — GOD: the Father is never depicted; at the river He is the opened sky, the dove-shaped Spirit, and the Voice alone.
-# NOTE — JESUS: the registered design, in natural light among people; He speaks ONLY what the Gospels record.
+# PLACE — THE JORDAN FORD: a wide shallow river bend among reeds and tamarisk trees, desert hills golden beyond, the water bright and slow, crowds-worthy gravel banks.
+# PLACE — THE JUDEAN WILDERNESS: a silent waste of bare chalk-white and tawny hills cut by dry ravines — no tree, no house, loose round stones the size of loaves scattered on the ground, a hard blue sky by day and bitter stars by night.
+# PLACE — THE JERUSALEM GATE: a great arched gate in the honey-coloured city wall at the foot of the hill of olives — a stone road rising to it, the wall and the white-and-gold temple shining above, crowds pouring out through the arch.
+# NOTE — GOD: never staged as a figure. At the river the Father is the opened sky, one soft ray of warm light, and the Voice alone. The Holy Spirit is a small white dove and nothing else.
+# NOTE — JESUS: the registered design, about thirty years old, in natural light among ordinary people. He speaks only the two sentences Matthew records tonight.
+# NOTE — RESTRAINT: baptism is shown modestly — both standing in the river fully clothed, wet to the waist; nobody is pushed under. No bare chests. The hard warnings (vipers, the axe, the fire) are not staged tonight. The soldiers carry no raised weapons. The wilderness test is not shown; it is next time's story.
 
-NARRATOR: [[Palette: desert bone and river silver. Three-second cold open, remembering paired with fulfillment: a shepherd's crook planted in night grass under the Bethlehem star — then the same composition thirty years on: a wooden staff planted in river gravel under the noon sun, crowds where the sheep were.]] Do you remember the night the lamb-keepers were told first? Thirty years have gone by like a turning page. Tonight, little ones... we find out why it was them.
+NARRATOR: [[THE JUDEAN WILDERNESS: first grey light over the bare chalk hills, the dry ravines silent, one hair-thin golden thread of light drifting low over the loose stones toward a far green line of river. No people anywhere.]] Do you remember the baby who leaped for joy before he was even born? Thirty years have turned like a page, little ones. And out in the empty desert, where nobody lives...
+NARRATOR: [[THE JUDEAN WILDERNESS: far off and small on a chalk ridge, the Baptizer standing with both arms flung wide and his head thrown back, calling out across the empty ravines, sunrise gold behind him.]] ...somebody is shouting.
+NARRATOR: [[THE JORDAN FORD: the wide shallow river bend empty at sunrise, the water bright and slow among the reeds, the golden thread of light just reaching the gravel bank. No people anywhere.]] A wild man. A wide river. And tonight, lamplighters, the sky itself is going to open... and tell us who the Child of Bethlehem really is.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!
-NAOMI: [[The lamp burns a shade brighter than last night.]] Then gather close, lamplighters — tonight: a wild man, a wide river, an opened sky... and the treasure I told you to bring from Bethlehem. Is it in your hand, Pip? Sing with me first!
+NAOMI: Then gather close, lamplighters — tonight: a wild man, a wide river, an opened sky... and the treasure you tucked away in Bethlehem. Sing it with me!
 ELI: Your word is a lamp for my feet!
 PIP: A light for my path so sweet!
 ELI: When the road is dark and long —
 PIP: Light the lamp and sing along!
-PIP: [excited] I KEPT it, Naomi! Why did the shepherds get told FIRST? You said we'd open it by a river!
-NAOMI: And here is the river, little lamb. Hold tight — the answer is the whole night.
-NARRATOR: [[The wilderness of Judea: JOHN THE BAPTIST striding the riverbank, camel-hair garment, wild hair, crowds streaming down every path toward him.]] In those days a voice came crying out of the wilderness — a man called John, rough as the desert and honest as noon. He wore camel's hair with a leather belt, and ate what the wilderness gave him — locusts and wild honey.
+PIP: [excited] I KEPT it, Naomi! The lamb-keepers got told FIRST — and you said we would open it by a river!
+NAOMI: [warm] And here is the river, little lamb. Hold it tight. It opens near the end of the night.
+ELI: [puzzled] Naomi... the Baby is all grown up now. But He has no crown and no palace. He looks like everybody else! How will anyone KNOW it is Him?
+NAOMI: [tender] The very best question, Eli. God thought of it first — so He sent somebody ahead, to point. Treasure-box first.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a grey-haired woman in a russet robe and cream veil laughing in a hill-country doorway, both hands on her rounded belly; no text anywhere.]] Watch the lamp — do you remember old Elizabeth, and the baby who kicked hello? Before that baby was born, an angel told his father: "he will be great in the sight of the Lord." His job would be "to make ready a people prepared for the Lord." And his name is John.
+NARRATOR: [[THE JUDEAN WILDERNESS: a small boy of about eight with tangled dark hair, in a rough undyed tunic and bare feet, sitting alone on a rock among the chalk hills at dusk, his face turned up to the first stars.]] And the child grew and became strong in spirit; and he lived in the wilderness until the time of his public appearance to Israel.
+NARRATOR: [[THE JUDEAN WILDERNESS: the Baptizer, a grown man now, kneeling alone on a chalk ridge at dawn, his face lifted and his hands open, listening hard.]] In the fifteenth year of the reign of Tiberius Caesar, the word of God came to John son of Zechariah in the wilderness.
+NARRATOR: [[THE JORDAN FORD: the Baptizer striding down the gravel bank toward the bright water, his camel-hair garment flapping, a few startled travelers turning to watch him.]] He went into all the region around the Jordan, preaching a baptism of repentance for the forgiveness of sins.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer standing on a flat rock at the water's edge, one hand cupped beside his mouth and the other lifted high, travelers stopping on the bank to stare.]] Repent, for the kingdom of heaven is near.
+PIP: [puzzled] Re-PAINT? Like a wall?
+NAOMI: [warm] Re-PENT, little lamb. It means: turn around. You were walking away from God — so stop, turn your whole self, and come back home. The King is nearly here!
+NARRATOR: [[THE JORDAN FORD: the Baptizer seen from behind on his flat rock, small against the golden desert hills, his voice carrying over the water.]] This is he who was spoken of through the prophet Isaiah:
+NARRATOR: [[THE JUDEAN WILDERNESS: the Baptizer walking a rough twisting track between the chalk hills, bending to roll a loose round stone out of the path with both hands.]] "A voice of one calling in the wilderness, 'Prepare the way for the Lord, make straight paths for Him.'"
+NARRATOR: [[THE JUDEAN WILDERNESS: a story-picture — a deep dry ravine filling up level with soft golden light while the sharp hills on either side sink gently low. No people anywhere.]] Every valley shall be filled in, and every mountain and hill made low.
+NARRATOR: [[THE JUDEAN WILDERNESS: a story-picture — the crooked stony track straightening into one smooth pale road that runs to the sunrise. No people anywhere.]] The crooked ways shall be made straight, and the rough ways smooth. And all humanity will see God's salvation.
+NAOMI: When a king was coming, little ones, people mended the road for him. John is mending a different road — the one that runs through people's hearts.
+NARRATOR: [[THE JORDAN FORD: close on the Baptizer sitting on the gravel bank — the rough camel-hair garment, the wide leather belt, long rope-like locks of dark hair, his burning eyes on the far hills.]] John wore a garment of camel's hair, with a leather belt around his waist.
+NARRATOR: [[THE JORDAN FORD: close on the Baptizer's sun-browned hands — a piece of dripping golden honeycomb in one, and three brown locusts sitting on a flat stone beside him.]] His food was locusts and wild honey.
 PIP: [giggles] LOCUSTS? He ate BUGS?
-ELI: [giggles] Crunchy ones! With HONEY on top!
-PIP: [giggles] And his HAIR! It looks like a bird built a NEST in it!
-NAOMI: [warm] The wilderness menu and the wilderness haircut, little ones — and he never complained about either. John had one job and he knew it: get the road ready. "Prepare the way of the Lord," he cried — turn your hearts around, come wash in the river as a sign you want to start clean. And all the land went out to him.
-NARRATOR: [[The ford busy with people wading in, John baptizing; then — the frame quiets: one Man walking down the far path, cream robes, deep warm tan, calm kind face; John looks up... and stops moving entirely.]] And then one day, down the path from Galilee, came Jesus. Thirty years old now — the carpenter, the obedient Son, the Boy from the temple all grown. He came to the river like everyone else... and asked to be baptized.
-JOHN THE BAPTIST(naksh): I need to be baptized by YOU... and You come to ME?
-JESUS(yeshua): Let it be so now — for this is how it is right for us to fulfill all righteousness.
-ELI: [softly] "Let it be"... Naomi, that's MARY'S word! From the beginning!
-NAOMI: [tender] Caught again, Eli — the family grammar of heaven: let it be. He didn't need washing, little ones — He had nothing to wash. He stepped into that water to stand WITH us, shoulder to shoulder with every person who ever needed a clean start. That is where He always stands.
-NARRATOR: [[The baptism, reverent and wide: Jesus rising from the water, drops falling like sparks of glass — and the sky OPENS, a seam of glory parting the blue; through it a dove-shaped brightness descends, gentle as snow, and rests on Him.]] And when Jesus was baptized, He came up out of the water — and behold, the heavens were OPENED, and the Spirit of God came down like a dove... and rested on Him.
-NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it two tiny pictures, one after the other: the Spirit hovering like a mother bird over the dark first waters; then Noah's small dove flying home with the olive leaf; no text anywhere.]] Watch the lamp — treasure-box time! A dove over the waters... where have we seen that before, little ones? Over the very FIRST waters, before light had a name — the Spirit of God, hovering like a mother bird. And over the flood-waters — a dove carrying the news that the world could begin again. And now, over the Jordan: the Dove rests on JESUS. Every new beginning in all our stories has a dove over the water... and this is the beginning they were all pointing to.
-VOICE(atlas): This is My beloved Son... in whom I am well pleased.
-NARRATOR: [[The tear-beat, held wide and unhurried: Jesus standing waist-deep in the bright water, face lifted into the light from the opened sky, the dove-brightness resting on Him; on the banks, every face turned upward; nothing moves but the river.]] The Father's own Voice, little ones — over His Son, before He had preached one sermon or healed one hurt. Beloved. Already, fully, forever beloved.
-NARRATOR: [[Hold in the Lamp Room: Pip's paws pressed over his mouth, Eli's eyes shining; two full breaths; only the lamp's small crackle.]] Beloved. Let the word settle, little ones.
-ELI: [softly] He said it out LOUD... so everyone would know.
-NAOMI: So everyone would know, Eli. And tuck this beside it: if you belong to Him, that Voice has words for you too. Beloved is a family word.
-NARRATOR: [[The next day: John mid-sentence to his followers — then seeing Jesus walking by; John's whole arm rising to point, his hawk-eyes gone soft.]] And the very next day, John saw Jesus walking by. And the wild man of the river — who feared no king and softened for no crowd — pointed with his whole arm, and cried the words this night was made for:
-JOHN THE BAPTIST(naksh): BEHOLD... the Lamb of God, who takes away the sin of the world!
-NARRATOR: [[Memory-echo: the golden dream-space above the lamp opens on the OLD shadow — the ram caught in the thicket by its horns on the mountain of the LORD, the wood-laden altar waiting below — it holds one breath, then dissolves upward into the lamp's flame.]] The LAMB of God. Oh, little ones — do you hear every lamp we have ever lit, answering at once? The ram God provided on the mountain, so the son went free. The lambs of Passover. Every lamb the shepherds of Bethlehem ever kept for the temple. All of them were whispers... of HIM.
-PIP: [awe] THAT'S why the shepherds were told first! They kept the LAMBS... and the angels told the lamb-keepers that the real Lamb had come!
-NAOMI: [tender] There is your treasure, little lamb, opened at last — and you opened it yourself. God had been sending lambs as His picture-promise since the garden gate... and when the true Lamb arrived, He sent the news first to the people who would understand it best.
-ELI: The sky tore open wide that day —
-PIP: the Dove came down to rest and stay!
-ELI: The Voice said "Son, beloved One" —
-PIP: "Behold the Lamb!" — the wait was done!
-NAOMI: So, little ones — tonight's one clear thing: at the river, heaven introduced Jesus twice. The Father said WHO He is: My beloved Son. And John said WHAT He came to be: the Lamb of God, who takes away the sin of the world. Hold both, lamplighters. Son... and Lamb. The whole rest of our story lives between those two words.
-NAOMI: Quiz time, lamplighters! What did the Father's Voice say when Jesus came up from the water? Shout it out!
-ELI: "This is My beloved SON — in whom I am well pleased!"
+ELI: [giggles] Crunchy ones! With honey on top!
+NAOMI: [warm] The wilderness menu, and he never once complained. But look at that belt, lamplighters. Do you remember Elijah, from the night of the fire on the mountain? The old Book says he wore "a leather belt around his waist" too.
+ELI: [excited] They MATCH!
+NAOMI: They do. And the angel said this is why: John would go ahead "in the spirit and power of Elijah." Luke, chapter one. Not Elijah come back — a new man with the same brave heart.
+NARRATOR: [[THE JERUSALEM GATE: families, farmers and old women with bundles pouring out through the great arch and down the stone road in the morning light, children riding on shoulders.]] People went out to him from Jerusalem and all Judea...
+NARRATOR: [[THE JORDAN FORD: THE CROWD streaming down every path onto both gravel banks, hundreds of people among the reeds; the Baptizer standing waist-deep in the bright water with his arms open to them.]] ...and the whole region around the Jordan. Down every path they came — grandfathers and mothers, fishermen and farmers.
+NARRATOR: [[THE JORDAN FORD: the Baptizer standing in the river fully clothed and wet to the waist, steadying an old man in soaked robes who stands beside him laughing with relief; THE CROWD waiting in a long line on the bank.]] Confessing their sins, they were baptized by him in the Jordan River.
+NAOMI: Confessing means telling God the truth: I did wrong, and I am sorry. And baptized means washed in the river, as a sign: I want to start clean.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer on the gravel bank, pointing to a small fig tree heavy with ripe fruit among the tamarisks; THE CROWD listening closely.]] Produce fruit, then, in keeping with repentance.
+NAOMI: He means: if your heart has truly turned around, your hands will show it.
+THE CROWD(castor): [[THE JORDAN FORD: THE CROWD pressing close along the bank, a father at the front holding out both open hands in an honest question.]] What then should we do?
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer lifting a spare folded tunic from one man's bundle and laying it in the arms of a thin boy in a torn cloak; THE CROWD watching.]] Whoever has two tunics should share with him who has none,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer breaking a round loaf in two and holding half out toward a hungry old woman at the front of THE CROWD.]] and whoever has food should do the same.
+NARRATOR: [[THE JORDAN FORD: THE TAX COLLECTORS stepping down to the water's edge in their good striped robes, money-pouches at their belts, their eyes lowered; other people drawing back a little to make room.]] Even tax collectors came to be baptized — the men who gathered coins for the rulers, and often took too much.
+THE TAX COLLECTORS(altair): [[THE JORDAN FORD: THE TAX COLLECTORS standing ankle-deep in the river, the eldest of them looking up at last with one hand on his heart.]] what should we do?
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer facing THE TAX COLLECTORS, holding up one open palm as level as a fair scale.]] Collect no more than you are authorized,
+NARRATOR: [[THE JORDAN FORD: THE SOLDIERS coming down the bank in their plain leather jerkins, helmets held under their arms, looking unsure of their welcome.]] Then some soldiers asked him,
+THE SOLDIERS(leo): [[THE JORDAN FORD: THE SOLDIERS standing in a row at the water's edge, the youngest one leaning forward to ask.]] And what should we do?
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer laying one hand gently on the shoulder of the youngest of THE SOLDIERS and shaking his head.]] Do not take money by force or false accusation,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer's face softening as THE SOLDIERS nod to one another, the river bright behind them.]] Be content with your wages.
+PIP: One, two, THREE kinds of people asked! And nobody got told to go away!
+NAOMI: Nobody, little lamb. Share. Be fair. Be gentle. A turned-around heart always looks like something.
+NARRATOR: [[THE JORDAN FORD: evening; THE CROWD sitting along the gravel bank whispering behind their hands and stealing looks at the Baptizer, who stands alone at the water's edge in the sunset.]] The people were waiting expectantly and were all wondering in their hearts if John could be the Christ.
+NAOMI: The Christ — that means the Anointed One, the promised King that every one of our stories has been waiting for.
+ELI: [whispers] IS he, Naomi? Is it John?
+NAOMI: Listen to John himself.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer scooping up river water in both hands and letting it pour back through his fingers in front of THE CROWD.]] I baptize you with water, but One more powerful than I will come,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer down on one knee in the gravel, his fingers held just above the strap of an empty sandal lying on the bank, his head bowed.]] the straps of whose sandals I am not worthy to untie.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer on his feet again, one arm lifted to the wide evening sky, the sunset burning gold on the water.]] He will baptize you with the Holy Spirit and with fire.
+NAOMI: Untying sandals was the lowest job in the whole house, little ones. The loudest man in the land is saying: I am too small even to be His littlest helper.
+ELI: [awe] So John is not the King. John is the one who POINTS!
+ELI: A voice out in the desert cried —
+PIP: Make the road straight, far and wide!
+ELI: Turn around, the King is near —
+PIP: Wash your hearts, He's almost here!
+NARRATOR: [[THE JORDAN FORD: a quiet morning; JESUS walking alone down the far path toward the river in simple cream robes, small among the tamarisk trees; the Baptizer busy in the water with his back turned.]] At that time Jesus came from Galilee to the Jordan to be baptized by John.
+NARRATOR: [[THE JORDAN FORD: JESUS standing patiently in the long line of THE CROWD on the gravel bank, between a fisherman and a mother holding a child, waiting His turn like everyone else.]] Jesus was about thirty years old.
+NARRATOR: [[THE JORDAN FORD: seen from behind — the long line of THE CROWD shuffling toward the water, and JESUS in His cream robes one plain figure among them, a child ahead of Him looking back and smiling.]] No crown. No trumpet. He simply came and stood in the line.
+ELI: [gasp] He got in LINE? With everybody?
+NAOMI: With everybody, Eli. And look which river it is! Do you remember the night of the twelve stones, when Joshua led God's people through THIS very water into the promise? Look how the story rhymes: the name Jesus is the very same name as Joshua.
+NARRATOR: [[THE JORDAN FORD: the Baptizer standing waist-deep in the river, looking up and going perfectly still, his hands dropping to his sides; JESUS stepping down from the bank into the shallows before him.]] Then it was His turn. And the wild man of the river, who was afraid of nobody... stopped.
+NARRATOR: [[THE JORDAN FORD: the Baptizer wading one step backward in the river, shaking his head; JESUS waiting quietly in the shallows.]] But John tried to prevent Him, saying,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer with both open hands held up between them, shaking his head, his hawk-fierce eyes gone soft; JESUS standing calm in the water in front of him.]] [softly] I need to be baptized by You, and do You come to me?
+JESUS(yeshua): [[THE JORDAN FORD: JESUS standing knee-deep in the river, one hand resting gently on the Baptizer's raised wrist, His face calm and kind.]] Let it be so now
+JESUS(yeshua): [[THE JORDAN FORD: close on JESUS, His eyes steady and warm, the bright water moving slowly round Him, the Baptizer listening with his head bowed.]] It is fitting for us to fulfill all righteousness in this way.
+NAOMI: Righteousness — that means everything right, everything God asks. Jesus had nothing to wash away, little ones. Not one thing.
+ELI: [softly] Then why... oh! Naomi — He is standing where WE stand! Right in the water with all the people who need a clean start!
+NAOMI: [tender] You found it yourself, Eli. That is where He always stands.
+NARRATOR: [[THE JORDAN FORD: the Baptizer bowing his head low and lowering his hands, making room beside him in the river; JESUS stepping forward into the deeper water.]] Then John permitted Him.
+NARRATOR: [[THE JORDAN FORD: seen wide and reverent — JESUS and the Baptizer standing together in the river, both fully clothed and wet to the waist, the Baptizer's hand on His shoulder, THE CROWD hushed along the bank.]] And Jesus was baptized by John in the Jordan.
+NARRATOR: [[THE JORDAN FORD: JESUS wading up toward the gravel bank, water streaming from His cream robes, His face lifted and His hands open in prayer.]] As soon as Jesus was baptized, He went up out of the water. And as He was praying...
+NARRATOR: [[THE JORDAN FORD: seen from the bank, looking up — the whole blue sky above the river parting like a curtain drawn open, warm gold glory pouring through the gap; JESUS small below with His face lifted, the Baptizer shielding his eyes.]] Suddenly the heavens were opened. The whole vast sky, little ones — opened like a door.
+NARRATOR: [[THE JORDAN FORD: one small white dove gliding gently down out of the golden opening and coming to rest on the shoulder of JESUS, who stands at the water's edge looking up.]] And He saw the Spirit of God descending like a dove and resting on Him.
+VOICE(atlas): [[THE JORDAN FORD: ONE soft ray of warm light falling from above and resting on JESUS as He stands at the water's edge with the white dove on His shoulder, His face lifted. No figure of the LORD in this scene.]] This is My beloved Son, in whom I am well pleased!
+NARRATOR: [[THE JORDAN FORD: seen wide and perfectly still — JESUS standing in the soft ray of light with the white dove on His shoulder, the Baptizer on his knees in the shallows, THE CROWD along both banks with every face turned upward.]] [whispers] The Father's own Voice. Before His Son had told one story, or mended one hurt.
+NARRATOR: [[THE JORDAN FORD: close and quiet — JESUS with His eyes closed and His face lifted into the soft ray of warm light, the white dove at rest on His shoulder, drops of river water bright in His dark hair.]] [whispers] Beloved.
+ELI: [whispers] He said it out LOUD. So everyone would know.
+PIP: [whispers] One — the Son in the water. Two — the Spirit like a dove. Three — the Father's Voice. All at the river together!
+NAOMI: [softly] All together, little lamb. There is your answer, Eli. How will anyone know it is Him? Heaven said so.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a small white dove flying home over wide grey water toward a great wooden ark, a green olive leaf in her beak; no text anywhere.]] Watch the lamp — a dove over the water! Do you remember the night of the ark, when the dove came home with a leaf, and the world could begin again? And on our very first night, "the Spirit of God was hovering over the surface of the waters." Look how the story rhymes, lamplighters: a new beginning, and a dove over the water.
+NAOMI: And the Father's words — tuck them in your treasure-box. We will hear them again one day, on a mountain.
+NARRATOR: [[THE JUDEAN WILDERNESS: JESUS walking away alone into the bare chalk hills, small and far off, the hem of His cream robes still dark with river water, the green line of the river behind Him.]] At once the Spirit drove Jesus into the wilderness. But that is next time's story, little ones, and we will not peek.
+NAOMI: The Book lets us look ahead to one more morning at this river. John was still there, still pointing. And some visitors came with a question.
+NARRATOR: [[THE JORDAN FORD: THE LEADERS arriving on the gravel bank in clean white linen robes dusty from the road, standing in a tight worried knot; the Baptizer in the river turning to face them. No Jesus in this scene.]] Now leaders in Jerusalem sent priests and Levites to ask John who he was. Jesus was not there that day.
+THE LEADERS(sirius): [[THE JORDAN FORD: THE LEADERS at the water's edge, the eldest of them leaning on his staff and peering down at the Baptizer.]] Who are you?
+NARRATOR: [[THE JORDAN FORD: the Baptizer wading up out of the shallows toward THE LEADERS, shaking his head before they have even finished.]] He did not refuse to confess, but openly declared,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer with one hand flat on his own chest and the other waving the idea away, THE LEADERS frowning.]] I am not the Christ.
+THE LEADERS(sirius): [[THE JORDAN FORD: THE LEADERS spreading their hands, puzzled and a little cross, one of them glancing back up the road they came by.]] Who are you? We need an answer for those who sent us.
+THE LEADERS(sirius): [[THE JORDAN FORD: the eldest of THE LEADERS stepping one pace closer to the Baptizer, his head tilted, truly wanting to know.]] What do you say about yourself?
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer pointing away from himself, down the long straight path that runs to the river.]] I am a voice of one calling in the wilderness, 'Make straight the way for the Lord.'
+PIP: [giggles] Just a VOICE? He will not even say his own name!
+NAOMI: Because he is not the news, little lamb. He is only the one who brings it.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer's eyes searching slowly along the faces of THE CROWD on the far bank, as if looking for someone who is not there yet.]] among you stands One you do not know.
+NARRATOR: [[THE JORDAN FORD: the next morning, early gold on the water; JESUS walking along the gravel bank toward the Baptizer, who has turned from the river and seen Him.]] The next day John saw Jesus coming toward him and said,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer with his whole arm stretched out, pointing straight at JESUS, his fierce face shining with joy; THE CROWD turning to look where he points.]] Look, the Lamb of God,
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: close on JESUS walking toward us along the bright bank, His face calm and kind in the early gold; behind Him the Baptizer still pointing.]] who takes away the sin of the world!
+PIP: [gasp] The LAMB?
+NAOMI: [tender] Look, he said. The old, old word for that is Behold — it means stop everything and look. Now hold your treasure tight, little lamb, and watch the lamp.
+NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it: a mountain top at dawn, a ram caught by its curling horns in a thorn thicket, and beside a small altar of stones an old father holding his young son close; no text anywhere.]] Watch the lamp — the night of the ram. A boy climbed a mountain carrying the wood, and he asked his father, "where is the lamb for the burnt offering?" And Abraham answered, "God Himself will provide the lamb". Genesis, chapter twenty-two.
+PIP: [excited] The RAM! In the bushes! But Naomi... a ram is not a lamb.
+ELI: [awe] So the boy's question was still waiting! Where is the lamb?
+NAOMI: It waited two thousand years for this answer, Eli. And here, at a river, a wild man points at Jesus and gives it: "Look, the Lamb of God, who takes away the sin of the world!" John, chapter one.
+NAOMI: Did you see the promise KEPT, lamplighters?
+NAOMI: And do you remember the night of the lamb and the doorposts, when God's people walked out of Egypt free? The Book itself says it plainly: "Christ, our Passover lamb". First Corinthians, chapter five.
+PIP: [excited] Naomi! THAT is why the lamb-keepers got told first! The shepherds kept the lambs... and the real Lamb had come!
+NAOMI: [warm] There is your treasure, little lamb, opened by a river just as I promised. Many who love this Book have noticed it. Abel brought a lamb. Shepherds heard the news. And now we know His name.
+ELI: But Naomi... takes away the sin of the WORLD? All of it? How?
+NAOMI: [softly] Tuck that in your treasure-box — we will open it another night. Now hear John tell what he saw.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer telling THE CROWD, one hand high above his head and drifting slowly down like a bird landing; JESUS standing quietly a little way off on the bank.]] I saw the Spirit descending from heaven like a dove and resting on Him.
+JOHN THE BAPTIST(zagan): [[THE JORDAN FORD: the Baptizer with both hands open toward JESUS, his head bowed, THE CROWD gazing where he points.]] I have seen and testified that this is the Son of God.
+NARRATOR: [[THE JORDAN FORD: JESUS walking on along the bright river bank in the morning light, some of THE CROWD beginning to follow; the Baptizer left standing alone at the water's edge, watching Him go and smiling.]] And John did not mind one bit when eyes turned away from him to Jesus. That was the whole reason he came.
+NAOMI: One day John will say it in six small words: "He must increase; I must decrease." Tuck those away too.
+ELI: The sky was opened like a door —
+PIP: the Dove came down to the river shore!
+ELI: The Father said, My own dear Son —
+PIP: Behold the Lamb! The wait is done!
+NAOMI: So, little ones — tonight's one clear thing: at the river, heaven told us who Jesus is. The Father said WHO He is: My beloved Son. And John said WHAT He came to be: the Lamb of God. Son... and Lamb. Hold both words, lamplighters. The whole rest of our story lives between them.
+NAOMI: And you, little one, by your lamp — is there something you wish you could wash away? Do what the people at the river did. Turn around, and tell God the truth. The One who stood in that water stands right beside you.
+NAOMI: Quiz time, lamplighters! What came down out of the open sky and rested on Jesus? Shout it out!
+ELI: The Spirit — like a DOVE!
 NAOMI: And what did John call Jesus the next day? Shout it out!
-PIP: The LAMB of God — who takes away the sin of the world!
+PIP: The LAMB of God! Behold the Lamb of God!
 NAOMI: Lamp down low. Say it slow. So your heart will always know.
-NAOMI: Behold, the Lamb of God, who takes away the sin of the world. John, chapter one, verse twenty-nine.
-ELI: Behold, the Lamb of God.
-PIP: Who takes away the sin of the world!
+NAOMI: "Look, the Lamb of God, who takes away the sin of the world!" John, chapter one, verse twenty-nine.
+ELI: Look, the Lamb of God —
+PIP: who takes away the sin of the WORLD!
 NAOMI: And before bed, lamplighters — ask someone you love to open the real Bible with you, and read tonight's story for yourselves: Matthew, chapter three, and John, chapter one. That is where our lamp gets its oil... and it shines brightest in your own hands.
 ELI: Your word is a lamp for my feet —
 PIP: a light for my path so sweet!
 ELI: Follow the light!
 PIP: Follow the light!
-NAOMI: Next time, little ones — before His first miracle, Jesus walks into the driest, emptiest desert for forty days... and something with a smooth, smooth voice is waiting there to twist God's words. But THIS time, the one being tempted WROTE the words. Bring your memory verses, little ones — tonight you'll see what they are really for.
-NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden Thread wrapped once around its base, luminous and at rest.]] Like and follow for the next Lamplight story.
+NAOMI: Next time, little ones — we follow those wet footprints. Straight from the water, into the driest, emptiest wilderness. Forty days. No bread. And a smooth, smooth voice is waiting there to twist God's words. Bring your memory verses — next time you will see what they are really for.
+NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread rising from its flame, luminous and steady.]] Like and follow for the next Lamplight story.
