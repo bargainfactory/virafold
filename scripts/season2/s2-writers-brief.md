@@ -164,3 +164,50 @@ either fixed or deliberately right. `--all` prints who is painted on every line;
 3. Read your own script once as a five-year-old would hear it (no picture) and once as the painter (directions
    only): is each picture one clear moment, in the right place, with only the right people, in the Bible's order?
 4. Check the ending lines against the skeleton in §1, and the tease against the thread map's tease chain.
+
+## 10. Pace and fireside (owner's direction, 2026-11-21 — this section OVERRIDES §1 sizes and §6 where they differ)
+
+The films were playing one picture every ten seconds and stopping the story for long fireside talk. A film that
+holds a child changes its picture about every five seconds and never leaves the story for long.
+
+### Pace — the story is told shot by shot
+- One story line = one shot = about five seconds. A NARRATOR or guest line carries AT MOST 16 spoken words.
+  Split a longer verse at its clause boundaries into consecutive lines, each with its own `[[direction]]`
+  (each guest line is still a word-for-word run of the BSB; the split falls where the verse breathes).
+- 90–120 story pictures per episode. castsim prints "story lines over 22 words" — that number must be 0.
+- Every direction names its scale right after the place name, and no two neighbours share a scale:
+  `wide:` (the place, figures small) · `medium:` (two or three people, waist up) · `close on` (ONE face, the
+  feeling named: "close on MARY's face — wonder and worry together") · `detail:` (hands or one object: the dipper
+  falling, a tiny fist round a finger, three open caskets).
+- At least one story shot in three is a close-up on a face. The big moment of a scene gets three shots:
+  wide, close, detail.
+- A line under about 2.5 seconds (five or six words) is folded into its neighbour by the renderer and its
+  direction is lost — keep directed lines at seven words or more.
+
+### Fireside — shorter, wittier, and every interruption earns its place
+- Between two stretches of story: at most THREE fireside lines, about 30 spoken words together. The only longer
+  blocks are the opening liturgy, the lesson before the quiz, and the close.
+- Every interruption does ONE job: a laugh, the question a child would really ask, or an insight (a feedback to
+  an earlier night, or a feed-forward tucked in the treasure-box). A line that only repeats what the narrator
+  just said is cut.
+- ELI and PIP: 12 words or fewer. NAOMI: 25 or fewer (a Scripture quotation or a "watch the lamp" look-back may
+  run longer).
+- Spontaneous, like three people who know each other: they interrupt ("Wait wait wait —"), finish each other's
+  sentences, guess ahead and get it wrong, tease. Pip counts things and mishears big words. Naomi answers one
+  question an episode with a question, and is allowed to be funny.
+- ELI is the enthusiast — the one who cannot sit still. EVERY Eli line starts with a delivery cue
+  (`[excited]`, `[gasps]`, `[laughs]`, `[awe]`, `[curious]`, `[playfully]`, `[whispers]`): a line without a cue
+  is voiced by the flat standard model, a line with one by the expressive model. Give him exclamations,
+  names called twice ("Naomi! NAOMI!"), and the big realisations.
+- Songs must RHYME. The renderer now sings only a run of four or more short fireside lines in which
+  neighbouring (or alternate) lines rhyme; unrhymed quick exchanges of any length are plain speech. castsim
+  `--all` lists each run as SONG or TALK — check that your songs say SONG and your banter says TALK.
+
+### Size
+- 2,300–2,900 spoken words, of which the fireside is no more than one third.
+
+### Titles
+- The episode title leads with the hero and the miracle, with the two words a parent searches for in capitals:
+  "The Night JESUS Was BORN", "JESUS Calms the STORM". It is filed as
+  `The Lamp & The Thread — S2E01: The Night JESUS Was BORN`; the YouTube title becomes
+  "The Night JESUS Was BORN | Bible Stories for Kids" automatically.

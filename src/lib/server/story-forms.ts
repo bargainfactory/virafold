@@ -274,3 +274,40 @@ export function designGlows(design: string): boolean {
 export function designIsWaistUp(design: string): boolean {
   return /\bwaist[- ]up\b|\bfrom the waist up\b/i.test(design);
 }
+
+/**
+ * Song runs. Four or more consecutive short fireside lines traded between two
+ * or more speakers are a sung verse (karaoke captions, a song bed) — but ONLY
+ * if they rhyme. Quick spoken banter is also short lines traded back and
+ * forth, and it used to be set to music by mistake, which forced every
+ * fireside exchange to be padded with long lines. One rhymed pair of
+ * neighbouring lines (or a repeated closing word, as in a chant) marks a song.
+ * Returns, for each line, whether it is sung.
+ */
+export function songLines(lines: { frame: boolean; speaker: string; text: string }[]): boolean[] {
+  const out = lines.map(() => false);
+  const lastWord = (t: string) => {
+    const w = t.replace(/\[\[[\s\S]*?\]\]/g, " ").replace(/\[[^\]]*\]/g, " ").toLowerCase().match(/[a-z']+/g);
+    return w ? w[w.length - 1].replace(/'/g, "") : "";
+  };
+  const rhymes = (a: string, b: string) => {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const n = Math.min(a.length, b.length) <= 3 ? 2 : 3;
+    return a.length >= n && b.length >= n && a.slice(-n) === b.slice(-n);
+  };
+  const short = (l: (typeof lines)[number]) => l.frame && l.text.length < 100;
+  let start = 0;
+  for (let i = 0; i <= lines.length; i++) {
+    if (i < lines.length && short(lines[i])) continue;
+    const run = lines.slice(start, i);
+    if (run.length >= 4 && new Set(run.map((l) => l.speaker)).size >= 2) {
+      const ends = run.map((l) => lastWord(l.text));
+      // neighbours, or alternate lines (A-B-A-B verses rhyme on the even lines)
+      const sung = ends.some((e, k) => rhymes(e, ends[k + 1] ?? "") || rhymes(e, ends[k + 2] ?? ""));
+      if (sung) for (let k = start; k < i; k++) out[k] = true;
+    }
+    start = i + 1;
+  }
+  return out;
+}

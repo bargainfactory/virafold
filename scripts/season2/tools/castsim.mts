@@ -9,7 +9,7 @@
 // WARN  = a story line with no [[direction]], or a direction that names no declared place.
 // Also prints totals: story pictures, spoken words, fireside lines.
 import fs from "node:fs";
-import { deniedByDirection, stagedByDirection, isStagedOnly } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/story-forms.ts";
+import { deniedByDirection, stagedByDirection, isStagedOnly, songLines } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/story-forms.ts";
 
 const [SCRIPT, REG] = process.argv.slice(2);
 const ALL = process.argv.includes("--all");
@@ -41,7 +41,8 @@ for (const r of reg) {
 }
 const places = lines.filter((l) => /^#\s*PLACE\s*[—–-]/.test(l)).map((l) => l.match(/[—–-]\s*([^:]+):/)![1].trim());
 
-let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0;
+let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0, longStory = 0;
+const dlg: { frame: boolean; speaker: string; text: string; n: number }[] = [];
 lines.forEach((line, i) => {
   if (!line.trim() || line.startsWith("#")) return;
   const m = line.match(/^(NARRATOR|[A-Z][A-Z' -]*)(?:\(([a-z]+)\))?:\s*(.*)$/);
@@ -49,6 +50,9 @@ lines.forEach((line, i) => {
   const spoken = m[3].replace(/\[\[[\s\S]*?\]\]/g, " ").replace(/\[[^\]]*\]/g, " ");
   words += spoken.split(/\s+/).filter(Boolean).length;
   const story = m[1] === "NARRATOR" || !!m[2];
+  dlg.push({ frame: !story, speaker: m[1], text: m[3], n: i + 1 });
+  // pace: one story picture should hold about five seconds (~14 spoken words)
+  if (story && spoken.split(/\s+/).filter(Boolean).length > 22 && !m[3].includes("[[End card")) longStory++;
   if (!story) { fire++; return; }
   pics++;
   const dir = (m[3].match(/\[\[([\s\S]*?)\]\]/) ?? ["", ""])[1];
@@ -73,5 +77,19 @@ lines.forEach((line, i) => {
   }
   if (ALL) console.log(`  line ${i + 1} ${m[1]}${m[2] ? `(${m[2]})` : ""}: ${painted.join(", ") || "(no cast)"}`);
 });
+{
+  const sung = songLines(dlg);
+  let k = 0, songs = 0, talk = 0;
+  while (k < dlg.length) {
+    // old rule: any run of 4+ short fireside lines between 2+ speakers
+    let e = k; while (e < dlg.length && dlg[e].frame && dlg[e].text.length < 100) e++;
+    if (e - k >= 4 && new Set(dlg.slice(k, e).map((d) => d.speaker)).size >= 2) {
+      if (sung[k]) { songs++; if (ALL) console.log(`  SONG lines ${dlg[k].n}-${dlg[e - 1].n}`); }
+      else { talk++; if (ALL) console.log(`  TALK (unrhymed, spoken) lines ${dlg[k].n}-${dlg[e - 1].n}`); }
+    }
+    k = Math.max(e, k + 1);
+  }
+  console.log(`SONGS ${songs} sung run(s), ${talk} quick spoken exchange(s) | story lines over 22 words: ${longStory}`);
+}
 console.log(`CASTSIM ${fails ? "FAILED" : "OK"} leaks=${fails} warnings=${warns} | story pictures=${pics} (without direction ${noDir}) | fireside lines=${fire} | spoken words=${words} | places=${places.length}`);
 process.exit(fails ? 1 : 0);

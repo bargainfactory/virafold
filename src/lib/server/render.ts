@@ -1927,17 +1927,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // forth read as sung verses — their captions render as sing-along
       // karaoke, and their words carry the k flag through alignment.
       {
-        const isSongLine = (s: (typeof segs)[number]) =>
-          isFrameLine(s.line) && s.line.text.length < 100;
-        let runStart = 0;
-        for (let i = 0; i <= segs.length; i++) {
-          if (i < segs.length && isSongLine(segs[i])) continue;
-          const run = segs.slice(runStart, i);
-          if (run.length >= 4 && new Set(run.map((s) => s.line.speaker)).size >= 2) {
-            for (const s of run) s.song = true;
-          }
-          runStart = i + 1;
-        }
+        // Rhymed runs only — quick spoken banter is not a song (story-forms).
+        const { songLines } = await import("./story-forms");
+        const sung = songLines(segs.map((sg) => ({ frame: isFrameLine(sg.line), speaker: sg.line.speaker, text: sg.line.text })));
+        sung.forEach((v, k) => { if (v) segs[k].song = true; });
       }
       // Comic and interactive timing: a flat 0.3s gap between every line reads
       // robotic. Call-and-response lines hold 2.5s so kids can actually shout
