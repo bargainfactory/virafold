@@ -211,6 +211,6 @@ holds a child changes its picture about every five seconds and never leaves the 
   "The Night JESUS Was BORN", "JESUS Calms the STORM". It is filed as
   `The Lamp & The Thread — S2E01: The Night JESUS Was BORN`; the YouTube title becomes
   "The Night JESUS Was BORN | Bible Stories for Kids" automatically.
-- NAOMI is love and warmth (owner, 2026-11-21): EVERY Naomi line also starts with a delivery cue — `[warmly]` or
-  `[tenderly]` by default, `[cheerfully]` for the liturgy calls and the quiz, `[softly]` / `[whispers]` at the
-  hush moments. An uncued Naomi line is voiced by the flatter standard model.
+- NAOMI is love and warmth (owner, 2026-11-21): her warmth is set in her VOICE SETTINGS (stability 0.3, style 0.75 — the
+  owner chose the sample with NO cue). Write Naomi's lines WITHOUT a delivery cue; only `[whispers]` or `[softly]` at a
+  true hush moment (a cued line goes to the other voice model and sounds different).
