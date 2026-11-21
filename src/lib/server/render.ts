@@ -1114,17 +1114,28 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
 // The server's caption face. The override exists for development machines,
 // which do not have a /usr/share/fonts.
 const FONT = process.env.VF_CAPTION_FONT || "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+// Title cards and thumbnails: the hero title and the series line each take
+// their own face when one is installed (data/fonts/title.ttf, brand.ttf) —
+// a round, loud display face for the title a child reads first, a quiet
+// classical one for the series. Missing files fall back to the caption face.
+const faceOr = (name: string): string => {
+  const p = path.join(process.cwd(), "data", "fonts", name);
+  // drawtext option values end at ':' — a Windows drive path would break one.
+  return fs.existsSync(p) && !p.includes(":") ? p : FONT;
+};
+const titleFont = (): string => faceOr("title.ttf");
+const brandFont = (): string => faceOr("brand.ttf");
 
 /**
  * Rendered width in pixels of a one-line drawtext file at `size`, measured
  * with ffmpeg's own rasteriser (the bbox filter) — per-character averages
  * under-count titles rich in wide glyphs. Null when it cannot be measured.
  */
-async function measureTextWidth(planDir: string, textfile: string, size: number): Promise<number | null> {
+async function measureTextWidth(planDir: string, textfile: string, size: number, font: string = FONT): Promise<number | null> {
   const r = await run(
     "ffmpeg",
     ["-v", "info", "-f", "lavfi", "-i", "color=black:s=9000x400:r=1",
-     "-vf", `drawtext=fontfile=${FONT}:textfile=${textfile}:fontsize=${size}:fontcolor=white:x=20:y=60,bbox`,
+     "-vf", `drawtext=fontfile=${font}:textfile=${textfile}:fontsize=${size}:fontcolor=white:x=20:y=60,bbox`,
      "-frames:v", "1", "-f", "null", "-"],
     planDir
   );
@@ -1214,8 +1225,8 @@ export async function makeFilmCards(
            `scale=${R.w}:${R.h}:flags=lanczos,` +
            `eq=brightness='-0.42+0.04*sin(2*PI*t/2.2)':saturation=0.8,`
          : "") +
-       `drawtext=fontfile=${FONT}:textfile=card_brand.txt:fontsize=${small}:fontcolor=0xf2b63c:borderw=3:bordercolor=black@0.7:x=(w-text_w)/2:y=h*0.30:alpha='min(1,t*2.5)',` +
-       `drawtext=fontfile=${FONT}:textfile=card_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=4:bordercolor=black@0.75:x=(w-text_w)/2:y=(h-text_h)/2:alpha='min(1,max(0,(t-0.55)*2))',` +
+       `drawtext=fontfile=${brandFont()}:textfile=card_brand.txt:fontsize=${small}:fontcolor=0xf2b63c:borderw=3:bordercolor=black@0.7:x=(w-text_w)/2:y=h*0.30:alpha='min(1,t*2.5)',` +
+       `drawtext=fontfile=${titleFont()}:textfile=card_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=4:bordercolor=black@0.75:x=(w-text_w)/2:y=(h-text_h)/2:alpha='min(1,max(0,(t-0.55)*2))',` +
        `fade=t=in:d=0.4,fade=t=out:st=${(lead - 0.5).toFixed(1)}:d=0.5,setsar=1`,
        "-frames:v", String(Math.round(lead * 30)),
        ...common, "card_open.mp4"],
@@ -1225,8 +1236,8 @@ export async function makeFilmCards(
       "ffmpeg",
       ["-y", "-f", "lavfi", "-t", String(tail), "-i", `color=c=0x15112a:s=${R.w}x${R.h}:r=30`,
        "-vf",
-       `drawtext=fontfile=${FONT}:text='Follow the light.':fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
-       `drawtext=fontfile=${FONT}:textfile=card_end.txt:fontsize=${small}:fontcolor=0xf3ebdc:x=(w-text_w)/2:y=h*0.62,` +
+       `drawtext=fontfile=${titleFont()}:text='Follow the light.':fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
+       `drawtext=fontfile=${brandFont()}:textfile=card_end.txt:fontsize=${small}:fontcolor=0xf3ebdc:x=(w-text_w)/2:y=h*0.62,` +
        // The Register (series bible): one star per feature told so far — a
        // quiet constellation kids watch grow across the season.
        `drawtext=fontfile=${FONT}:textfile=card_stars.txt:fontsize=${Math.round(small * 0.8)}:fontcolor=0xf2b63c@0.85:x=(w-text_w)/2:y=h*0.74,` +
@@ -2027,6 +2038,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // A song starting or ending is a visual boundary too — the sing-along
         // beat gets its own illustration window.
         if (acc.dur > 0 && (frame !== acc.frame || song !== acc.song)) flush();
+        // A story line that brings its OWN [[direction]] is its own shot. The
+        // 5s rule below used to fold a short directed line into the next one,
+        // and the second direction was then never painted — a film written
+        // shot by shot still played as one picture every ten seconds. Slivers
+        // under 2.5s stay folded in (they would be all fade).
+        else if (!frame && acc.dur >= 2.5 && s.line.text.includes("[[")) flush();
         acc.frame = frame;
         acc.song = song;
         // Story-beat speakers feed the deterministic character casting.
@@ -3913,7 +3930,7 @@ export async function composeEpisodeThumb(
   const brandLine = [brand ? brand.toUpperCase() : null, ep || null].filter(Boolean).join("  ·  ");
   fs.writeFileSync(path.join(planDir, "thumb_main.txt"), MAIN || full.toUpperCase(), "utf8");
   fs.writeFileSync(path.join(planDir, "thumb_brand.txt"), brandLine || " ", "utf8");
-  const w200 = await measureTextWidth(planDir, "thumb_main.txt", 200);
+  const w200 = await measureTextWidth(planDir, "thumb_main.txt", 200, titleFont());
   const big = w200 ? Math.min(guess, Math.floor(((2560 - 2 * 96 - 16) * 200) / w200)) : guess;
   // Band layout, top to bottom: 44 pad, 54 brand line, 36 gap, headline, 56 pad.
   const band = 190 + big;
@@ -3925,8 +3942,8 @@ export async function composeEpisodeThumb(
      `scale=2560:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=2560:1440,` +
      // A quiet indigo band grounds the type without hiding the art.
      `drawbox=y=ih-${band}:h=${band}:color=0x15112a@0.52:t=fill,` +
-     `drawtext=fontfile=${FONT}:textfile=thumb_brand.txt:fontsize=54:fontcolor=0xf2b63c:borderw=4:bordercolor=black@0.7:x=96:y=h-${band - 44},` +
-     `drawtext=fontfile=${FONT}:textfile=thumb_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=8:bordercolor=black@0.75:x=96:y=h-${band - 134},` +
+     `drawtext=fontfile=${brandFont()}:textfile=thumb_brand.txt:fontsize=54:fontcolor=0xf2b63c:borderw=4:bordercolor=black@0.7:x=96:y=h-${band - 44},` +
+     `drawtext=fontfile=${titleFont()}:textfile=thumb_main.txt:fontsize=${big}:fontcolor=0xffd75a:borderw=8:bordercolor=black@0.75:x=96:y=h-${band - 134},` +
      `scale=1280:720:flags=lanczos`,
      "-q:v", "2", thumbAbs],
     planDir

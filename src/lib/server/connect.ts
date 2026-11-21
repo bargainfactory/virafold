@@ -697,6 +697,20 @@ function clipBytes(s: string, max: number): string {
 export const isLamplight = (text: string): boolean =>
   /\blamplight\b|\bthe lamp\s*(?:&|and)\s*the thread\b/i.test(text);
 
+/**
+ * A Lamplight film is filed as "The Lamp & The Thread — S2E01: The Night JESUS
+ * Was BORN". On YouTube a parent searches for the hero and the miracle, not
+ * for a series they have never heard of — so the public title leads with the
+ * episode's own title and names the audience: "The Night JESUS Was BORN |
+ * Bible Stories for Kids". Any other title passes through unchanged.
+ */
+export function lamplightYtTitle(title: string): string {
+  const m = /^\s*the lamp\s*(?:&|and)\s*the thread\s*[—–-]\s*(?:S\d+\s*E\d+\s*[:.—–-]\s*)?(.+?)\s*$/i.exec(title);
+  if (!m || m[1].includes("|")) return title;
+  const out = `${m[1]} | Bible Stories for Kids`;
+  return out.length <= 100 ? out : title;
+}
+
 /** The audience the creator set for their whole channel, if any. */
 async function channelMadeForKids(token: string): Promise<boolean | undefined> {
   try {
@@ -746,7 +760,7 @@ async function uploadToYouTube(
     const size = fs.fstatSync(fd).size;
     if (size === 0) return { ok: false, detail: "the video file is empty" };
 
-    const clean = ytText(meta.title) || "Untitled";
+    const clean = lamplightYtTitle(ytText(meta.title) || "Untitled");
     const ytTitle = !meta.isShort
       ? clean.slice(0, 100)
       : /#shorts/i.test(clean)
