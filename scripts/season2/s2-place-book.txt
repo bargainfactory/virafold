@@ -1,0 +1,74 @@
+# SEASON 2 PLACE BOOK — The Lamp & The Thread (the New Testament season)
+# One fixed description per place. A script copies the lines it needs EXACTLY (at most 10 per script),
+# and every story [[direction]] begins with exactly ONE of its place names in capitals.
+# Rules for names: 2-40 characters, no colon, never the name of a registered character (so no Lazarus, Pilate, Jacob,
+# David, Herod, Mary, Peter... inside a place name), and no place name contained inside another.
+# Period lock for every place: first-century Judea and Galilee — flat roofs of packed earth, plastered stone, wooden
+# shutters, clay oil lamps, woven mats. NEVER tiled roofs, chimneys, glass or paned windows, glass lanterns, candles in
+# holders, books with pages (scrolls only), or printed lettering anywhere.
+# Lines marked (registry) repeat a design already registered from Season 1 — do not reword them.
+
+# PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
+
+## Nazareth, the hill country, Bethlehem
+# PLACE — THE NAZARETH ROOM: one small whitewashed room of a poor hillside house in Nazareth — packed-earth floor, a tall clay water jar by a low wooden door, a woven sleeping mat, a spindle and a basket of wool, a small square window-hole with a wooden shutter, afternoon gold falling through the doorway, olive trees on the slope outside.
+# PLACE — THE NAZARETH WORKSHOP: a village carpenter's open-fronted workshop of rough stone — a heavy wooden workbench, a bow-drill, an adze and mallets hung on pegs, pale curls of wood-shavings on the earth floor, yokes and a half-made door leaning on the wall, sawdust drifting in a slant of light.
+# PLACE — THE HILL COUNTRY HOUSE: a priest's stone house high in the terraced hills of Judea — a shaded doorway with a worn stone step, a fig tree and a grapevine over the courtyard wall, a stone bench, far blue-gold hills falling away below.
+# PLACE — THE ROAD TO BETHLEHEM: a stony winter road climbing through bare terraced hills and scattered olive trees toward a small town on a ridge, low dry-stone walls, long evening shadows, an enormous sky filling with early stars.
+# PLACE — THE BETHLEHEM STREET: a narrow crowded lane of the little ridge-town at night — plastered stone houses shoulder to shoulder, low doorways spilling lamplight, travelers' bundles and tethered donkeys, every doorway full; at the lane's end a path dropping behind the last house toward a hillside cave.
+# PLACE — THE BETHLEHEM STABLE: a small cave-stable cut in the hillside behind the last house of the town — rough rock walls, a straw-strewn floor, a stone feeding-trough manger at its center, one small clay lamp in a wall-niche, a grey donkey and a brown ox breathing warm in the shadows, deep starry night through the low entrance.
+# PLACE — THE SHEPHERDS' FIELD: a rough open hillside below the ridge-town at night — low dry-stone sheepfolds, a small watch-fire of thorn-wood, sheep lying grey in the dark, the town's few lights on the ridge above, a vast sky of stars.
+# PLACE — THE HOUSE OF THE STAR: a plain small house in the ridge-town some months later — one clean room with a woven mat, a clay lamp, a wooden cradle-box put away in the corner, an open doorway onto the night lane, and one great steady star standing directly above its flat roof.
+# PLACE — THE JERUSALEM PALACE: a cold splendid throne-room of the old king in Jerusalem — polished coloured marble, tall pillars, bronze braziers, heavy purple hangings, a high carved seat on a dais, guards in the shadows, no warmth in the light.
+# PLACE — THE EGYPT ROAD: a moonlit desert track running south-west through dunes and scattered date palms toward a far low horizon, a small family's footprints and a donkey's hoofprints in the pale sand, the night sky huge and still.
+
+## Jerusalem and its temple (the second temple, as it stood in the Gospels)
+# PLACE — THE TEMPLE COURTS: the great open court of the temple in Jerusalem — a vast pavement of pale stone under the open sky, ringed by long roofed colonnades of tall white pillars, broad steps climbing to inner gates of bronze and gold, the white-and-gold sanctuary rising above everything, pilgrims small in the wide space.
+# PLACE — THE TEACHERS' PORCH: a shaded colonnade along the edge of the temple court — rows of tall white pillars and a cedar ceiling, stone benches where grey-bearded teachers sit with open scrolls on their knees, shafts of sun falling between the pillars onto the paving.
+# PLACE — THE TEMPLE PINNACLE: the highest corner of the temple wall in Jerusalem — a narrow ledge of pale stone at a dizzy height, the courts tiny far below, the city's flat roofs and the deep valley falling away beneath, wind and open sky.
+# PLACE — THE JERUSALEM GATE: a great arched gate in the honey-coloured city wall at the foot of the hill of olives — a stone road rising to it, the wall and the white-and-gold temple shining above, crowds pouring out through the arch.
+# PLACE — THE UPPER ROOM: a large furnished upstairs room in Jerusalem, low U-shaped table with reclining cushions, oil lamps on stands, one window of deepening evening blue, a water jar, basin and towel by the door.
+# PLACE — THE STREET OF MANY TONGUES: a wide stone-paved street and small square in Jerusalem beneath the outside stair of a tall house, morning sun on plastered walls, pilgrims in the dress of many nations crowding shoulder to shoulder — turbans, striped desert cloaks, short tunics, bright scarves.
+
+## The river and the wilderness
+# PLACE — THE JORDAN FORD: a wide shallow river bend among reeds and tamarisk trees, desert hills golden beyond, the water bright and slow, crowds-worthy gravel banks.
+# PLACE — THE JUDEAN WILDERNESS: a silent waste of bare chalk-white and tawny hills cut by dry ravines — no tree, no house, loose round stones the size of loaves scattered on the ground, a hard blue sky by day and bitter stars by night.
+# PLACE — THE MOUNTAIN OF KINGDOMS: a bare, very high mountain peak above the wilderness — a single ledge of dark rock in the wind, and far below in every direction a shimmering map of the world: tiny walled cities, towers, roads and harbors glittering to the horizon.
+
+## Galilee
+# PLACE — THE GALILEE SHORE: a freshwater sea ringed by steep golden hills, pebble beaches, drawn-up boats and spread nets, moody weather living in the bowl of the hills.
+# PLACE — THE LAKE IN STORM: the middle of the freshwater sea at night in a furious squall — black-green waves standing higher than the boat, spray and torn cloud, one small open wooden fishing boat with a single mast and a raised stern-deck pitching between the swells.
+# PLACE — THE FIG TREE: a broad old fig tree alone beside a village path in Galilee — a wide cool pool of shade under big hand-shaped leaves, a flat stone to sit on, sun-bleached hills beyond.
+# PLACE — THE TAX BOOTH: a small roofed customs booth of wood and stone beside the lake road at the edge of a fishing town — a counting table with stacked coins, wax tablets and a balance scale, loaded donkeys and travelers waiting in the dust.
+# PLACE — THE CANA COURTYARD: the lamp-hung courtyard of a village house at a wedding feast — long low tables and woven mats under a vine trellis, garlands of leaves, musicians with flutes and hand-drums, and against one wall SIX tall stone water jars standing in a row.
+# PLACE — THE GREEN HILLSIDE: a wide grassy slope above the freshwater sea in spring — thick green grass, wildflowers, a great natural bowl in the hills where thousands can sit, the blue water and far shore below, evening light turning gold.
+# PLACE — THE LAKESIDE SYNAGOGUE: the plain stone meeting-house of the fishing town by the lake — a cool pillared hall with stone benches round the walls, a raised reading-stand, a chest for scrolls behind a woven curtain, daylight through high narrow openings.
+# PLACE — THE ROCK OF THE SPRINGS: a towering cliff of red-gold rock in the far north, springs of clear water pouring from a cave at its foot into a green pool, old empty niches cut in the cliff-face, wooded hills and a snow-topped mountain beyond.
+# PLACE — THE MOUNTAIN OF LIGHT: the bare quiet summit of a very high mountain above the clouds — pale rock, low wind-bent scrub, patches of snow, the world hidden under a floor of white cloud, an immense clear sky.
+
+## Samaria and the roads
+# PLACE — THE WELL OF SYCHAR: an ancient deep well with a low stone rim worn by ropes, at a crossing of roads below a green mountain in Samaria — noon heat, white dust, ripening grain fields all around, a walled town on the slope beyond.
+# PLACE — THE NIGHT ROOFTOP: the flat roof of a house in Jerusalem late at night — a low parapet, a woven mat and one small clay lamp set on the plaster, an outside stair coming up from a dark lane, the sleeping city and the moonlit temple beyond, a night wind moving.
+# PLACE — THE JERICHO ROAD: a hot white road under tall date palms at the edge of the palm-city of Jericho — a low stone wall where beggars sit, a great old sycamore-fig tree with thick low branches spreading over the way, crowds lining both sides.
+# PLACE — THE SOWER'S FIELD: a ploughed hillside field in Galilee seen as a story-picture — a trodden footpath along its edge, a patch of thin stony ground, a tangle of thorn-bushes in one corner, and a stretch of deep dark good soil.
+# PLACE — THE SHEPHERD'S HILLS: wild open hills at dusk, seen as a story-picture — a fold of dry-stone walls with ninety-nine sheep safe inside, and beyond it steep rocky gullies, thorn-scrub and gathering dark.
+# PLACE — THE FATHER'S HOUSE: a generous country farmhouse of pale stone on a rise, seen as a story-picture — a wide gateway, a long straight road running away from it across the fields to the far hills, servants' quarters, a fattened calf in a stall.
+# PLACE — THE FAR COUNTRY: a strange dry land far from home, seen as a story-picture — first a bright noisy foreign street of feasting, then a bare famine-struck field with a wooden pig-trough, bony pigs and carob pods in the dust.
+
+## Bethany and the hill of olives
+# PLACE — THE BETHANY HOUSE: the handsome courtyard house of a well-off family in the village of Bethany — a paved courtyard with a fig tree and a well, cushioned benches, a cooking hearth and a stone oven at one side, wide doors into a cool dining room with a low table.
+# PLACE — THE BETHANY TOMB: a rock-cut tomb in a quiet hillside outside the village — a low dark doorway in a pale limestone face, a heavy flat stone laid against it, cypress trees, mourners' footpath worn in the grass.
+# PLACE — THE MOUNT OF OLIVES ROAD: the steep stony road winding down the hill of olives toward Jerusalem — grey-green olive groves on either side, date palms by the way, and across the deep valley the whole golden city on its hill, the temple blazing white and gold.
+# PLACE — GETHSEMANE: an old walled olive garden at the foot of the hill of olives at night — gnarled thick-trunked olive trees, a stone olive-press, silver moonlight through the leaves, one large flat rock among the roots, the dark city wall across the valley.
+# PLACE — OLIVET SUMMIT: the open rounded top of the hill of olives in bright morning — short grass and scattered olive trees, the whole of Jerusalem spread below to the west, and overhead a wide blue sky with one great white cloud.
+
+## The night and the day of the cross
+# PLACE — THE COURTYARD OF THE FIRE: the walled inner courtyard of a great priestly house in Jerusalem on a cold night — a charcoal fire burning in a brazier at its center, servants and guards warming their hands, a pillared porch and lit doorway above a flight of steps, a rooster on the wall.
+# PLACE — THE JUDGMENT PAVEMENT: the raised stone pavement before the Roman governor's hall in Jerusalem at grey dawn — a judgment seat on a platform, a bronze basin of water on a stand, eagle standards, soldiers in ranks, a crowd pressed in the square below.
+# PLACE — THE ROAD OF SORROWS: a narrow stone street climbing through Jerusalem toward a city gate — tall plastered walls, a press of people at every doorway, women weeping at the edges, hard morning light at the gate ahead.
+# PLACE — GOLGOTHA: a bare rounded hill of pale rock just outside the city wall, seen ALWAYS from far off — three tall wooden crosses small and dark against the sky on its top, the wall and a road below, a huge heavy sky.
+# PLACE — THE TOMB GARDEN: a quiet garden near the hill, young green trees, one new tomb cut in the rock, a great round stone beside its mouth.
+
+## After the resurrection
+# PLACE — THE EMMAUS ROAD: a dusty country road winding west from Jerusalem through terraced hills in the long gold light of late afternoon — vineyards and stone walls, a village of flat roofs ahead, three travelers' shadows stretching before them.
+# PLACE — THE EMMAUS TABLE: the small plain room of a village house at dusk — a low wooden table with one round loaf, a clay cup and a single clay lamp, woven mats, an open doorway on the last red of evening.

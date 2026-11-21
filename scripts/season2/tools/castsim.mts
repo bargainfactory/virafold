@@ -1,0 +1,77 @@
+// Who will the renderer PAINT in each story picture of a Lamplight script?  (same rules as render.ts)
+//   node castsim.mts <script.txt> <registry.json> [--all]
+// A character enters a story picture when the line (narration + [[direction]]) contains their NAME as a whole
+// word (this script's own cast: name OR alias), or they are the speaker — unless the direction denies them
+// ("No X in this scene."). Registered characters from other episodes ride along by NAME only (never JESUS).
+// FAIL  = a registered character this script does not declare would be painted (a leak).
+// WARN  = a declared character is painted only because the NARRATION names them (the direction does not) —
+//         either name them in the direction (they are in the picture) or deny them ("No X in this scene.").
+// WARN  = a story line with no [[direction]], or a direction that names no declared place.
+// Also prints totals: story pictures, spoken words, fireside lines.
+import fs from "node:fs";
+import { deniedByDirection, stagedByDirection, isStagedOnly } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/story-forms.ts";
+
+const [SCRIPT, REG] = process.argv.slice(2);
+const ALL = process.argv.includes("--all");
+const src = fs.readFileSync(SCRIPT, "utf8");
+const lines = src.split(/\r?\n/);
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const hasWord = (txt: string, t: string) => new RegExp(`(^|[^a-z])${esc(t.toLowerCase())}([^a-z]|$)`).test(txt);
+
+type C = { name: string; aliases: string[]; own: boolean };
+const cast: C[] = [];
+for (const l of lines) {
+  const m = l.match(/^#\s*(CAST|GROUP)\s*[—–-]+\s*([^:]+?):\s*(.*)$/);
+  if (!m) continue;
+  const name = m[2].replace(/\s*\([^)]*\)\s*/g, " ").trim().toUpperCase();
+  const al = (l.match(/Aliases\s*[—–-]+\s*(.*)$/)?.[1] ?? "");
+  const aliases = [...al.matchAll(/[“"]([^”"]+)[”"]/g)].map((x) => x[1].trim()).filter((a) => a.length > 2);
+  const lines2 = l.match(/Their lines are tagged ([A-Z' -]+)\./);
+  const prev = cast.find((c) => c.name === name);
+  if (prev) { prev.aliases.push(...aliases); continue; }
+  cast.push({ name, aliases, own: true });
+  if (lines2) cast[cast.length - 1].aliases.push(lines2[1].trim());
+}
+const declared = new Set(cast.map((c) => c.name));
+const reg: { charname: string }[] = JSON.parse(fs.readFileSync(REG, "utf8"));
+for (const r of reg) {
+  if (/^(PLACE|FORM):/.test(r.charname) || r.charname === "JESUS") continue;
+  if (declared.has(r.charname) || cast.some((c) => c.name === r.charname)) continue;
+  cast.push({ name: r.charname, aliases: [], own: false });
+}
+const places = lines.filter((l) => /^#\s*PLACE\s*[—–-]/.test(l)).map((l) => l.match(/[—–-]\s*([^:]+):/)![1].trim());
+
+let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0;
+lines.forEach((line, i) => {
+  if (!line.trim() || line.startsWith("#")) return;
+  const m = line.match(/^(NARRATOR|[A-Z][A-Z' -]*)(?:\(([a-z]+)\))?:\s*(.*)$/);
+  if (!m) { console.log(`WARN line ${i + 1}: not a SPEAKER: line`); warns++; return; }
+  const spoken = m[3].replace(/\[\[[\s\S]*?\]\]/g, " ").replace(/\[[^\]]*\]/g, " ");
+  words += spoken.split(/\s+/).filter(Boolean).length;
+  const story = m[1] === "NARRATOR" || !!m[2];
+  if (!story) { fire++; return; }
+  pics++;
+  const dir = (m[3].match(/\[\[([\s\S]*?)\]\]/) ?? ["", ""])[1];
+  if (!dir) { noDir++; warns++; console.log(`WARN line ${i + 1} ${m[1]}: story line with NO direction — the painter will invent`); }
+  else if (!/^End card/i.test(dir) && !places.some((p) => p !== "THE LAMP ROOM" && dir.toLowerCase().includes(p.toLowerCase())) && !/remembering-circle|above the clay lamp/i.test(dir)) {
+    warns++; console.log(`WARN line ${i + 1}: direction names no declared place: ${dir.slice(0, 70)}`);
+  }
+  const lower = ` ${m[3].toLowerCase()} `;
+  const dlow = ` ${dir.toLowerCase()} `;
+  const speaker = m[2] ? m[1] : "";
+  const painted: string[] = [];
+  for (const c of cast) {
+    const speaks = speaker === c.name || c.aliases.some((a) => a.toUpperCase() === speaker);
+    if (isStagedOnly(c.name)) { if (stagedByDirection(dir, c.name)) painted.push(c.name); continue; }
+    const terms = c.own ? [c.name, ...c.aliases] : [c.name];
+    if (!speaks && deniedByDirection(dir, terms)) continue;
+    const inLine = terms.some((t) => hasWord(lower, t));
+    if (!(speaks || inLine)) continue;
+    painted.push(c.name);
+    if (!c.own) { fails++; console.log(`FAIL line ${i + 1}: registered ${c.name} (not in this script's cast) would be painted — add "No ${c.name[0] + c.name.slice(1).toLowerCase()} in this scene." to the direction and keep the name out of the rest of it`); }
+    else if (!speaks && !terms.some((t) => hasWord(dlow, t))) { warns++; console.log(`WARN line ${i + 1}: ${c.name} is painted only because the narration names them — name them in the direction, or deny them there`); }
+  }
+  if (ALL) console.log(`  line ${i + 1} ${m[1]}${m[2] ? `(${m[2]})` : ""}: ${painted.join(", ") || "(no cast)"}`);
+});
+console.log(`CASTSIM ${fails ? "FAILED" : "OK"} leaks=${fails} warnings=${warns} | story pictures=${pics} (without direction ${noDir}) | fireside lines=${fire} | spoken words=${words} | places=${places.length}`);
+process.exit(fails ? 1 : 0);
