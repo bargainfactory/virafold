@@ -2009,7 +2009,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       };
       for (const s of segs) {
         const gap = s.gap ?? LINE_GAP;
-        for (const w of estimateWords(s.line.text, s.dur)) {
+        // Estimate from the SPOKEN words only. Counting the silent [[direction]]
+        // text here tripled the word count of a shot-by-shot script (S2E01:
+        // 6,814 "words" for 2,754 spoken), so the recognition looked too thin
+        // to trust (the 50% tests below), script captions were skipped, and
+        // the estimate — directions and all — was burned into the film.
+        for (const w of estimateWords(stripEmotionTags(spokenOf(s.line.text)), s.dur)) {
           words.push({
             ...w,
             s: w.s + t,
