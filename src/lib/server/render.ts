@@ -56,15 +56,19 @@ const RENDERS_DIR = path.join(process.cwd(), "data", "renders");
 export function spokenOf(s: string): string {
   return s.replace(/\[\[[^\]]*\]\]/g, " ").replace(/\s{2,}/g, " ").trim();
 }
+// `Music: NAME.` in a direction starts a section of the composed score
+// (music.ts). The painter must never read it, or instruments get painted.
+const forPainter = (body: string) =>
+  stripCue(body).replace(/\bMusic:\s*[A-Za-z][A-Za-z' -]{1,38}?\s*(?:[.;]|$)/g, " ").replace(/\s{2,}/g, " ").trim();
 /** The directions themselves, joined for appending to an art/motion prompt. */
 export function directionOf(s: string): string {
   // A picture cue's own word and key (SHOW:, RECALL key, AHEAD key:, KEEP key:)
   // say where the picture comes from; the painter reads only the rest.
-  return (s.match(/\[\[([^\]]*)\]\]/g) ?? []).map((m) => stripCue(m.slice(2, -2))).filter(Boolean).join(". ");
+  return (s.match(/\[\[([^\]]*)\]\]/g) ?? []).map((m) => forPainter(m.slice(2, -2))).filter(Boolean).join(". ");
 }
 /** Prompt-side text: directions inlined as plain words, brackets dropped. */
 const promptTextOf = (s: string) =>
-  s.replace(/\[\[([^\]]*)\]\]/g, (_m, body: string) => ` ${stripCue(body)} `).replace(/\s{2,}/g, " ").trim();
+  s.replace(/\[\[([^\]]*)\]\]/g, (_m, body: string) => ` ${forPainter(body)} `).replace(/\s{2,}/g, " ").trim();
 
 /** Brand watermark as an ASS style + full-length event — libass is proven on
  *  every box we run on, unlike drawtext's fontconfig dependence. Free-plan
@@ -3352,14 +3356,15 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         plan.lead = (plan.lead ?? 0) + hook.hookDur;
       }
       prog("scoring");
-      const { buildScore, buildAmbience, ensureFilmSongs } = await import("./music");
+      const { buildScore, buildAmbience, ensureFilmSongs, parseScorePlan } = await import("./music");
       if (speakerMotifs.length) plan.motifs = speakerMotifs;
       // Real music in the song slot: the shared signature jingle plus an
       // instrumental composed per song run (ElevenLabs Music), landing in
       // planDir/songs/ where the score's override picks them up. Best-effort —
       // the synthesized cues remain the fallback.
       await ensureFilmSongs(jobDir, planBeats, plan.lead ?? 0).catch(() => {});
-      const score = await buildScore(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs).catch(() => null);
+      // A script with `# SCORE —` notes gets its own through-composed score.
+      const score = await buildScore(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, parseScorePlan(clip.script ?? "")).catch(() => null);
       if (score) plan.music = score;
       // SFX/ambience layer: synthesized soundscapes (fireside crackle under
       // the frame, wind on journeys, waves at sea) windowed over the film.

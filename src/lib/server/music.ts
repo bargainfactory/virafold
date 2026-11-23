@@ -865,7 +865,7 @@ export async function buildAmbience(
  * faded and concatenated into score.wav inside the plan dir.
  */
 // Score v2 cue labels: moods plus the sing-along pulse and musical rests.
-type ScoreCue = Mood | "song" | "quiet" | "jingle" | "lullaby" | "heaven";
+type ScoreCue = Mood | "song" | "quiet" | "jingle" | "lullaby" | "heaven" | "scored";
 
 // Heaven speaks or sings: the wordless choir (composed library only).
 const HEAVEN_RE = /\b(angels?|heavenly host|glory to god|glory of the lord|heavens? (was |were )?opened|hosanna)\b/i;
@@ -995,16 +995,205 @@ export async function ensureFilmSongs(
   }
 }
 
+// --- Through-composed score ---
+//
+// The cue library plays a stock loop per guessed mood. A film can instead
+// carry its own score plan — written by the scriptwriter, who knows what each
+// scene should FEEL like — and have ONE piece of music composed for it, in
+// sections whose lengths are the film's own acts:
+//
+//   # SCORE — GLOBAL: lyre, wooden flute, oud, frame drum, one recurring five-note rising melody
+//   # SCORE — NEVER: vocals, lyrics, modern drums, synthesizer
+//   # SCORE — ANNUNCIATION: stillness, shimmering harp as the angel appears, awe, ends in brave quiet resolve
+//   NARRATOR: [[THE NAZARETH ROOM: wide: … Music: ANNUNCIATION.]] One ordinary afternoon…
+//
+// A `Music: NAME` marker in a direction starts that section; it runs to the
+// next marker. Sections become the composer's sections, so the music turns
+// exactly where the story turns. Songs, shout-it-out rests and the
+// pre-climax silences still cut in over it, and it resumes in time.
+export interface ScorePlan {
+  global: string[];
+  negative: string[];
+  sections: Record<string, string[]>;
+}
+
+const scoreStyles = (s: string) => s.split(/[,;]/).map((x) => x.trim()).filter(Boolean).slice(0, 12);
+
+/** The film's own score plan from its `# SCORE —` production notes, if any. */
+export function parseScorePlan(script: string): ScorePlan | null {
+  const sections: Record<string, string[]> = {};
+  let global: string[] = [];
+  let negative: string[] = [];
+  for (const m of script.matchAll(/^#\s*SCORE\s*[—–-]+\s*([^:]{2,40}):\s*(.+)$/gim)) {
+    const name = m[1].trim().toUpperCase();
+    const styles = scoreStyles(m[2]);
+    if (name === "GLOBAL") global = styles;
+    else if (name === "NEVER") negative = styles;
+    else sections[name] = styles;
+  }
+  return global.length && Object.keys(sections).length ? { global, negative, sections } : null;
+}
+
+/** The section a beat's direction starts (`Music: NAME`), upper-cased. */
+export function musicMarkOf(text: string): string | null {
+  for (const d of text.matchAll(/\[\[([^\]]*)\]\]/g)) {
+    const m = d[1].match(/\bMusic:\s*([A-Za-z][A-Za-z' -]{1,38}?)\s*(?:[.;]|$)/);
+    if (m) return m[1].trim().toUpperCase();
+  }
+  return null;
+}
+
+type Movement = { file: string; start: number; end: number };
+const SECTION_MAX = 115; // the composer accepts sections of 3–120 s
+const MOVEMENT_MAX = 285;
+
+/** Sections (film time) from the markers: the first reaches back to 0. */
+export function scoreSections(
+  beats: { text: string; start: number }[],
+  lead: number,
+  total: number,
+  plan: ScorePlan
+): { name: string; styles: string[]; start: number; end: number }[] {
+  const marks: { name: string; at: number }[] = [];
+  for (const b of beats) {
+    const name = musicMarkOf(b.text);
+    if (name && plan.sections[name]) marks.push({ name, at: lead + b.start });
+  }
+  if (!marks.length) return [];
+  marks[0].at = 0;
+  const out: { name: string; styles: string[]; start: number; end: number }[] = [];
+  marks.forEach((mk, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1].at : total;
+    const len = end - mk.at;
+    const prev = out[out.length - 1];
+    if (len < 4 && prev) { prev.end = end; return; } // too short to compose: the previous section runs on
+    const parts = Math.max(1, Math.ceil(len / SECTION_MAX));
+    for (let k = 0; k < parts; k++) {
+      out.push({
+        name: parts > 1 ? `${mk.name} (part ${k + 1} of ${parts})` : mk.name,
+        styles: plan.sections[mk.name],
+        start: mk.at + (len * k) / parts,
+        end: mk.at + (len * (k + 1)) / parts,
+      });
+    }
+  });
+  return out;
+}
+
+async function elComposePlan(key: string, body: Record<string, unknown>): Promise<Buffer | null> {
+  try {
+    const r = await fetch("https://api.elevenlabs.io/v1/music", {
+      method: "POST",
+      headers: { "xi-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(600_000),
+    });
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) return null;
+    const buf = Buffer.from(await r.arrayBuffer());
+    return buf.length > 50_000 ? buf : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Compose (or reuse) the film's own score as one or more movements covering
+ * the whole film. Null whenever the film has no plan or no markers, or any
+ * movement fails — the cue library then scores the film as before.
+ */
+async function composeThrough(
+  planDir: string,
+  beats: { text: string; start: number }[],
+  lead: number,
+  total: number,
+  given?: ScorePlan | null
+): Promise<Movement[] | null> {
+  const songsDir = path.join(planDir, "songs");
+  const planFile = path.join(songsDir, "score-plan.json");
+  let plan = given ?? null;
+  if (plan) {
+    fs.mkdirSync(songsDir, { recursive: true });
+    fs.writeFileSync(planFile, JSON.stringify(plan), "utf8");
+  } else {
+    try { plan = JSON.parse(fs.readFileSync(planFile, "utf8")) as ScorePlan; } catch { return null; }
+  }
+  if (!plan) return null;
+  const sections = scoreSections(beats, lead, total, plan);
+  if (!sections.length) return null;
+  // Movements: as many whole sections as fit one composition.
+  const groups: (typeof sections)[] = [];
+  for (const s of sections) {
+    const g = groups[groups.length - 1];
+    if (g && s.end - g[0].start <= MOVEMENT_MAX) g.push(s);
+    else groups.push([s]);
+  }
+  let key: string | null = null;
+  const movements: Movement[] = [];
+  for (let k = 0; k < groups.length; k++) {
+    const g = groups[k];
+    const start = g[0].start;
+    const end = g[g.length - 1].end;
+    const wav = path.join(songsDir, `scored_${k}.wav`);
+    const metaFile = path.join(songsDir, `scored_${k}.json`);
+    const sig = g.map((s) => `${s.name}|${s.styles.join(",")}`).join(";") + "#" + plan.global.join(",");
+    // A re-timed film (captions, a re-voiced line) keeps its music: the same
+    // sections within a few seconds are the same composition.
+    let reuse = false;
+    try {
+      const meta = JSON.parse(fs.readFileSync(metaFile, "utf8")) as { sig: string; len: number };
+      reuse = meta.sig === sig && Math.abs(meta.len - (end - start)) < 6 && fs.statSync(wav).size > 100_000;
+    } catch { /* not composed yet */ }
+    if (!reuse) {
+      if (!key) {
+        try {
+          const { resolveField } = await import("./integrations");
+          key = resolveField("voiceover", "elevenlabsApiKey") ?? null;
+        } catch { return null; }
+        if (!key) return null;
+      }
+      const buf = await elComposePlan(key, {
+        model_id: "music_v1",
+        respect_sections_durations: true,
+        composition_plan: {
+          positive_global_styles: [...plan.global, "instrumental film underscore beneath a storyteller's voice", "for children aged 3 to 7"],
+          negative_global_styles: plan.negative.length ? plan.negative : ["vocals", "lyrics", "singing words", "modern drum kit", "synthesizer", "electric guitar"],
+          sections: g.map((s) => ({
+            section_name: s.name.slice(0, 100),
+            positive_local_styles: s.styles,
+            negative_local_styles: [],
+            duration_ms: Math.round(Math.min(120, Math.max(3, s.end - s.start)) * 1000),
+            lines: [],
+          })),
+        },
+      });
+      if (!buf) return null;
+      const raw = path.join(songsDir, `scored_${k}.src.mp3`);
+      fs.writeFileSync(raw, buf);
+      // Levelled where the library cues sit, padded or cut to its exact span.
+      const code = await sh("ffmpeg", ["-y", "-i", raw,
+        "-af", "loudnorm=I=-27:TP=-6:LRA=11,apad,aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo",
+        "-t", (end - start).toFixed(3), wav]);
+      if (code !== 0 || !fs.existsSync(wav) || fs.statSync(wav).size < 100_000) return null;
+      fs.writeFileSync(metaFile, JSON.stringify({ sig, len: end - start, start, end, sections: g }), "utf8");
+    }
+    movements.push({ file: wav, start, end });
+  }
+  return movements;
+}
+
 export async function buildScore(
   planDir: string,
   beats: { text: string; start: number; dur: number; frame?: boolean; song?: boolean }[],
   duration: number,
   lead: number,
   tail: number,
-  motifs?: { at: number; who: string }[]
+  motifs?: { at: number; who: string }[],
+  scorePlan?: ScorePlan | null
 ): Promise<string | null> {
   try {
     const total = lead + duration + tail;
+    // The film's own composed score, when its script carries a plan.
+    const through = await composeThrough(planDir, beats, lead, total, scorePlan).catch(() => null);
     // Cue windows from beats: song runs get the clap pulse, interactive
     // holds get silence, everything else its mood; blips join neighbors.
     const raw: { cue: ScoreCue; start: number; end: number }[] = [];
@@ -1020,7 +1209,7 @@ export async function buildScore(
       } else {
         if (inSong) jingleDone = true;
         inSong = false;
-        cue = SCORE_INTERACT_RE.test(b.text) ? "quiet" : scoreCueFor(b);
+        cue = SCORE_INTERACT_RE.test(b.text) ? "quiet" : through ? "scored" : scoreCueFor(b);
       }
       const start = lead + b.start;
       const end = start + b.dur;
@@ -1042,11 +1231,16 @@ export async function buildScore(
     const mids = windows
       .map((w) => ({ ...w, start: Math.max(w.start, openEnd), end: Math.min(w.end, closeStart) }))
       .filter((w) => w.end - w.start >= (w.cue === "quiet" ? 2 : 8));
-    const final: { cue: ScoreCue; start: number; end: number }[] = [
-      { cue: "theme", start: 0, end: openEnd },
-      ...mids,
-      { cue: "theme", start: closeStart, end: total },
-    ];
+    // A composed score has its own opening and close: no theme bookends.
+    const final: { cue: ScoreCue; start: number; end: number }[] = through
+      ? windows.filter((w) => w.end - w.start >= (w.cue === "quiet" ? 2 : 3)).map((w) => ({ ...w }))
+      : [
+          { cue: "theme", start: 0, end: openEnd },
+          ...mids,
+          { cue: "theme", start: closeStart, end: total },
+        ];
+    if (!final.length) return null;
+    final[0].start = 0;
     // Close gaps so parts concat into a continuous track.
     for (let i = 1; i < final.length; i++) final[i].start = final[i - 1].end;
     final[final.length - 1].end = total;
@@ -1106,6 +1300,39 @@ export async function buildScore(
           part], planDir);
         if (code !== 0) return null;
         parts.push(part);
+        continue;
+      }
+      if (w.cue === "scored" && through) {
+        // Cut this window out of the composed movement(s) at its own film
+        // time, so the music is always where the story is — also after a
+        // song or a silence has cut in over it.
+        const before = carved[i - 1]?.cue === "scored";
+        const afterIt = carved[i + 1]?.cue === "scored";
+        const pieces = through
+          .map((mv) => ({ mv, s: Math.max(w.start, mv.start), e: Math.min(w.end, mv.end) }))
+          .filter((p) => p.e - p.s > 0.05);
+        let covered = 0;
+        for (let j = 0; j < pieces.length; j++) {
+          const p = pieces[j];
+          const plen = p.e - p.s;
+          const fi = j === 0 && !before ? 0.5 : 0.03;
+          const fo = j === pieces.length - 1 && !afterIt ? 0.8 : 0.03;
+          const piece = `score_part${i}_${j}.wav`;
+          const code = await sh("ffmpeg", ["-y", "-ss", (p.s - p.mv.start).toFixed(3), "-i", p.mv.file,
+            "-af", `apad,afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, plen - fo).toFixed(3)}:d=${fo},aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo`,
+            "-t", plen.toFixed(3), piece], planDir);
+          if (code !== 0) return null;
+          parts.push(piece);
+          covered += plen;
+        }
+        // (rounding at the film's very end: hold silence rather than drift)
+        if (len - covered > 0.05) {
+          const piece = `score_part${i}_pad.wav`;
+          const code = await sh("ffmpeg", ["-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+            "-t", (len - covered).toFixed(3), "-af", "aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo", piece], planDir);
+          if (code !== 0) return null;
+          parts.push(piece);
+        }
         continue;
       }
       if (w.cue === "quiet") {

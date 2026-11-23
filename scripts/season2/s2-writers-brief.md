@@ -267,3 +267,9 @@ the story.
   - The one dolly-zoom: the FIRST story line containing giant / towering / vast / mighty / enormous. Keep those
     words out of every earlier line and direction.
   - Camera jolt: fell, shook, burst, struck. Chime: shone, glowed to life. Knock: knocked.
+- Music is composed for the film, not picked from loops. In the header write `# SCORE — GLOBAL:` (the ensemble and
+  ONE melody that returns), `# SCORE — NEVER:` (what must not be heard), and one `# SCORE — NAME:` line per act
+  saying how it should FEEL and how it changes (start → turn → end), as comma-separated phrases. Put
+  `Music: NAME.` at the end of the direction where that act begins. 8–12 sections a film; a section runs to the
+  next marker. Section names must not be a character's or group's name (the casting would paint them).
+  Without `# SCORE` lines the old mood loops play.
