@@ -247,3 +247,23 @@ the story.
   nothing keeps, and an AHEAD whose episode has no KEEP line. castsim treats every cue line as a story picture.
 - Season 1 is already filmed: its frames enter the gallery by hand on the server
   (`gallery.mjs add <clipId> <beat> <key> --apply`), and after any repaint `gallery.mjs sync <clipId> --apply`.
+
+## 12. Name the other nights aloud; let feeling, light and weather tell the story (owner's direction, 2026-11-23)
+
+- Every RECALL names its episode in the spoken line, so a family can go and watch it: "…in our story David the
+  Shepherd King." Every AHEAD says "in a story still to come" and names it. Titles are spoken WITHOUT quotation
+  marks (vcheck reads four quoted words as Scripture) and without a character's registered name if that person
+  must not be in the picture (castsim fails it). After "Follow the light!", Naomi gives one line sending viewers
+  to the earlier stories. Made-for-kids videos have no end screens or cards — the spoken line is the only link.
+- Feeling: each main character has a visible journey of feeling, named in the directions at both ends (Mary:
+  startled → at peace; Joseph: hurt → sure; the shepherds: bored → terrified → wild joy; the Magi: weary →
+  delighted). A close-up always names the feeling.
+- Environment: every new place gets one line of weather or air in its first direction (breath steaming in the
+  cold, wind tugging cloaks, dust gold in low sun, lamp-smoke, sand hissing off dunes).
+- Effects the renderer plays from the WORDS — spend them on purpose, once each where noted:
+  - `Palette: honey gold.` / `Palette: sunset amber.` in a direction grades that act; `Palette: natural …` ends it.
+  - Paint-into-being (two per film, first two matches): narration with "light burst", "burst across",
+    "glowed to life", "came alive", "bloomed into".
+  - The one dolly-zoom: the FIRST story line containing giant / towering / vast / mighty / enormous. Keep those
+    words out of every earlier line and direction.
+  - Camera jolt: fell, shook, burst, struck. Chime: shone, glowed to life. Knock: knocked.
