@@ -41,6 +41,7 @@ import {
   withoutFormNotes,
   type StoryForm,
 } from "./story-forms";
+import { galleryGet, galleryPut, pictureCueOf, stripCue, type PictureCue } from "./picture-cues";
 
 export const CAPTION_STYLES = ["bold", "neon", "clean"] as const;
 export type CaptionStyle = (typeof CAPTION_STYLES)[number];
@@ -57,10 +58,13 @@ export function spokenOf(s: string): string {
 }
 /** The directions themselves, joined for appending to an art/motion prompt. */
 export function directionOf(s: string): string {
-  return (s.match(/\[\[([^\]]*)\]\]/g) ?? []).map((m) => m.slice(2, -2).trim()).filter(Boolean).join(". ");
+  // A picture cue's own word and key (SHOW:, RECALL key, AHEAD key:, KEEP key:)
+  // say where the picture comes from; the painter reads only the rest.
+  return (s.match(/\[\[([^\]]*)\]\]/g) ?? []).map((m) => stripCue(m.slice(2, -2))).filter(Boolean).join(". ");
 }
 /** Prompt-side text: directions inlined as plain words, brackets dropped. */
-const promptTextOf = (s: string) => s.replace(/\[\[|\]\]/g, " ").replace(/\s{2,}/g, " ").trim();
+const promptTextOf = (s: string) =>
+  s.replace(/\[\[([^\]]*)\]\]/g, (_m, body: string) => ` ${stripCue(body)} `).replace(/\s{2,}/g, " ").trim();
 
 /** Brand watermark as an ASS style + full-length event — libass is proven on
  *  every box we run on, unlike drawtext's fontconfig dependence. Free-plan
@@ -766,11 +770,14 @@ export interface FilmBeat {
    *  grade preset, playback speed (video kinds), freeze-frame emphasis, and
    *  a hand-drawn Ken Burns path for stills (normalized pan/zoom keyframes). */
   fx?: {
-    grade?: "warm" | "cool" | "night" | "golden" | "dream";
+    grade?: "warm" | "cool" | "night" | "golden" | "dream" | "memory" | "ahead";
     speed?: number;
     freeze?: boolean;
     kb?: { z0: number; x0: number; y0: number; z1: number; x1: number; y1: number };
   };
+  /** Picture cue (picture-cues.ts): this beat's picture plays over a
+   *  lamp-room line, was lifted from the gallery, or is kept in it under `key`. */
+  cue?: { kind: "show" | "recall" | "ahead" | "keep"; key?: string };
   /** Cutting Room — per-boundary transitions (dip-to-black pairs fadeOut on
    *  one beat with fadeIn on the next) even when the film cuts straight. */
   fadeIn?: boolean;
@@ -1009,6 +1016,11 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
     night: "eq=brightness=-0.07:saturation=0.72,colorbalance=bs=0.12:bm=0.06",
     golden: "colorbalance=rs=0.10:rm=0.05:bs=-0.08,eq=saturation=1.1",
     dream: "gblur=sigma=1.2,eq=brightness=0.04:saturation=1.08",
+    // Picture cues: a remembered night glows amber (colour only — a second
+    // vignette on top of the still's own blacked the frame out); a night still
+    // to come is cooler, like the sky before dawn.
+    memory: "colorbalance=rs=0.10:rm=0.07:bs=-0.09,eq=saturation=0.88:brightness=0.03",
+    ahead: "colorbalance=bs=0.09:bm=0.05:rh=0.03,eq=saturation=0.9:brightness=0.04",
   };
   const grade = b.fx?.grade && GRADES[b.fx.grade] ? `${GRADES[b.fx.grade]},` : "";
   // Studio cut grammar: straight cuts between scenes (the title and end cards
@@ -1695,7 +1707,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   let voiceFile = "voice.mp3";
   let duration: number;
   let words: TranscriptWord[];
-  let dialogueBeats: { text: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[] }[] | null = null;
+  let dialogueBeats: { text: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue }[] | null = null;
   // Character entrance motifs (voice-time): each cast member's first line.
   const speakerMotifs: { at: number; who: string }[] = [];
 
@@ -1753,6 +1765,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         for (let i = 0; i < dialogue.length; i++) {
           const line = dialogue[i];
           if (!isFrameLine(line)) continue;
+          // A line with a picture cue plays over that picture, never a close-up.
+          if (pictureCueOf(line.text)) continue;
           const v = voices.get(line.speaker);
           if (!v || !isXaiVoice(v) || elMapped.has(v)) continue;
           // Keep comfortable headroom under the model's 15s cap — a line that
@@ -1983,7 +1997,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // illustration sooner (5s vs 8s), so the tale gets most of the pictures.
       words = [];
       let t = 0;
-      const beatsAcc: { text: string; castText?: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[] }[] = [];
+      const beatsAcc: { text: string; castText?: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue }[] = [];
       let acc = { text: "", castText: "", dur: 0, frame: false, song: false, who: new Set<string>() };
       const flush = () => {
         if (acc.dur <= 0) return;
@@ -2029,6 +2043,27 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           flush();
           beatsAcc.push({ text: s.line.text, dur: s.dur + gap, frame: true, speak: s.speak });
           acc = { text: "", castText: "", dur: 0, frame: true, song: false, who: new Set<string>() };
+          continue;
+        }
+        // A line with a picture cue is exactly one beat with exactly that
+        // picture, whoever speaks it. On a lamp-room line this is what puts a
+        // Bible illustration on screen while Naomi, Eli and Pip go on talking:
+        // the beat is a STORY beat (painted, cast and guarded like one) and
+        // only the voice stays in the room.
+        const cue = pictureCueOf(s.line.text);
+        if (cue) {
+          flush();
+          const guest = !isFrameLine(s.line) && !/^narrator$/i.test(s.line.speaker ?? "");
+          const divine = /^(voice|god|the voice)\b/i.test(s.line.speaker ?? "");
+          beatsAcc.push({
+            text: s.line.text,
+            castText: divine ? (s.line.text.match(/\[\[[^\]]*\]\]/g) ?? []).join(" ") : s.line.text,
+            dur: s.dur + gap,
+            frame: false,
+            cue,
+            ...(guest ? { who: [s.line.speaker] } : {}),
+          });
+          acc = { text: "", castText: "", dur: 0, frame: false, song: false, who: new Set<string>() };
           continue;
         }
         const frame = isFrameLine(s.line);
@@ -2217,6 +2252,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // Image indexes where a staged-only figure (the LORD, a vision of
     // Daniel 7) was rightly cast by the direction.
     const qaStaged = new Set<number>();
+    // Picture cues (picture-cues.ts), by image index: beats whose picture was
+    // lifted from the gallery, and beats painted now that the gallery keeps.
+    const galleryHits = new Map<number, PictureCue>();
+    const galleryNew = new Map<number, PictureCue>();
     // Stock providers used — credited in the publish description per their
     // API terms (Pixabay asks that the source be shown).
     const brollProviders = new Set<string>();
@@ -2681,6 +2720,25 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             }
           }
           const name = `beat${i}.png`;
+          // Picture cues that name a gallery key: a picture already kept under
+          // that key IS this beat's picture — the frame the child saw on the
+          // earlier night, or the one painted ahead for this night. It rides
+          // as "arch" through the QA gate, which must never repaint it.
+          const cue = dialogueBeats ? (beats[i] as { cue?: PictureCue }).cue : undefined;
+          if (cue && cue.kind !== "show") {
+            const kept = galleryGet(clip.userEmail, cue.key);
+            if (kept) {
+              fs.copyFileSync(kept.png, path.join(jobDir, name));
+              images.push(name);
+              kinds.push("arch");
+              beatPrompts.push("");
+              galleryHits.set(images.length - 1, cue);
+              continue;
+            }
+            if (cue.kind === "recall") {
+              console.warn(`[cues] RECALL ${cue.key}: not in the gallery — painting from the line instead`);
+            }
+          }
           // Data/text scenes render locally (drawtext); anything that can't
           // becomes imagery, so one bad slide never kills the whole style.
           if (scene.kind !== "image" && scene.kind !== "broll") {
@@ -2991,6 +3049,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           images.push(name);
           kinds.push("image");
           beatPrompts.push(beatPrompt);
+          // A stand-in copied from the previous beat is never kept.
+          if (bg && cue && (cue.kind === "keep" || cue.kind === "ahead")) galleryNew.set(images.length - 1, cue);
           if (beatGlowNames.length) qaGlow.set(images.length - 1, beatGlowNames);
           if (beatStaged) qaStaged.add(images.length - 1);
           if (storyAnchor && soloCast >= 0 && storyCast) {
@@ -3115,6 +3175,24 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           console.error("[qa] gate skipped:", String(e instanceof Error ? e.message : e).slice(0, 120));
         }
 
+        // The gallery, after the gate has had its say: pictures painted under
+        // a KEEP or AHEAD key are kept for other episodes, and kept pictures
+        // used here as this film's own shots become ordinary stills again so
+        // they move like their neighbours (a RECALL stays a still: a memory).
+        try {
+          for (const [gi, gcue] of galleryNew) {
+            if (gcue.kind === "show" || kinds[gi] !== "image" || !images[gi]) continue;
+            galleryPut(
+              clip.userEmail,
+              { key: gcue.key, kind: gcue.kind === "ahead" ? "ahead" : "keep", direction: gcue.direction, clipId: clip.id, beat: gi },
+              path.join(jobDir, images[gi])
+            );
+          }
+          for (const [gi, gcue] of galleryHits) if (gcue.kind !== "recall" && kinds[gi] === "arch") kinds[gi] = "image";
+        } catch (e) {
+          console.error("[cues] gallery skipped:", String(e instanceof Error ? e.message : e).slice(0, 120));
+        }
+
         // AI motion: animate the AI-imagery beats into moving shots when the
         // creator asked for it and their monthly allowance covers it.
         // Strictly additive — any failure keeps the zoompan still, and the
@@ -3229,6 +3307,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       let t0 = 0;
       const planBeats: FilmBeat[] = beats.map((b, i) => {
         const d = Math.max(1, b.dur);
+        const bcue = (b as { cue?: PictureCue }).cue;
         const fb: FilmBeat = {
           i,
           text: b.text,
@@ -3240,6 +3319,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           ...((b as { frame?: boolean }).frame === true ? { frame: true } : {}),
           ...((b as { song?: boolean }).song === true ? { song: true } : {}),
           ...((b as { who?: string[] }).who?.length ? { who: (b as { who?: string[] }).who } : {}),
+          ...(bcue ? { cue: { kind: bcue.kind, ...(bcue.kind !== "show" ? { key: bcue.key } : {}) } } : {}),
+          ...(bcue?.kind === "recall" ? { fx: { grade: "memory" as const } } : {}),
+          ...(bcue?.kind === "ahead" ? { fx: { grade: "ahead" as const } } : {}),
         };
         t0 += d;
         return fb;

@@ -82,6 +82,22 @@ async function ensureMotif(key: string): Promise<string | null> {
   return file;
 }
 
+/** The remembering chime — composed once, played wherever a RECALL or AHEAD
+ *  picture opens (kept apart from the shadow motif, which is Jesus's alone). */
+async function ensureCueChime(key: string): Promise<string | null> {
+  const file = path.join(MUSIC_DIR, "el_cue_chime.mp3");
+  if (fs.existsSync(file) && fs.statSync(file).size > 2_000) return file;
+  const buf = await elSound(
+    key,
+    "A soft rising harp glissando ending on one tiny clear bell, gentle and warm, like a memory opening, two seconds then silence, no other instruments",
+    3
+  );
+  if (!buf) return null;
+  fs.mkdirSync(MUSIC_DIR, { recursive: true });
+  fs.writeFileSync(file, buf);
+  return file;
+}
+
 const directionOfLocal = (s: string) =>
   (s.match(/\[\[([^\]]*)\]\]/g) ?? []).map((m) => m.slice(2, -2)).join(". ");
 
@@ -162,6 +178,13 @@ export async function ensureFilmSfx(
   if (motifBeats.length) {
     const motif = await ensureMotif(key);
     if (motif) for (const b of motifBeats) overlays.push({ file: motif, at: lead + b.start + 0.4, vol: 1.0 });
+  }
+  // Picture cues: a soft chime as a remembered night, or a night still to
+  // come, opens on screen — the child hears that this picture is not "now".
+  const cueBeats = beats.filter((b) => b.cue?.kind === "recall" || b.cue?.kind === "ahead");
+  if (cueBeats.length) {
+    const chime = await ensureCueChime(key);
+    if (chime) for (const b of cueBeats) overlays.push({ file: chime, at: lead + b.start + 0.05, vol: 0.5 });
   }
   // Character leitmotifs: each major's signature phrase under their FIRST
   // story entrance — the audience learns who's arriving before Naomi says it.

@@ -19,7 +19,7 @@
 
 NARRATOR: [[THE JUDEAN WILDERNESS: first grey light over the bare chalk hills, the dry ravines silent, one hair-thin golden thread of light drifting low over the loose stones toward a far green line of river. No people anywhere.]] Do you remember the baby who leaped for joy before he was even born? Thirty years have turned like a page, little ones. And out in the empty desert, where nobody lives...
 NARRATOR: [[THE JUDEAN WILDERNESS: far off and small on a chalk ridge, the Baptizer standing with both arms flung wide and his head thrown back, calling out across the empty ravines, sunrise gold behind him.]] ...somebody is shouting.
-NARRATOR: [[THE JORDAN FORD: the wide shallow river bend empty at sunrise, the water bright and slow among the reeds, the golden thread of light just reaching the gravel bank. No people anywhere.]] A wild man. A wide river. And tonight, lamplighters, the sky itself is going to open... and tell us who the Child of Bethlehem really is.
+NARRATOR: [[KEEP s2e03/the-river: THE JORDAN FORD: the wide shallow river bend empty at sunrise, the water bright and slow among the reeds, the golden thread of light just reaching the gravel bank. No people anywhere.]] A wild man. A wide river. And tonight, lamplighters, the sky itself is going to open... and tell us who the Child of Bethlehem really is.
 NAOMI: Little ones! The stars are out, the night is soft... so tell me — who lights the lamp?
 ELI: WE light the lamp!
 PIP: Ooooh... watch it glow!

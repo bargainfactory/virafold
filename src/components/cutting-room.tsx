@@ -75,7 +75,7 @@ interface CutFilm {
   beats: CutBeat[];
 }
 
-const GRADES = ["", "warm", "cool", "night", "golden", "dream"] as const;
+const GRADES = ["", "warm", "cool", "night", "golden", "dream", "memory", "ahead"] as const;
 const SPEEDS = [0.5, 0.75, 1, 1.5, 2] as const;
 const KB_PRESETS: { key: string; label: string; kb: Record<string, number> | null }[] = [
   { key: "auto", label: "Auto camera", kb: null },

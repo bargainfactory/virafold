@@ -219,3 +219,31 @@ holds a child changes its picture about every five seconds and never leaves the 
   question and "little one, by your lamp" · [softly] at the hush and "Lamp down low". A plain teaching line (the lesson,
   an explanation) stays uncued — that is her everyday voice. PIP likewise: [giggles], [awe], [whispers], [curious],
   [excited] as the moment asks.
+
+## 11. Picture cues — Bible pictures over the fireside, and pictures shared between episodes (2026-11-23)
+
+A direction that BEGINS with one of four capital words decides where the line's picture comes from. A line with a
+cue is always exactly one picture. On a NAOMI / ELI / PIP line the voices stay in the lamp room and the screen shows
+the story.
+
+- `NAOMI: [[SHOW: THE STABLE: close on the baby asleep, a lamb beside the manger.]] He was born where lambs are born.`
+  A fireside line played over a full-screen story picture. Write the direction exactly like a narrator shot (place,
+  scale, who, doing what). Rule of thumb: whatever Naomi DESCRIBES gets a picture; the lamp room is for reactions,
+  questions and jokes. A cue line needs seven spoken words or more, or the picture flashes by.
+- `NAOMI: [[RECALL s1e29/the-shepherd-anointed: <what it shows, in case the gallery has no picture>.]] Watch the lamp — …`
+  A look-back. The picture is the REAL frame of that earlier night, lifted from the gallery; nothing is painted, so
+  it cannot drift. Keep the spoken cue "Watch the lamp". It is tinted amber and opens with a soft chime.
+- `NAOMI: [[AHEAD s2e08/five-loaves: THE GREEN HILLSIDE: detail: … No people anywhere.]] Tuck that in your treasure-box.`
+  A look-ahead to a night not yet told. The picture is painted NOW and kept. Use objects and places only — never a
+  person whose look a later episode has still to register (and never the grown JESUS before His own episode).
+- `NARRATOR: [[KEEP s2e08/five-loaves: THE GREEN HILLSIDE: detail: … No people anywhere.]] …`
+  In the episode the picture belongs to: the same key, the same direction. If an earlier night painted it AHEAD,
+  that very picture is used, so the promise and its keeping are one frame. If not, it is painted here and kept, so
+  later episodes can RECALL it. Mark five or six key pictures of every new episode with KEEP.
+- Keys are `<episode>/<slug>`: `s2e06/six-stone-jars`. One key, one picture, for the whole series.
+- Limits per episode: at most three RECALLs and three AHEADs; the remembering-circle direction (§4) is still right
+  for the ONE moment the lamp itself is the picture.
+- Check: `node --no-warnings tools/cuecheck.mjs . ../season1 --gallery <keys.txt>` → `CUECHECK OK`. It fails a RECALL
+  nothing keeps, and an AHEAD whose episode has no KEEP line. castsim treats every cue line as a story picture.
+- Season 1 is already filmed: its frames enter the gallery by hand on the server
+  (`gallery.mjs add <clipId> <beat> <key> --apply`), and after any repaint `gallery.mjs sync <clipId> --apply`.

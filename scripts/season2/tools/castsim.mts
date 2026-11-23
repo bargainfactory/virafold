@@ -9,6 +9,7 @@
 // WARN  = a story line with no [[direction]], or a direction that names no declared place.
 // Also prints totals: story pictures, spoken words, fireside lines.
 import fs from "node:fs";
+import { pictureCueOf, stripCue } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/picture-cues.ts";
 import { deniedByDirection, stagedByDirection, isStagedOnly, songLines } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/story-forms.ts";
 
 const [SCRIPT, REG] = process.argv.slice(2);
@@ -41,7 +42,7 @@ for (const r of reg) {
 }
 const places = lines.filter((l) => /^#\s*PLACE\s*[—–-]/.test(l)).map((l) => l.match(/[—–-]\s*([^:]+):/)![1].trim());
 
-let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0, longStory = 0;
+let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0, longStory = 0, cuePics = 0, recalls = 0;
 const dlg: { frame: boolean; speaker: string; text: string; n: number }[] = [];
 lines.forEach((line, i) => {
   if (!line.trim() || line.startsWith("#")) return;
@@ -53,11 +54,19 @@ lines.forEach((line, i) => {
   dlg.push({ frame: !story, speaker: m[1], text: m[3], n: i + 1 });
   // pace: one story picture should hold about five seconds (~14 spoken words)
   if (story && spoken.split(/\s+/).filter(Boolean).length > 22 && !m[3].includes("[[End card")) longStory++;
-  if (!story) { fire++; return; }
+  // A picture cue (SHOW / RECALL / AHEAD / KEEP) makes ANY line a full-screen picture: a fireside line with one
+  // is still fireside talk, but it is painted and cast like a story line.
+  const cue = pictureCueOf(m[3]);
+  if (!story) fire++;
+  if (!story && !cue) return;
   pics++;
-  const dir = (m[3].match(/\[\[([\s\S]*?)\]\]/) ?? ["", ""])[1];
+  if (cue) cuePics++;
+  if (cue && !story && spoken.split(/\s+/).filter(Boolean).length < 7) { warns++; console.log(`WARN line ${i + 1}: picture cue on a line under 7 words — the picture will flash by`); }
+  // RECALL shows a kept frame as it is: nothing is painted, so nothing can leak.
+  if (cue?.kind === "recall") { recalls++; if (ALL) console.log(`  line ${i + 1} ${m[1]}: RECALL ${cue.key}`); return; }
+  const dir = stripCue((m[3].match(/\[\[([\s\S]*?)\]\]/) ?? ["", ""])[1]);
   if (!dir) { noDir++; warns++; console.log(`WARN line ${i + 1} ${m[1]}: story line with NO direction — the painter will invent`); }
-  else if (!/^End card/i.test(dir) && !places.some((p) => p !== "THE LAMP ROOM" && dir.toLowerCase().includes(p.toLowerCase())) && !/remembering-circle|above the clay lamp/i.test(dir)) {
+  else if (cue?.kind !== "ahead" /* a later episode's place */ && !/^End card/i.test(dir) && !places.some((p) => p !== "THE LAMP ROOM" && dir.toLowerCase().includes(p.toLowerCase())) && !/remembering-circle|above the clay lamp/i.test(dir)) {
     warns++; console.log(`WARN line ${i + 1}: direction names no declared place: ${dir.slice(0, 70)}`);
   }
   const lower = ` ${m[3].toLowerCase()} `;
@@ -91,5 +100,5 @@ lines.forEach((line, i) => {
   }
   console.log(`SONGS ${songs} sung run(s), ${talk} quick spoken exchange(s) | story lines over 22 words: ${longStory}`);
 }
-console.log(`CASTSIM ${fails ? "FAILED" : "OK"} leaks=${fails} warnings=${warns} | story pictures=${pics} (without direction ${noDir}) | fireside lines=${fire} | spoken words=${words} | places=${places.length}`);
+console.log(`CASTSIM ${fails ? "FAILED" : "OK"} leaks=${fails} warnings=${warns} | story pictures=${pics} (without direction ${noDir}; with a picture cue ${cuePics}, of which recalled ${recalls}) | fireside lines=${fire} | spoken words=${words} | places=${places.length}`);
 process.exit(fails ? 1 : 0);
