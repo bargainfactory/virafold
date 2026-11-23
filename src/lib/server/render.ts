@@ -42,6 +42,7 @@ import {
   type StoryForm,
 } from "./story-forms";
 import { galleryGet, galleryPut, pictureCueOf, stripCue, type PictureCue } from "./picture-cues";
+import type { LipLine } from "./lip-sync";
 
 export const CAPTION_STYLES = ["bold", "neon", "clean"] as const;
 export type CaptionStyle = (typeof CAPTION_STYLES)[number];
@@ -766,6 +767,8 @@ export interface FilmBeat {
   frame?: boolean;
   /** Sung beat (a song run) — its captions render as sing-along karaoke. */
   song?: boolean;
+  /** The beat's picture is a lip-synced clip of its speaker (lip-sync.ts). */
+  lip?: boolean;
   /** Story-beat speakers (dialogue scripts): who talks in this beat, so the
    *  character casting stays deterministic even when a line never names its
    *  own speaker ("Am I a dog…" is still a Goliath scene). */
@@ -1711,7 +1714,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   let voiceFile = "voice.mp3";
   let duration: number;
   let words: TranscriptWord[];
-  let dialogueBeats: { text: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue }[] | null = null;
+  let dialogueBeats: { text: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue; lip?: LipLine }[] | null = null;
   // Character entrance motifs (voice-time): each cast member's first line.
   const speakerMotifs: { at: number; who: string }[] = [];
 
@@ -2001,7 +2004,22 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // illustration sooner (5s vs 8s), so the tale gets most of the pictures.
       words = [];
       let t = 0;
-      const beatsAcc: { text: string; castText?: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue }[] = [];
+      const beatsAcc: { text: string; castText?: string; dur: number; frame?: boolean; speak?: string; song?: boolean; who?: string[]; cue?: PictureCue; lip?: LipLine }[] = [];
+      // Lip-sync for every speaking character (premium films): a spoken line
+      // long enough to read on a face becomes its own beat, and the animation
+      // pass makes that beat's painted picture speak the line in time with
+      // the character's own reading (lip-sync.ts). Never the narrator, never
+      // the voice of God (who is never shown), never a sung line.
+      const lipOf = (sg: (typeof segs)[number]): LipLine | undefined => {
+        if (clip.animate !== 3 || (clip.lang || "en") !== "en" || sg.song || sg.speak) return undefined;
+        const who = (sg.line.speaker ?? "").trim();
+        if (!who || /^narrator$/i.test(who) || /^(voice|god|the voice)\b/i.test(who)) return undefined;
+        const say = stripEmotionTags(spokenOf(sg.line.text)).replace(/\s+/g, " ").trim();
+        if (sg.dur < 2 || sg.dur > 12.5 || say.length < 12 || say.length > 170) return undefined;
+        const prop = castProps.find((p) => p.charname && p.charname.trim().toLowerCase() === who.toLowerCase());
+        const tags = [...spokenOf(sg.line.text).matchAll(/\[([a-z][a-z ]{2,24})\]/gi)].map((m) => m[1].toLowerCase());
+        return { speaker: who, desc: prop?.meta ?? "", voice: voices.get(sg.line.speaker) ?? null, say, tags, file: sg.file };
+      };
       let acc = { text: "", castText: "", dur: 0, frame: false, song: false, who: new Set<string>() };
       const flush = () => {
         if (acc.dur <= 0) return;
@@ -2078,8 +2096,26 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             frame: false,
             cue,
             ...(guest ? { who: [s.line.speaker] } : {}),
+            // A guest speaking in their own directed picture talks on screen
+            // (a RECALL is a remembered still and stays one).
+            ...(guest && !divine && cue.kind !== "recall" && lipOf(s) ? { lip: lipOf(s) } : {}),
           });
           acc = { text: "", castText: "", dur: 0, frame: false, song: false, who: new Set<string>() };
+          continue;
+        }
+        const lip = lipOf(s);
+        if (lip) {
+          flush();
+          const fr = isFrameLine(s.line);
+          beatsAcc.push({
+            text: s.line.text,
+            castText: s.line.text,
+            dur: s.dur + gap,
+            frame: fr,
+            ...(fr ? {} : { who: [s.line.speaker] }),
+            lip,
+          });
+          acc = { text: "", castText: "", dur: 0, frame: fr, song: false, who: new Set<string>() };
           continue;
         }
         const frame = isFrameLine(s.line);
@@ -2278,6 +2314,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // Whether any beat carries AI-generated motion — disclosed in the publish
     // description, same honesty rule as stock credits.
     let animUsed = false;
+    const lipBeats = new Set<number>();
     // The QA gate's one-line verdict, persisted to the clip for the operator.
     let qaSummary = "";
     // Story-cast names, hoisted for the leitmotif layer at splice time.
@@ -3274,7 +3311,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               !(beats[idx] as { song?: boolean }).song
                 ? " No one in the scene is talking: every mouth stays gently closed, no lip movement, no speech gestures."
                 : "";
-            tasks.push(() =>
+            const lipLine = dialogueBeats ? (beats[idx] as { lip?: LipLine }).lip : undefined;
+            const ordinary = () =>
               animateStill({
                 email: clip.userEmail,
                 pngPath: path.join(jobDir, images[idx]),
@@ -3299,7 +3337,29 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   kinds[idx] = "anim";
                   animUsed = true;
                 })
-                .catch(() => {})
+                .catch(() => {});
+            tasks.push(
+              lipLine && !dolly && !bloom
+                ? async () => {
+                    const { buildLipClip } = await import("./lip-sync");
+                    const made = await buildLipClip({
+                      email: clip.userEmail,
+                      jobDir,
+                      idx,
+                      stillName: images[idx],
+                      beatDur: beats[idx].dur,
+                      line: lipLine,
+                      scene: beatDir,
+                      frame: (beats[idx] as { frame?: boolean }).frame === true,
+                    });
+                    if (made) {
+                      images[idx] = made;
+                      kinds[idx] = "anim";
+                      animUsed = true;
+                      lipBeats.add(idx);
+                    } else await ordinary();
+                  }
+                : ordinary
             );
           }
           // Waves of 5 keep a feature's 80+ generations from stampeding the
@@ -3338,6 +3398,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           ...(bcue && bcue.kind !== "hold" ? { cue: { kind: bcue.kind, ...(bcue.kind !== "show" ? { key: bcue.key } : {}) } } : {}),
           ...(bcue?.kind === "recall" ? { fx: { grade: "memory" as const } } : {}),
           ...(bcue?.kind === "ahead" ? { fx: { grade: "ahead" as const } } : {}),
+          ...(lipBeats.has(i) ? { lip: true } : {}),
         };
         t0 += d;
         return fb;
