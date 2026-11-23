@@ -73,8 +73,8 @@ for (const c of cues) {
   if (cue.kind === "show" || !normEp(cue.key)) continue;
   const kep = normEp(cue.key);
   if (cue.kind === "ahead") {
-    if (!episodes.has(kep)) warn(`${at} AHEAD ${cue.key}: no script for ${kep} here yet — remember its KEEP line when you write it`);
-    else if (!keepers.has(cue.key)) fail(`${at} AHEAD ${cue.key}: ${kep} has no "[[KEEP ${cue.key}: …]]" line — the picture would never return`);
+    if (!episodes.has(kep) && !galleryKeys.has(cue.key)) warn(`${at} AHEAD ${cue.key}: no script for ${kep} here yet — remember its KEEP line when you write it`);
+    else if (!keepers.has(cue.key) && !galleryKeys.has(cue.key)) fail(`${at} AHEAD ${cue.key}: ${kep} has no "[[KEEP ${cue.key}: …]]" line — the picture would never return`);
     const k = keepers.get(cue.key) ?? aheads.get(cue.key);
     if (k && k !== c && k.cue.direction && cue.direction && k.cue.direction !== cue.direction) warn(`${at} ${cue.key} is described differently at ${k.file}:${k.line} — only the first one painted is used`);
   }

@@ -1,3 +1,6 @@
 s1e01/let-there-be-light
+s1e02/the-evening-walk
+s1e02/the-one-word
 s1e04/abels-lamb
+s1e10/the-ram
 s1e29/the-shepherd-anointed
