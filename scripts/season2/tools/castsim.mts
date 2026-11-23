@@ -42,7 +42,8 @@ for (const r of reg) {
 }
 const places = lines.filter((l) => /^#\s*PLACE\s*[—–-]/.test(l)).map((l) => l.match(/[—–-]\s*([^:]+):/)![1].trim());
 
-let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0, longStory = 0, cuePics = 0, recalls = 0;
+let fails = 0, warns = 0, pics = 0, words = 0, fire = 0, noDir = 0, longStory = 0, cuePics = 0, recalls = 0, holds = 0, roomWords = 0;
+const roomLines: number[] = [];
 const dlg: { frame: boolean; speaker: string; text: string; n: number }[] = [];
 lines.forEach((line, i) => {
   if (!line.trim() || line.startsWith("#")) return;
@@ -56,8 +57,11 @@ lines.forEach((line, i) => {
   if (story && spoken.split(/\s+/).filter(Boolean).length > 22 && !m[3].includes("[[End card")) longStory++;
   // A picture cue (SHOW / RECALL / AHEAD / KEEP) makes ANY line a full-screen picture: a fireside line with one
   // is still fireside talk, but it is painted and cast like a story line.
-  const cue = pictureCueOf(m[3]);
-  if (!story) fire++;
+  const cueAny = pictureCueOf(m[3]);
+  // HOLD keeps the picture already showing: no new picture, nothing painted.
+  if (cueAny?.kind === "hold") { fire++; holds++; if (story) { warns++; console.log(`WARN line ${i + 1}: HOLD belongs on a fireside line`); } return; }
+  const cue = cueAny;
+  if (!story) { fire++; roomWords += spoken.split(/\s+/).filter(Boolean).length * (cue ? 0 : 1); if (!cue) roomLines.push(i + 1); }
   if (!story && !cue) return;
   pics++;
   if (cue) cuePics++;
@@ -100,5 +104,6 @@ lines.forEach((line, i) => {
   }
   console.log(`SONGS ${songs} sung run(s), ${talk} quick spoken exchange(s) | story lines over 22 words: ${longStory}`);
 }
+console.log(`LAMP ROOM on screen: ${roomLines.length} line(s), ${roomWords} words (${Math.round((100 * roomWords) / Math.max(1, words))}% of the film) | held over a story picture: ${holds}`);
 console.log(`CASTSIM ${fails ? "FAILED" : "OK"} leaks=${fails} warnings=${warns} | story pictures=${pics} (without direction ${noDir}; with a picture cue ${cuePics}, of which recalled ${recalls}) | fireside lines=${fire} | spoken words=${words} | places=${places.length}`);
 process.exit(fails ? 1 : 0);

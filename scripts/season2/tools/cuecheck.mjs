@@ -52,6 +52,7 @@ const aheads = new Map(); // key -> first AHEAD
 for (const c of cues) {
   const { cue } = c;
   const at = `${c.file}:${c.line}`;
+  if (cue.kind === "hold") continue;
   if (cue.kind !== "recall" && !cue.direction) fail(`${at} ${cue.kind.toUpperCase()} has no direction — say what the picture shows`);
   if (cue.kind === "show") continue;
   const kep = normEp(cue.key);
@@ -70,7 +71,7 @@ for (const c of cues) {
 for (const c of cues) {
   const { cue } = c;
   const at = `${c.file}:${c.line}`;
-  if (cue.kind === "show" || !normEp(cue.key)) continue;
+  if (cue.kind === "show" || cue.kind === "hold" || !normEp(cue.key)) continue;
   const kep = normEp(cue.key);
   if (cue.kind === "ahead") {
     if (!episodes.has(kep) && !galleryKeys.has(cue.key)) warn(`${at} AHEAD ${cue.key}: no script for ${kep} here yet — remember its KEEP line when you write it`);

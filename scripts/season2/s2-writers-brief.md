@@ -273,3 +273,21 @@ the story.
   `Music: NAME.` at the end of the direction where that act begins. 8–12 sections a film; a section runs to the
   next marker. Section names must not be a character's or group's name (the casting would paint them).
   Without `# SCORE` lines the old mood loops play.
+
+## 13. The story holds the screen (owner's direction, 2026-11-23 — overrides §10 "Fireside" where they differ)
+
+- The Bible story and its pictures are the film. The lamp room is SEEN for under ten seconds at the start
+  ("who lights the lamp?" and the answer — nothing more), and then only in the closing gathering, where Naomi,
+  Eli and Pip bring the story together playfully: what was the trick, who did what, the game's answer, the one
+  clear thing, the verse, the song.
+- Every fireside line between those two moments is spoken OVER a story picture: `[[SHOW: …]]` when the words
+  describe something new, `[[HOLD]]` when they react to the picture already showing
+  (`ELI: [[HOLD]] [excited] There it is! The promise!`). At most two HOLD lines in a row, about ten seconds.
+- castsim prints "LAMP ROOM on screen": keep it under a quarter of the words, all of it at the two ends.
+- ELI is eager and enthusiastic, never angry: he guesses ahead, cheers, asks because he wants to know. No
+  accusing lines ("That's a LIE!", "Why didn't anybody…"); in sad moments he is hushed and hopeful. His cues are
+  [excited] [curious] [awe] [cheerfully] [whispers] — never [angry], [shouting] or [indignant].
+- Modesty wording: say what a person wears AND what they never wear ("no cloth of any kind — never a towel,
+  never a wrap"); the painter turns "a wrap of light" into a bath towel.
+- A quick exchange in the closing gathering must not rhyme by accident (castsim `--all` must list it as TALK),
+  and the "before bed" line stays over 100 characters so it is not pulled into the closing song.

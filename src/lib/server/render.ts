@@ -2055,7 +2055,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // the beat is a STORY beat (painted, cast and guarded like one) and
         // only the voice stays in the room.
         const cue = pictureCueOf(s.line.text);
-        if (cue) {
+        // HOLD: the line is spoken over the picture already on screen — the
+        // previous beat simply lasts longer. (With nothing before it, or
+        // after a speaking close-up, it is an ordinary lamp-room line.)
+        if (cue?.kind === "hold") {
+          flush();
+          const prev = beatsAcc[beatsAcc.length - 1];
+          if (prev && !prev.speak) {
+            prev.dur += s.dur + gap;
+            prev.text += ` ${spokenOf(s.line.text)}`;
+            continue;
+          }
+        }
+        if (cue && cue.kind !== "hold") {
           flush();
           const guest = !isFrameLine(s.line) && !/^narrator$/i.test(s.line.speaker ?? "");
           const divine = /^(voice|god|the voice)\b/i.test(s.line.speaker ?? "");
@@ -2729,7 +2741,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // earlier night, or the one painted ahead for this night. It rides
           // as "arch" through the QA gate, which must never repaint it.
           const cue = dialogueBeats ? (beats[i] as { cue?: PictureCue }).cue : undefined;
-          if (cue && cue.kind !== "show") {
+          if (cue && cue.kind !== "show" && cue.kind !== "hold") {
             const kept = galleryGet(clip.userEmail, cue.key);
             if (kept) {
               fs.copyFileSync(kept.png, path.join(jobDir, name));
@@ -3185,7 +3197,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // they move like their neighbours (a RECALL stays a still: a memory).
         try {
           for (const [gi, gcue] of galleryNew) {
-            if (gcue.kind === "show" || kinds[gi] !== "image" || !images[gi]) continue;
+            if (gcue.kind === "show" || gcue.kind === "hold" || kinds[gi] !== "image" || !images[gi]) continue;
             galleryPut(
               clip.userEmail,
               { key: gcue.key, kind: gcue.kind === "ahead" ? "ahead" : "keep", direction: gcue.direction, clipId: clip.id, beat: gi },
@@ -3323,7 +3335,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           ...((b as { frame?: boolean }).frame === true ? { frame: true } : {}),
           ...((b as { song?: boolean }).song === true ? { song: true } : {}),
           ...((b as { who?: string[] }).who?.length ? { who: (b as { who?: string[] }).who } : {}),
-          ...(bcue ? { cue: { kind: bcue.kind, ...(bcue.kind !== "show" ? { key: bcue.key } : {}) } } : {}),
+          ...(bcue && bcue.kind !== "hold" ? { cue: { kind: bcue.kind, ...(bcue.kind !== "show" ? { key: bcue.key } : {}) } } : {}),
           ...(bcue?.kind === "recall" ? { fx: { grade: "memory" as const } } : {}),
           ...(bcue?.kind === "ahead" ? { fx: { grade: "ahead" as const } } : {}),
         };

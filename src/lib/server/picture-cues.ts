@@ -19,6 +19,10 @@
  *     is already there (the promise and its keeping are the same frame);
  *     otherwise paint it and keep it, so later episodes can RECALL it.
  *
+ *   ELI: [[HOLD]] [excited] She said YES!
+ *     A fireside line that stays on the picture already showing: the story
+ *     keeps the screen and only the voice comes from the lamp room.
+ *
  * The gallery is one folder of PNGs per owner. Keys are `<episode>/<slug>`.
  */
 import crypto from "node:crypto";
@@ -29,7 +33,8 @@ export type PictureCue =
   | { kind: "show"; direction: string }
   | { kind: "recall"; key: string; direction: string }
   | { kind: "ahead"; key: string; direction: string }
-  | { kind: "keep"; key: string; direction: string };
+  | { kind: "keep"; key: string; direction: string }
+  | { kind: "hold"; direction: "" };
 
 const SHOW_RE = /^\s*SHOW\s*:\s*([\s\S]+)$/;
 const KEYED_RE = /^\s*(RECALL|AHEAD|KEEP)\s+([A-Za-z0-9][A-Za-z0-9/_-]{2,63})\s*(?::\s*([\s\S]*))?$/;
@@ -47,6 +52,7 @@ export function normalizeKey(key: string): string {
 
 /** The cue a single direction body (the text between `[[` and `]]`) carries. */
 export function cueOfDirection(body: string): PictureCue | null {
+  if (/^\s*HOLD\s*$/.test(body)) return { kind: "hold", direction: "" };
   const show = SHOW_RE.exec(body);
   if (show) {
     const direction = show[1].trim();
