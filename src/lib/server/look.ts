@@ -31,7 +31,7 @@ export function filmLook(): FilmLook {
 }
 
 const L3D =
-  "Premium 3D computer-animated family feature film still — fully modelled and rendered 3D characters and sets, appealing rounded character design, soft subsurface-scattered skin, finely detailed hair and woven cloth, physically based materials, cinematic global illumination, gentle depth of field";
+  "Premium 3D computer-animated family feature film still — fully modelled and rendered 3D characters and sets, appealing rounded character design, soft subsurface-scattered skin, finely detailed hair and woven cloth, physically based materials, cinematic global illumination, gentle depth of field; every human character has warm, deeply sun-tanned olive-brown Middle-Eastern skin; an angel is a brightly glowing figure made wholly of white-gold light with no human skin tone anywhere on it";
 
 const RULES: [RegExp, string][] = [
   [
@@ -86,7 +86,7 @@ export async function sheetForLook(sheetPath: string, kind: "character" | "place
   const { editImage } = await import("./images");
   const prompt =
     kind === "character"
-      ? "Re-render this exact character reference sheet as a premium 3D computer-animated family feature film character model sheet: the very same character in every panel — the same face, age, skin tone, hair, beard, build, clothes and colours, the same views in the same layout on the same plain light background — now as a fully modelled and rendered 3D character with soft subsurface-scattered skin, finely detailed hair and woven cloth, appealing rounded design and soft studio lighting. A being or face made of light stays pure featureless light. Change nothing about who the character is or what they wear. Absolutely no text, letters or labels."
+      ? "Re-render this exact character reference sheet as a premium 3D computer-animated family feature film character model sheet: the very same character in every panel — the same face, age, skin tone, hair, beard, build, clothes and colours, the same views in the same layout on the same plain light background — now as a fully modelled and rendered 3D character with soft subsurface-scattered skin, finely detailed hair and woven cloth, appealing rounded design and soft studio lighting. A human character has warm, deeply sun-tanned olive-brown Middle-Eastern skin. An angel or being of light is made wholly of light instead: its face stays pure featureless light, and its hair, neck, hands and feet are pure glowing white-gold light too, with no human skin tone anywhere on it, and a strong bright radiance pours from the whole figure. Change nothing else about who the character is or what they wear. Absolutely no text, letters or labels."
       : "Re-render this exact place as a premium 3D computer-animated family feature film set: the very same place, layout, objects, colours, time of day and camera view, now fully modelled and rendered in 3D with physically based materials, cinematic global illumination and gentle depth of field. No people, no animals, nothing added or removed, absolutely no text or letters.";
   const out = await editImage(buf, prompt).catch(() => null);
   if (!out) return buf;
