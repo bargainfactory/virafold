@@ -2792,6 +2792,33 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               console.warn(`[cues] RECALL ${cue.key}: not in the gallery — painting from the line instead`);
             }
           }
+          // One lamp room for one conversation: a lip-synced fireside line
+          // that directly follows another fireside picture plays on that SAME
+          // painting — only the speaker changes. Painted afresh for every
+          // line, the room, the lamp and even the number of children changed
+          // from shot to shot (build 33 test). A lesson line (its own floating
+          // picture), a directed line and the sign-off keep their own image.
+          if (
+            dialogueBeats &&
+            i > 0 &&
+            (beats[i] as { frame?: boolean; lip?: LipLine }).frame === true &&
+            (beats[i] as { lip?: LipLine }).lip &&
+            (beats[i - 1] as { frame?: boolean }).frame === true &&
+            kinds[i - 1] === "image" &&
+            /\.png$/.test(images[i - 1] ?? "") &&
+            !directionOf(scene.text) &&
+            !/\bso,? little ones\b|the lesson|remember (this|that|it)|carry (this |it )?to bed|say (them|it) with me|follow (for|the next)/i.test(scene.text)
+          ) {
+            try {
+              fs.copyFileSync(path.join(jobDir, images[i - 1]), path.join(jobDir, name));
+              images.push(name);
+              kinds.push("image");
+              beatPrompts.push(beatPrompts[i - 1] ?? "");
+              continue;
+            } catch {
+              /* paint it instead */
+            }
+          }
           // Data/text scenes render locally (drawtext); anything that can't
           // becomes imagery, so one bad slide never kills the whole style.
           if (scene.kind !== "image" && scene.kind !== "broll") {

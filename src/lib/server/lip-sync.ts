@@ -105,8 +105,11 @@ export function lipWarp(
     const want = (pairs[k][1] - pairs[k - 1][1]) / (b - a);
     segments.push({ a, b, f: Math.min(2.5, Math.max(0.45, want)) });
   }
-  // After the last word the clip simply plays out.
-  if (srcDur - lastS > 0.05) segments.push({ a: lastS, b: srcDur, f: 1 });
+  // After the last word the clip plays on only briefly, then its last frame
+  // holds: left to run, the video model drifts off the painted face (build
+  // 33 test: Adam's skin and features changed four seconds after his line).
+  const end = Math.min(srcDur, lastS + 0.8);
+  if (end - lastS > 0.05) segments.push({ a: lastS, b: end, f: 1 });
   return segments.length ? { lead, segments } : null;
 }
 
@@ -176,7 +179,14 @@ export async function buildLipClip(opts: {
     const female = /\b(woman|girl|grandmother|mother|she|her|queen|maid|sister|wife|daughter)\b/i.test(
       `${line.speaker} ${line.desc}`
     );
-    const stock = line.voice && isXaiVoice(line.voice) ? line.voice : female ? "eve" : "kepler";
+    // The video model knows fewer voices than the speech model ("aurora" and
+    // "liora" are refused with a 400), and a refused voice is a lost clip.
+    const stock =
+      line.voice && isXaiVoice(line.voice) && !/^(aurora|liora)$/i.test(line.voice)
+        ? line.voice
+        : female
+          ? "eve"
+          : "kepler";
     const res = await generateSpeakClip({
       email: opts.email,
       startImagePath: path.join(jobDir, opts.stillName),
@@ -184,7 +194,10 @@ export async function buildLipClip(opts: {
       voiceId: stock,
       durationSec: Math.min(15, Math.ceil(line.say.length / 13 + 3)),
     });
-    if (!res) return null;
+    if (!res) {
+      console.warn(`[lip] beat ${idx} (${line.speaker}): no talking clip came back (voice ${stock}) - ordinary animation instead`);
+      return null;
+    }
     const raw = `lipraw${idx}.mp4`;
     fs.copyFileSync(res.file, path.join(jobDir, raw));
     const heardFile = `lipraw${idx}.mp3`;
