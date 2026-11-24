@@ -176,7 +176,7 @@ export async function buildLipClip(opts: {
     const { generateSpeakClip } = await import("./video-gen");
     const { isXaiVoice } = await import("./dialogue");
     const { transcribeMedia } = await import("./transcribe");
-    const female = /\b(woman|girl|grandmother|mother|she|her|queen|maid|sister|wife|daughter)\b/i.test(
+    const female = /\b(woman|girl|grandmother|mother|she|her|queen|maid|maiden|sister|wife|daughter|bride|lady|mary|eve|elizabeth|anna|sarah|ruth|naomi|hannah|esther|martha|miriam|rachel|rebekah|leah)\b/i.test(
       `${line.speaker} ${line.desc}`
     );
     // The video model knows fewer voices than the speech model ("aurora" and
