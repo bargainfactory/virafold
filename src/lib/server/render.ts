@@ -3338,6 +3338,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               !(beats[idx] as { song?: boolean }).song
                 ? " No one in the scene is talking: every mouth stays gently closed, no lip movement, no speech gestures."
                 : "";
+            // Build 34's first animated feature (S1E03): every picture directed
+            // "No people" came back with an invented woman walking in, because
+            // the performance prompt asks for "the character's feeling" and the
+            // model supplies a character. An empty picture gets a prompt about
+            // the place alone; every other story picture is told that nobody
+            // enters and nothing about anyone's covering or skin is redrawn
+            // (the same film had cloth wraps added and skin lightened).
+            const emptyPicture = dialogueBeats && /\bno people\b|\bno (one|person|figures?) (in|anywhere)\b/i.test(beatDir);
+            const keepGuard = dialogueBeats
+              ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear."
+              : "";
+            const emptyMotion =
+              "There are no people in this picture and none may appear. Only the place itself is alive: light shifting softly, leaves, grass, water, dust or flame moving gently. One camera move only: a slow, gentle push-in. Keep the exact same art style, lighting and framing. No person, figure, face, hand or silhouette appears at any point; no new objects, no text.";
             const lipLine = dialogueBeats ? (beats[idx] as { lip?: LipLine }).lip : undefined;
             const ordinary = () =>
               animateStill({
@@ -3348,10 +3361,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                     ? `A dramatic dolly zoom on ${subject}: the camera slowly pulls back while the lens zooms in, the background stretching and receding behind the unmoving subject — a feeling of awe and unease. One move only. Keep the exact art style, characters, lighting and framing; add no new elements, no text.`
                     : bloom
                       ? `The scene paints itself into existence: ${subject} — colors and forms blooming outward from the brightest point like living brushstrokes on wet paper, light spreading first and shapes emerging from the glow, one continuous flowering reveal across the whole shot. Keep the exact art style and final composition of the image; the camera holds nearly still; add no new elements, no text.`
-                      : styleDef
-                        ? styleDef.motionPrompt(subject)
-                        : `One camera move only: a slow, gentle drift across ${subject}, with soft natural ambient movement. Keep the scene's content, lighting and framing unchanged; add no new objects, no people, no text.`) +
-                  mouthGuard,
+                      : emptyPicture
+                        ? emptyMotion
+                        : styleDef
+                          ? styleDef.motionPrompt(subject)
+                          : `One camera move only: a slow, gentle drift across ${subject}, with soft natural ambient movement. Keep the scene's content, lighting and framing unchanged; add no new objects, no people, no text.`) +
+                  (emptyPicture ? "" : mouthGuard) +
+                  keepGuard,
                 durationSec: beats[idx].dur,
                 model: dolly || bloom || premiumRef ? ANIM_MODELS.premium : ANIM_MODELS.lite,
                 ...(premiumRef ? { refPaths: castRefs } : {}),

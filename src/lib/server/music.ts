@@ -1088,10 +1088,18 @@ async function elComposePlan(key: string, body: Record<string, unknown>): Promis
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(600_000),
     });
-    if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) return null;
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) {
+      // S1E03 (build 34) lost its whole composed score to one refused
+      // movement and nothing recorded why: say it.
+      const why = (await r.text().catch(() => "")).split(key).join("[key]").replace(/\s+/g, " ").slice(0, 400);
+      console.warn(`[score] composition refused (${r.status}): ${why}`);
+      return null;
+    }
     const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length <= 50_000) console.warn(`[score] composition came back too small (${buf.length} bytes)`);
     return buf.length > 50_000 ? buf : null;
-  } catch {
+  } catch (e) {
+    console.warn(`[score] composition failed: ${String(e instanceof Error ? e.message : e).slice(0, 200)}`);
     return null;
   }
 }
@@ -1151,7 +1159,7 @@ async function composeThrough(
         } catch { return null; }
         if (!key) return null;
       }
-      const buf = await elComposePlan(key, {
+      const composeBody = {
         model_id: "music_v1",
         respect_sections_durations: true,
         composition_plan: {
@@ -1165,8 +1173,17 @@ async function composeThrough(
             lines: [],
           })),
         },
-      });
-      if (!buf) return null;
+      };
+      // One more try before the whole score is given up for library cues.
+      let buf = await elComposePlan(key, composeBody);
+      if (!buf) {
+        await new Promise((z) => setTimeout(z, 20_000));
+        buf = await elComposePlan(key, composeBody);
+      }
+      if (!buf) {
+        console.warn(`[score] movement ${k} (${Math.round(start)}-${Math.round(end)} s) could not be composed - library cues score this film`);
+        return null;
+      }
       const raw = path.join(songsDir, `scored_${k}.src.mp3`);
       fs.writeFileSync(raw, buf);
       // Levelled where the library cues sit, padded or cut to its exact span.

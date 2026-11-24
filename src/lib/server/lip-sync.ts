@@ -145,7 +145,7 @@ export function lipPrompt(line: LipLine, scene: string, frame: boolean): string 
     ? " The only light is the small clay oil lamp, its flame flickering softly; no glass, no bulbs, nothing modern."
     : " Nothing modern anywhere.";
   return (
-    `Keep this exact hand-painted 2D storybook illustration: the same painted style, the same faces, clothes, place and light as the start image, nothing redrawn in 3D or made realistic, nobody added and nobody removed.${where} ` +
+    `Keep this exact hand-painted 2D storybook illustration: the same painted style, the same faces, clothes, place and light as the start image, nothing redrawn in 3D or made realistic, nobody added and nobody removed. Every garment, covering, hairstyle and skin tone stays exactly as painted from the first frame to the last: nothing is uncovered, nobody grows wings or anything new, and nobody touches or picks up anything they are not already holding.${where} ` +
     `One character speaks: ${who}. Everyone else in the picture only listens, mouths closed, and nobody else speaks. No voice comes from the sky or from any light. ` +
     `The speaker says, exactly, word for word, ${manner}: "${line.say}". ` +
     `Natural mouth movement matching the words, a living expression that fits the feeling, small natural head and body motion.${light} The camera holds still. No text on screen.`
