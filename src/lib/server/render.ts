@@ -2017,6 +2017,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         const say = stripEmotionTags(spokenOf(sg.line.text)).replace(/\s+/g, " ").trim();
         if (sg.dur < 2 || sg.dur > 12.5 || say.length < 12 || say.length > 170) return undefined;
         const prop = castProps.find((p) => p.charname && p.charname.trim().toLowerCase() === who.toLowerCase());
+        // S2E01 on build 34: a speaker whose face is light has no mouth, and
+        // the talking clip drew a human face on the angel; and a line spoken
+        // over a close-up of the LISTENER made the listener mouth the words.
+        // Lip-sync only a speaker with a face, in a picture that shows them.
+        if (/featureless|face (is )?(made )?of (pure )?light|face a .{0,24}glow/i.test(prop?.meta ?? "")) return undefined;
+        const dirHere = directionOf(sg.line.text).toLowerCase();
+        const core = who.toLowerCase().replace(/^the\s+/, "").replace(/s$/, "");
+        if (dirHere && !/^hold\b/.test(dirHere) && core && !dirHere.includes(core)) return undefined;
         const tags = [...spokenOf(sg.line.text).matchAll(/\[([a-z][a-z ]{2,24})\]/gi)].map((m) => m[1].toLowerCase());
         return { speaker: who, desc: prop?.meta ?? "", voice: voices.get(sg.line.speaker) ?? null, say, tags, file: sg.file };
       };
@@ -3353,7 +3361,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             // (the same film had cloth wraps added and skin lightened).
             const emptyPicture = dialogueBeats && /\bno people\b|\bno (one|person|figures?) (in|anywhere)\b/i.test(beatDir);
             const keepGuard = dialogueBeats
-              ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear."
+              ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear. A figure or face made of light stays pure featureless light: no eyes, nose, mouth or human features ever form in it."
               : "";
             const emptyMotion =
               "There are no people in this picture and none may appear. Only the place itself is alive: light shifting softly, leaves, grass, water, dust or flame moving gently. One camera move only: a slow, gentle push-in. Keep the exact same art style, lighting and framing. No person, figure, face, hand or silhouette appears at any point; no new objects, no text.";
