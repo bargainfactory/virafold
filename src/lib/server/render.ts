@@ -2026,8 +2026,17 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // the talking clip drew a human face on the angel; and a line spoken
         // over a close-up of the LISTENER made the listener mouth the words.
         // Lip-sync only a speaker with a face, in a picture that shows them.
-        if (/featureless|face (is )?(made )?of (pure )?light|face a .{0,24}glow/i.test(prop?.meta ?? "")) return undefined;
+        // Build 37 test: the angel is a STORY character, not a cast prop, so
+        // his description lives in the script's CAST line (and in the
+        // direction), and the check on the prop alone let him through.
         const dirHere = directionOf(sg.line.text).toLowerCase();
+        const castLine =
+          (clip.script ?? "").match(
+            new RegExp(`^#\\s*CAST\\s*[—–-]\\s*${who.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:(.*)$`, "im")
+          )?.[1] ?? "";
+        const faceOfLight =
+          /featureless|faces? (is |are )?(made )?of (pure )?light|head of light|figure of [a-z, -]{0,30}light|face a .{0,24}glow/i;
+        if (/\bangels?\b/i.test(who) || faceOfLight.test(`${prop?.meta ?? ""} ${castLine} ${dirHere}`)) return undefined;
         const core = who.toLowerCase().replace(/^the\s+/, "").replace(/s$/, "");
         if (dirHere && !/^hold\b/.test(dirHere) && core && !dirHere.includes(core)) return undefined;
         const tags = [...spokenOf(sg.line.text).matchAll(/\[([a-z][a-z ]{2,24})\]/gi)].map((m) => m[1].toLowerCase());
@@ -2959,7 +2968,20 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // direction names that form's key; otherwise the default.
                 const formed = present.map((c) => formFor(storyForms, c.name, dirLower));
                 beatCast = present.map((c, k) => `${c.name} — ${formed[k]?.design ?? c.design}`).join("; and ");
-                beatGlowNames = present.filter((_, k) => formed[k]?.glows).map((c) => c.name);
+                // A being of light (an angel, a face made of light) shines by
+                // design too: without this the inspector failed every picture
+                // of Gabriel as an unstaged glowing figure and had it repainted
+                // without his sheet (build 37 test: 5 of 12 frames).
+                beatGlowNames = present
+                  .filter(
+                    (c, k) =>
+                      formed[k]?.glows ||
+                      /\bangels?\b/i.test(c.name) ||
+                      /featureless|faces? (is |are )?(made )?of (pure )?light|figure of [a-z, -]{0,30}light/i.test(
+                        formed[k]?.design ?? c.design
+                      )
+                  )
+                  .map((c) => c.name);
                 beatWaistUp = formed.some((f) => f?.waistUp);
                 beatStaged = present.some((c) => isStagedOnly(c.name));
                 if (present.length === 1) {
@@ -2967,6 +2989,15 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   soloForm = formed[0] ? storyForms.indexOf(formed[0]) : -1;
                 }
               }
+              // Angels the direction stages without a cast entry (the host
+              // over the shepherds' field) shine by design as well — unless
+              // the direction keeps the angel out of the picture.
+              if (
+                !beatGlowNames.length &&
+                /\bangels?\b/i.test(dirText) &&
+                !/\bno angels?\b|angels? (is|are) (out of|not in) the (frame|picture)/i.test(dirText)
+              )
+                beatGlowNames = [/\bangels\b/i.test(dirText) ? "the angels" : "the angel"];
             }
           } else beatCast = cast ?? undefined;
           // Brand-safety + leak rails for story beats: divine presence is
