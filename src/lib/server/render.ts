@@ -3160,7 +3160,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               file: e.file,
               // Beats whose prompt forbids people (pre-human creation shots,
               // empty-world holds) get the extra no-figures check.
-              noPeople: /no people anywhere|do NOT add any person/i.test(beatPrompts[e.i] ?? ""),
+              // Only the writer's own words count. The phrase "do NOT add any
+              // person" is boilerplate in every story prompt without registered
+              // cast, and matching it held S2E01 (build 34) to the empty-world
+              // rule: 63 pictures of people were "failed" and repainted off-model.
+              noPeople:
+                /no people anywhere/i.test(beatPrompts[e.i] ?? "") ||
+                /\bno people\b/i.test(directionOf(scenes[e.i]?.text ?? "")),
               // Timeline guards like "EVE DOES NOT EXIST YET — no woman anywhere".
               noWoman: /no woman (?:anywhere|in existence)|does not exist yet/i.test(beatPrompts[e.i] ?? ""),
               // Lamp-room frames are a sealed set: only the storytelling trio.
