@@ -145,6 +145,11 @@ export async function inspectStills(
         `(k) MODESTY — FAIL any frame where a person, or a statue or carved figure, shows bare buttocks, genitals or groin; where a woman's or older girl's chest is uncovered, or covered only by strands of hair with skin showing between them; where the outline of an unclothed body shows through light, water, sheer cloth or gaps between leaves; or where two people are posed romantically or bathing together. These are FINE and must not be failed: a bare-chested man or boy; bare arms, shoulders, lower legs and feet; a loincloth or wrap at the waist; a baby or toddler in swaddling or a cloth; and a body hidden by long hair, leaves, water, a garment of light or the edge of the picture, as long as that cover is complete and solid. ` +
         `Minor imperfections PASS. ${QA_SCHEMA_HINT}`,
     });
+    // A 3D film is judged as a 3D film (look.ts), not failed for being one.
+    {
+      const { applyLook } = await import("./look");
+      for (const c of content) if (c.type === "text" && typeof c.text === "string") c.text = applyLook(c.text);
+    }
     try {
       const resp = await fetch("https://api.x.ai/v1/chat/completions", {
         method: "POST",

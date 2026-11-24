@@ -115,6 +115,7 @@ export async function animateStill(opts: {
 }): Promise<{ file: string; billedSeconds: number } | null> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key) return null;
+  opts = { ...opts, motion: (await import("./look")).applyLook(opts.motion) };
   const dur = Math.min(15, Math.max(1, Math.ceil(opts.durationSec)));
 
   let png: Buffer;
@@ -281,6 +282,7 @@ export async function generateSpeakClip(opts: {
 }): Promise<{ file: string; billedSeconds: number } | null> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key) return null;
+  opts = { ...opts, prompt: (await import("./look")).applyLook(opts.prompt) };
   const dur = Math.min(15, Math.max(4, Math.ceil(opts.durationSec)));
   let png: Buffer;
   try {

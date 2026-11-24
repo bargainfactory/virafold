@@ -1710,6 +1710,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   // Multi-voice path: speaker-tagged scripts synthesize per line, each
   // speaker in their own voice, stitched with natural gaps. Caption timing
   // actually improves here — every line's duration is measured, not guessed.
+  // The film's look (2D storybook by default; `# LOOK — 3D` in the script).
+  {
+    const { setFilmLook, parseLook } = await import("./look");
+    setFilmLook(parseLook(clip.script));
+  }
   const dialogue = parseScreenplay(clip.script);
   let voiceFile = "voice.mp3";
   let duration: number;
@@ -2464,6 +2469,20 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               jobDir
             );
             if (rc.code === 0) castSheetPng = fs.readFileSync(path.join(jobDir, "castsheet.png"));
+            // A 3D film (look.ts): the lamp-room trio's sheet is re-rendered
+            // in 3D ONCE, so every fireside picture copies the same 3D cast
+            // instead of each picture restyling the 2D portraits its own way.
+            if (castSheetPng && (await import("./look")).filmLook() === "3d") {
+              const { editImage } = await import("./images");
+              const sheet3d = await editImage(
+                castSheetPng,
+                "Re-render this exact character line-up as premium 3D computer-animated family feature film character models: the very same characters side by side in the same order and layout — the same faces, ages, skin tones, hair, clothes and colours, and the same small lamb — now fully modelled and rendered in 3D with soft subsurface-scattered skin, finely detailed hair, wool and woven cloth, appealing rounded design and soft studio lighting. Nobody added, nobody removed, nothing about anyone changed. Absolutely no text, letters or labels."
+              ).catch(() => null);
+              if (sheet3d) {
+                castSheetPng = sheet3d;
+                fs.writeFileSync(path.join(jobDir, "castsheet.png"), sheet3d);
+              }
+            }
           } catch {
             /* no sheet — frame beats fall back to text-described cast */
           }
@@ -2568,7 +2587,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             if (hit) {
               // The registered look is authoritative — design and pixels both.
               storyCast[c].design = hit.design;
-              const buf = fs.readFileSync(hit.sheetPath!);
+              const buf = await (await import("./look")).sheetForLook(hit.sheetPath!, "character");
               story360.push(buf);
               fs.writeFileSync(path.join(jobDir, `story360_${c}.png`), buf);
               continue;
@@ -2583,7 +2602,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const regPath = path.join(regDir, `${slug}-${eraOf(age)}-${Math.random().toString(36).slice(2, 8)}.png`);
               try {
                 fs.writeFileSync(regPath, sheet);
-                upsertStoryCharacter(clip.userEmail, {
+                if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                   charname: key,
                   era: eraOf(age),
                   design: storyCast[c].design,
@@ -2642,7 +2661,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // both, exactly like a registered character: a script cannot
                 // drift a locked look. Changing one is done in the registry.
                 design = hit.design;
-                sheet = fs.readFileSync(hit.sheetPath!);
+                sheet = await (await import("./look")).sheetForLook(hit.sheetPath!, "character");
                 if (hit.design.trim() !== f.design.trim()) {
                   console.warn(
                     `[forms] ${clip.id}: ${key} — the script's wording differs from the registered form; the registered one is used`
@@ -2663,7 +2682,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   const regPath = path.join(regDir, `form-${slug}-${Math.random().toString(36).slice(2, 8)}.png`);
                   try {
                     fs.writeFileSync(regPath, sheet);
-                    upsertStoryCharacter(clip.userEmail, {
+                    if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                       charname: key,
                       era: -1,
                       design: f.design,
@@ -2712,7 +2731,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 const key = `PLACE:${p.name.toUpperCase()}`;
                 const hit = registry.find((r) => r.charname === key && r.sheetPath && fs.existsSync(r.sheetPath));
                 if (hit) {
-                  placePlates.push(fs.readFileSync(hit.sheetPath!));
+                  placePlates.push(await (await import("./look")).sheetForLook(hit.sheetPath!, "place"));
                   continue;
                 }
                 const plate = await generateBackground(
@@ -2724,7 +2743,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   const regPath = path.join(regDir, `place-${slug}-${Math.random().toString(36).slice(2, 8)}.png`);
                   try {
                     fs.writeFileSync(regPath, plate);
-                    upsertStoryCharacter(clip.userEmail, {
+                    if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                       charname: key,
                       era: -1,
                       design: p.desc,

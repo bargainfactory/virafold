@@ -58,7 +58,8 @@ export async function describeImage(image: Buffer, instruction: string): Promise
  * a one-time token URL the API can fetch, then removed. Null on any failure —
  * callers fall back to fresh generation.
  */
-export async function editImage(image: Buffer, prompt: string): Promise<Buffer | null> {
+export async function editImage(image: Buffer, rawPrompt: string): Promise<Buffer | null> {
+  const prompt = (await import("./look")).applyLook(rawPrompt);
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (!xaiKey) return null;
   const { FRAMES_DIR } = await import("./video-gen");
@@ -101,9 +102,10 @@ export async function editImage(image: Buffer, prompt: string): Promise<Buffer |
  * ten re-rolls of the same one won't.
  */
 export async function generateBackground(
-  prompt: string,
+  rawPrompt: string,
   forceProvider?: "openai"
 ): Promise<Buffer | null> {
+  const prompt = (await import("./look")).applyLook(rawPrompt);
   const xaiKey = forceProvider === "openai" ? null : resolveField("llm", "xaiApiKey");
   if (xaiKey) {
     try {
