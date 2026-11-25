@@ -12,6 +12,7 @@ import FinalCta from "@/components/final-cta";
 import BlogPreview from "@/components/blog-preview";
 import Footer from "@/components/footer";
 import MotionProvider from "@/components/motion-provider";
+import ScrollFilm from "@/components/scroll-film";
 
 /** Visible seam between major beats — the old 2% luminance alternation read
  *  as one continuous black scroll. */
@@ -67,6 +68,7 @@ export default function LandingContent() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <ScrollFilm />
       <Navbar />
       {/* Narrative order: promise + proof visual → how → try it → wow moment →
           what's inside → why trust it → capabilities → price → read more →
