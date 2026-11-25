@@ -2032,11 +2032,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         const dirHere = directionOf(sg.line.text).toLowerCase();
         const castLine =
           (clip.script ?? "").match(
-            new RegExp(`^#\\s*CAST\\s*[—–-]\\s*${who.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:(.*)$`, "im")
+            new RegExp(`^#\\s*(?:CAST|GROUP)\\s*[—–-]\\s*${who.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:(.*)$`, "im")
           )?.[1] ?? "";
+        // S2E01 on build 38: THE HEAVENLY HOST (a # GROUP, and its direction
+        // said "made wholly of glowing … light") was lip-synced.
         const faceOfLight =
-          /featureless|faces? (is |are )?(made )?of (pure )?light|head of light|figure of [a-z, -]{0,30}light|face a .{0,24}glow/i;
-        if (/\bangels?\b/i.test(who) || faceOfLight.test(`${prop?.meta ?? ""} ${castLine} ${dirHere}`)) return undefined;
+          /featureless|faces? (is |are )?(made )?of (pure )?light|head of light|figures? of [a-z, -]{0,30}light|made (wholly |entirely )?of [a-z, -]{0,30}light|face a .{0,24}glow/i;
+        if (/\bangels?\b|heavenly host|seraph|cherub/i.test(who) || faceOfLight.test(`${prop?.meta ?? ""} ${castLine} ${dirHere}`))
+          return undefined;
         const core = who.toLowerCase().replace(/^the\s+/, "").replace(/s$/, "");
         if (dirHere && !/^hold\b/.test(dirHere) && core && !dirHere.includes(core)) return undefined;
         const tags = [...spokenOf(sg.line.text).matchAll(/\[([a-z][a-z ]{2,24})\]/gi)].map((m) => m[1].toLowerCase());
@@ -2976,8 +2979,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   .filter(
                     (c, k) =>
                       formed[k]?.glows ||
-                      /\bangels?\b/i.test(c.name) ||
-                      /featureless|faces? (is |are )?(made )?of (pure )?light|figure of [a-z, -]{0,30}light/i.test(
+                      /\bangels?\b|heavenly host/i.test(c.name) ||
+                      /featureless|faces? (is |are )?(made )?of (pure )?light|figures? of [a-z, -]{0,30}light|made (wholly |entirely )?of [a-z, -]{0,30}light/i.test(
                         formed[k]?.design ?? c.design
                       )
                   )
@@ -2994,10 +2997,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               // the direction keeps the angel out of the picture.
               if (
                 !beatGlowNames.length &&
-                /\bangels?\b/i.test(dirText) &&
+                /\bangels?\b|heavenly host/i.test(dirText) &&
                 !/\bno angels?\b|angels? (is|are) (out of|not in) the (frame|picture)/i.test(dirText)
               )
-                beatGlowNames = [/\bangels\b/i.test(dirText) ? "the angels" : "the angel"];
+                beatGlowNames = [
+                  /\bangels\b|heavenly host|every angel|multitude|rank (upon|behind) rank/i.test(dirText) ? "the angels of the heavenly host" : "the angel",
+                ];
             }
           } else beatCast = cast ?? undefined;
           // Brand-safety + leak rails for story beats: divine presence is

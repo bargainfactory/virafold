@@ -136,8 +136,12 @@ export async function inspectStills(
         // is told WHO shines, so a further figure of light still fails — and
         // that the exception is about the glow only, never about rule (k).
         glowOk
-          .map(
-            (g) =>
+          .map((g) =>
+            // A host of angels is a multitude by design: "those 1" failed
+            // every picture of the heavenly host (S2E01, build 38).
+            g.names.some((n) => /\b(angels|heavenly host|host of|multitude|choir)\b/i.test(n))
+              ? `(j2) frame ${g.i}: ${g.names.join(" and ")} — a multitude of glowing figures of light is staged here by design, so many radiant angel figures are CORRECT and never a reason to fail. Every other rule, (k) included, still applies to this frame. `
+              :
               `(j2) frame ${g.i}: ${g.names.join(" and ")} ${g.names.length > 1 ? "shine" : "shines"} by design — a soft glow on and around ${g.names.length > 1 ? "them" : "that one character"} is CORRECT and never a reason to fail; but FAIL the frame if any OTHER glowing, radiant or translucent humanoid figure appears besides ${g.names.length > 1 ? `those ${g.names.length}` : "that one"}. Every other rule, (k) included, still applies to this frame. `
           )
           .join("") +
