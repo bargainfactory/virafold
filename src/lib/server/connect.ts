@@ -708,6 +708,10 @@ export function lamplightYtTitle(title: string): string {
   const m = /^\s*the lamp\s*(?:&|and)\s*the thread\s*[—–-]\s*(?:S\d+\s*E\d+\s*[:.—–-]\s*)?(.+?)\s*$/i.exec(title);
   if (!m || m[1].includes("|")) return title;
   const out = `${m[1]} | Bible Stories for Kids`;
+  // The series name goes last, where the channels this genre is led by put
+  // theirs: the story sells the click, the series name builds recognition.
+  const withSeries = `${out} | The Lamp & The Thread`;
+  if (withSeries.length <= 100) return withSeries;
   return out.length <= 100 ? out : title;
 }
 
