@@ -78,7 +78,7 @@ thing you write: `NARRATOR: [[THE GALILEE SHORE: <who, exactly, doing what, the 
 - Period lock (first-century Judea and Galilee): flat roofs, plastered stone, wooden shutters, clay oil lamps,
   scrolls, woven mats, sandals, cloaks. Never tiled roofs, chimneys, glass or paned windows, glass lanterns,
   candlesticks, bound books, forks, chairs with backs at meals (people RECLINE at low tables), European crowns,
-  halos as gold discs, wings on anyone but angels, potatoes/maize/tomatoes, valve trumpets.
+  solid gold-disc halos (a halo is a thin soft ring of golden light behind the head, and only on Jesus, His mother Mary and Joseph — owner 2026-11-25), wings on anyone but angels, potatoes/maize/tomatoes, valve trumpets.
 - People are visibly Middle-Eastern Jews of the period: warm tan to deep brown skin, dark hair, period dress. No
   blond or blue-eyed Jesus or disciples.
 
