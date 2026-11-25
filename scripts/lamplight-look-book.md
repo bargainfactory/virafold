@@ -1,0 +1,93 @@
+# The Lamp & The Thread — look book
+
+The owner's rulings on how the series looks and sounds, in one place. Scripts, painters, editors and
+reviewers follow this. When the owner rules on something new, it is added here with the date, and the
+older line it replaces is removed. If a script and this book disagree, the book wins and the script is fixed.
+
+Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
+
+## Never, in any episode
+
+- God the Father is never drawn as a figure: light, sky, the golden thread and a voice only.
+  One approved exception: S1E03 scenes 22–23, the LORD walking in the garden as a tall figure of living
+  light with a featureless head — no face, hair or skin.
+- Nothing immodest. Adam and Eve before the Fall are hidden by leaves and tall grass, never a cloth or
+  towel; after it, leaves, then the garments God makes.
+- No lettering in any picture.
+- No invented companions or mascots. No person in a picture whose direction does not put them there.
+- Nothing later than the period: no tiled roofs, chimneys, glass windows, metal or glass lanterns, bound
+  books, chairs at meals, European dress, valve trumpets, New-World crops.
+- Faithful to scripture: every number the words state, who was present, and the spoken words of God and
+  of Jesus exactly as the passage gives them.
+
+## People
+
+- Everyone in the story is a Middle-Eastern person of the period. In the 3D films the human characters
+  are deeply sun-tanned, warm olive-brown (owner, 2026-11-24).
+- **Mary, mother of Jesus:** her skin tone in the S2E01 scene where she speaks with Gabriel is the
+  reference — the owner called it "perfect" (2026-11-25). Every other picture of her matches it. White
+  linen veil edged in blue, soft blue and white linen; one outfit per era. Ages: about 16 (S2E01),
+  about 28 (S2E02 older form), about 45 (S2E06, E14, E17).
+- **Joseph of Nazareth:** sturdy carpenter of about 25, dark curly hair, short dark beard, brown work
+  tunic with rope belt, grey-brown travel cloak.
+- **Jesus:** the registered design — a man of about 33, deep warm tan, long dark wavy hair and beard,
+  simple cream robes, calm kind face. Newborn in S2E01 (swaddled, only the face showing), a boy of 12 in
+  S2E02. No wounds are ever drawn.
+- **Adam and Eve:** deep dark brown skin (sheets re-made 2026-11-24).
+- **Eli:** eager and enthusiastic, never angry, scolding or accusing. **Naomi:** gentle, never stern.
+  Exact looks of Eli, Pip and Naomi are their registered sheets; one of each per picture, never doubled.
+- **The Magi:** three, each wearing a simple golden crown in every picture, also when they bow. They
+  find the Child at a house; they stand at the manger only in the one gathered homage picture.
+- **The serpent (S1E03):** has legs before the curse, goes on its belly after; one size throughout.
+
+## Halos (owner, 2026-11-25)
+
+- Jesus, His mother Mary and Joseph have a halo in every picture: a thin soft ring of golden light just
+  behind the head, the same design throughout a film, the baby's smaller. It is light — never a solid
+  gold disc, a plate or a hat — and never covers face or hair.
+- Nobody else has one.
+- Open with the owner: whether Jesus keeps it on the road to Emmaus (S2E16), where His friends do not
+  know Him; whether Season 1 pictures of the promised Son carry it (S1E03's lamp vision does).
+
+## Angels (owner, 2026-11-24)
+
+- Wholly made of light: face, hair, neck, hands and feet. No human skin tone anywhere. The face is a
+  featureless glow. A strong radiance pours from the whole figure.
+- An angel keeps one place in a room; the camera moves, the angel does not jump about.
+- Angels are never lip-synced (they have no mouth). Their voice carries the "divine" treatment: a
+  shimmer double and hall echo, added after render with `/root/angelvoice.mjs`. God's deep voice effect
+  is not reused for angels.
+
+## The lamp room and the lamp
+
+- The Bible story holds the screen. The lamp room is seen for under 10 seconds at the start and again
+  only in the playful closing gathering. Mid-film, Eli, Pip and Naomi are voices over story pictures.
+- It is the same room and the same clay oil lamp every time.
+- **Flashbacks live inside the lamp (owner, 2026-11-25):** a look back to an earlier episode stays on a
+  close view of the clay lamp, and the earlier picture appears inside the flame's glow as a soft-edged
+  vision. Never full screen. The earlier picture is the real frame from that episode, not a redrawing.
+- **The promise in the lamp (owner, 2026-11-25):** in S1E03 the Son crushing the serpent's head is
+  carried inside the lamp the same way — heel on the serpent's head, serpent still, no blood or struggle.
+- Open with the owner: whether look-ahead pictures (to later episodes) also go inside the lamp.
+
+## Film look
+
+- Season 1: painted 2D storybook. One look per film; a single frame in another style is a fault.
+- S2E01: the 3D look (`# LOOK — 3D` in the script header). Other episodes are 2D unless the owner says
+  otherwise. Prompts describe the look and never name a studio.
+
+## Sound and music
+
+- Voices: Eli and Naomi use the ElevenLabs voices the owner chose. No cast line on a fallback voice.
+- Melodies (owner, 2026-11-25): well-known public-domain hymn and carol tunes are placed at the story
+  moments they belong to, played by a wordless choir with harp (`scripts/season2/tools/melodies/`).
+  While a melody plays it leads the music; the score comes down under it; spoken words stay on top.
+  S2E01: Silent Night at the birth, the Gloria refrain when the angels sing, We Three Kings on the Magi's
+  road, O Come All Ye Faithful at the homage. Only tunes whose melody is out of copyright.
+- Captions are the script's words, not a recogniser's guess.
+
+## Titles and thumbnails
+
+- YouTube title: `<story> | Bible Stories for Kids | The Lamp & The Thread`.
+- Thumbnail: 2–3 words with the hero's name largest (yellow rounded bold lettering, thick dark outline),
+  one character close-up on the right, small series badge top-left, bottom-right kept clear.
