@@ -4,7 +4,7 @@ The owner's rulings on how the series looks and sounds, in one place. Scripts, p
 reviewers follow this. When the owner rules on something new, it is added here with the date, and the
 older line it replaces is removed. If a script and this book disagree, the book wins and the script is fixed.
 
-Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
+Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
 
 ## Never, in any episode
 
@@ -45,8 +45,13 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 - **The birth (S2E01):** light filling the manger; kept as rendered (owner, 2026-11-25).
 - **The serpent (S1E03):** has legs before the curse, goes on its belly after; one size throughout.
 - **The cherubim (S1E03, owner 2026-11-25):** beings of light like every other angel, not bronze or
-  statue-like guardians. With them ONE great flaming sword, turning every way by itself, guarding the
-  way to the tree of life (Genesis 3:24). Nobody holds it.
+  statue-like guardians. With them ONE great flaming sword with a handle, turning every way by itself
+  close to the tree of life; nobody holds it (owner, 2026-11-26). It is unmistakably a sword — pommel,
+  grip and crossguard, the blade wrapped in fire — and the tree of life stands near and large right
+  behind it, not far off on the horizon (Genesis 3:24).
+- **The LORD's hands (S1E03, owner 2026-11-26):** where a direction stages Him, His hands are light —
+  the same white-gold light as the rest of His figure; no skin tone, no fingernails, no flesh detail,
+  in the still and in every frame of the moving picture.
 - **What Adam and Eve wore (S1E03, owner 2026-11-25):** two coverings, as Genesis names them — the fig
   leaves they sewed, then the garments of skin God made. Light is not counted as a covering.
 - **Jesus is not drawn standing in Eden.** A picture of the promised Son belongs inside the lamp
@@ -80,8 +85,11 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
   vision. Never full screen. The earlier picture is the real frame from that episode, not a redrawing.
 - **The promise in the lamp (owner, 2026-11-25):** in S1E03 the Son crushing the serpent's head is
   carried inside the lamp the same way — He is barefoot, His heel on the serpent's head, and the wound
-  on His foot is shown as a small clear mark (owner, 2026-11-26); serpent still, no flowing blood, no
-  struggle. This is the one picture in which a wound is drawn.
+  on His foot is shown as a clear mark that reads at a glance (owner, 2026-11-26). The Son and His
+  wounded bare foot are clearly bigger than the serpent: the serpent is small under His foot, its head
+  no bigger than the foot, and its face shows it feels the hurt — eyes squeezed shut, mouth open in a
+  grimace; no fangs, no blood on it, nothing frightening (owner, 2026-11-26). No flowing blood
+  anywhere. This is the one picture in which a wound is drawn.
 - Look-ahead pictures (to later episodes) play full screen (owner, 2026-11-26).
 - **Lighting the lamp (owner, 2026-11-26):** at the opening call "Who lights the lamp?" one of Eli, Pip
   or Naomi is SEEN lighting the clay lamp — a small flame on a twig touched to the wick, the lamp
