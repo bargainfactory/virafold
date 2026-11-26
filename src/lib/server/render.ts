@@ -3366,6 +3366,20 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           let bloomsUsed = 0;
           for (let i = 0; i < scenes.length && tasks.length < maxJobs; i++) {
             if (kinds[i] !== "image") continue;
+            // S1E03 re-render (2026-11-26): with every guard in the prompt the
+            // animator still invented action in a dozen shots — a kiss, bared
+            // skin, blood, a flame on an empty stone. Two kinds of picture are
+            // never worth that risk and keep the eased still instead (free, and
+            // it cannot redraw anything): pictures directed with no people, and
+            // pictures of Adam and Eve in their bare forms. A speaking beat still
+            // gets its lip clip (chest-up framing, a different prompt).
+            if (dialogueBeats) {
+              const dir0 = directionOf(scenes[i].text);
+              const stillOnly =
+                /no people|no (one|person|figures?) (in|anywhere)/i.test(dir0) ||
+                /(unfallen|fig-leaf)/i.test(dir0);
+              if (stillOnly && !(beats[i] as { lip?: LipLine }).lip) continue;
+            }
             const want = Math.min(15, Math.max(1, Math.ceil(beats[i].dur)));
             if (want > left) continue;
             left -= want;
@@ -3436,7 +3450,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                           ? styleDef.motionPrompt(subject)
                           : `One camera move only: a slow, gentle drift across ${subject}, with soft natural ambient movement. Keep the scene's content, lighting and framing unchanged; add no new objects, no people, no text.`) +
                   (emptyPicture ? "" : mouthGuard) +
-                  keepGuard,
+                  keepGuard +
+                  (premiumRef
+                    ? " The reference images only show what the characters look like: never show a reference sheet, a white page or a line-up of figures at any moment, including the final second."
+                    : ""),
                 durationSec: beats[idx].dur,
                 model: dolly || bloom || premiumRef ? ANIM_MODELS.premium : ANIM_MODELS.lite,
                 ...(premiumRef ? { refPaths: castRefs } : {}),
