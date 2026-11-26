@@ -9,8 +9,9 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 ## Never, in any episode
 
 - God the Father is never drawn as a figure: light, sky, the golden thread and a voice only.
-  One approved exception: S1E03 scenes 22–23, the LORD walking in the garden as a tall figure of living
-  light with a featureless head — no face, hair or skin.
+  One approved exception (owner, 2026-11-25): in S1E03, wherever the script's own direction stages Him,
+  the LORD appears as a tall figure of living light with a featureless head — no face, hair or skin.
+  Never where the direction does not stage Him, and in no other episode.
 - Nothing immodest. Adam and Eve before the Fall are hidden by leaves and tall grass, never a cloth or
   towel; after it, leaves, then the garments God makes.
 - No lettering in any picture.
@@ -36,9 +37,20 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 - **Adam and Eve:** deep dark brown skin (sheets re-made 2026-11-24).
 - **Eli:** eager and enthusiastic, never angry, scolding or accusing. **Naomi:** gentle, never stern.
   Exact looks of Eli, Pip and Naomi are their registered sheets; one of each per picture, never doubled.
-- **The Magi:** three, each wearing a simple golden crown in every picture, also when they bow. They
-  find the Child at a house; they stand at the manger only in the one gathered homage picture.
+- **The Magi:** three, each wearing a simple golden crown in every picture, also when they bow. The
+  narration may call them kings. In S2E01 they are shown at the manger through the whole counting
+  sequence and in the opening picture (owner, 2026-11-25).
+- **The guiding star** is always ahead of the Magi — in the direction they ride, look and point — never
+  behind them (owner, 2026-11-25).
+- **The birth (S2E01):** light filling the manger; kept as rendered (owner, 2026-11-25).
 - **The serpent (S1E03):** has legs before the curse, goes on its belly after; one size throughout.
+- **The cherubim (S1E03, owner 2026-11-25):** beings of light like every other angel, not bronze or
+  statue-like guardians. With them ONE great flaming sword, turning every way by itself, guarding the
+  way to the tree of life (Genesis 3:24). Nobody holds it.
+- **What Adam and Eve wore (S1E03, owner 2026-11-25):** two coverings, as Genesis names them — the fig
+  leaves they sewed, then the garments of skin God made. Light is not counted as a covering.
+- **Jesus is not drawn standing in Eden.** A picture of the promised Son belongs inside the lamp
+  (owner, 2026-11-25).
 
 ## Halos (owner, 2026-11-25)
 
@@ -73,7 +85,8 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 ## Film look
 
 - Season 1: painted 2D storybook. One look per film; a single frame in another style is a fault.
-- S2E01: the 3D look (`# LOOK — 3D` in the script header). Other episodes are 2D unless the owner says
+- S2E01: the 3D look (`# LOOK — 3D` in the script header). No colour grade is applied in mastering;
+  the owner approved the colours as painted (2026-11-25). Other episodes are 2D unless the owner says
   otherwise. Prompts describe the look and never name a studio.
 
 ## Sound and music
@@ -91,3 +104,6 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 - YouTube title: `<story> | Bible Stories for Kids | The Lamp & The Thread`.
 - Thumbnail: 2–3 words with the hero's name largest (yellow rounded bold lettering, thick dark outline),
   one character close-up on the right, small series badge top-left, bottom-right kept clear.
+- S2E01 (owner, 2026-11-25): white lettering with a red outline over the whole nativity gathered —
+  the Child with His halo in the manger, Mary, Joseph, the animals, shepherds, angels, the star and the
+  crowned Magi ("D - the whole nativity gathered (white and red).jpg").
