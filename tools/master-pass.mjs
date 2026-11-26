@@ -247,17 +247,21 @@ if (stills.length) {
 const vids = files.filter((f) => f.endsWith(".mp4"));
 for (let i = 0; i < vids.length; i++) {
   const f = vids[i];
+  { const upP = path.join(OUTD, `up_${f}`); if (fs.existsSync(upP) && fs.statSync(upP).mtimeMs > fs.statSync(path.join(IN, f)).mtimeMs + 1000 && fs.statSync(path.join(IN, f)).ctimeMs < fs.statSync(upP).mtimeMs) { console.log(`   video ${i + 1}/${vids.length} (${f}) unchanged - reused`); continue; } }
+  const srcW = Number(sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width", "-of", "csv=p=0", path.join(IN, f)]).trim().split(",")[0]);
+  if (srcW >= 1920) { fs.copyFileSync(path.join(IN, f), path.join(OUTD, `up_${f}`)); console.log(`   video ${i + 1}/${vids.length} (${f}) already ${srcW} wide - kept as is`); continue; }
   const fdir = path.join(WORK, "frames");
   const udir = path.join(WORK, "uframes");
   fs.rmSync(fdir, { recursive: true, force: true });
   fs.rmSync(udir, { recursive: true, force: true });
   fs.mkdirSync(fdir, { recursive: true });
   fs.mkdirSync(udir, { recursive: true });
-  sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(IN, f), path.join(fdir, "f%05d.png")]);
+  sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(IN, f), "-fps_mode", "passthrough", path.join(fdir, "f%05d.png")]);
   sh(ESRGAN, ["-i", fdir, "-o", udir, "-n", "realesr-animevideov3", "-s", "2", "-g", "1", "-j", "4:4:4"]);
-  sh("ffmpeg", ["-y", "-v", "error", "-framerate", "30", "-i", path.join(udir, "f%05d.png"),
+  const srcRate = sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", path.join(IN, f)]).trim().split(",")[0].trim() || "30";
+  sh("ffmpeg", ["-y", "-v", "error", "-framerate", srcRate, "-i", path.join(udir, "f%05d.png"),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-an", path.join(OUTD, `up_${f}`)]);
-  console.log(`   video ${i + 1}/${vids.length} (${f})`);
+  console.log(`   video ${i + 1}/${vids.length} (${f}) @${srcRate}`);
 }
 console.log(`   GPU time ${(Date.now() - t0) / 60000 | 0} min`);
 
@@ -329,6 +333,11 @@ const vcodec = NVENC
   ? ["-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p"]
   : ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p"];
 
+const GRADES = { warm: "eq=gamma_r=1.05:gamma_b=0.94:saturation=1.12", cool: "eq=gamma_b=1.06:gamma_r=0.95:saturation=0.95", night: "eq=brightness=-0.07:saturation=0.72,colorbalance=bs=0.12:bm=0.06", golden: "colorbalance=rs=0.10:rm=0.05:bs=-0.08,eq=saturation=1.1", dream: "gblur=sigma=1.2,eq=brightness=0.04:saturation=1.08", memory: "colorbalance=rs=0.10:rm=0.07:bs=-0.09,eq=saturation=0.88:brightness=0.03", ahead: "colorbalance=bs=0.09:bm=0.05:rh=0.03,eq=saturation=0.9:brightness=0.04" };
+// Per-scene grade from the plan (b.fx.grade). Pass --no-grade for films whose colours were approved as painted (S2E01).
+const NO_GRADE = process.argv.includes("--no-grade");
+const gradeOf = (b) => (!NO_GRADE && b.fx?.grade && GRADES[b.fx.grade] ? GRADES[b.fx.grade] + "," : "");
+const srcRateOf = (f) => { try { return sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", path.join(IN, f)]).trim().split(",")[0].trim() || "30"; } catch { return "30"; } };
 const t1 = Date.now();
 const jobs = [];
 let done = 0, failed = 0;
@@ -341,15 +350,15 @@ for (const b of plan.beats) {
   const assPart = `ass=seg_${b.i}.ass:fontsdir=fonts`;
   let args;
   if (up.endsWith(".mp4")) {
-    const fc = `[0:v]scale=${W}:${Hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${Hh},fps=30,${fades(dur)},setsar=1,${assPart}[v]`;
-    args = ["-y", "-stream_loop", "-1", "-t", (dur + 0.5).toFixed(2), "-i", up, "-filter_complex", fc, "-map", "[v]",
+    const fc = `[0:v]scale=${W}:${Hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${Hh},fps=30,${gradeOf(b)}${fades(dur)},setsar=1,${assPart}[v]`;
+    args = ["-y", "-stream_loop", "-1", "-r", srcRateOf(b.file), "-t", (dur + 0.5).toFixed(2), "-i", up, "-filter_complex", fc, "-map", "[v]",
       "-frames:v", String(frames), ...vcodec, "-an", `seg_${b.i}.mp4`];
   } else {
     // Supersampled Ken Burns, same recipe as the server encoder.
-    const zoom = b.i % 2 === 0
-      ? `zoompan=z='min(zoom+0.0012,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${Hh}:fps=30`
-      : `zoompan=z='if(eq(on,1),1.12,max(zoom-0.0012,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${Hh}:fps=30`;
-    const fc = `[0:v]scale=${W * 2}:${Hh * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${Hh * 2},${zoom},vignette=PI/5,${fades(dur)},setsar=1,${assPart}[v]`;
+    const hold = Math.min(15, Math.floor(frames / 4)), span = Math.max(1, frames - 1 - hold);
+    const PP = `min(1,max(0,(on-${hold})/${span}))`, EE = `(${PP}*${PP}*(3-2*${PP}))`;
+    const zoom = `zoompan=z='1+0.060*${EE}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${Hh}:fps=30`;
+    const fc = `[0:v]scale=${W * 2}:${Hh * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${Hh * 2},${zoom},vignette=PI/5,${gradeOf(b)}${fades(dur)},setsar=1,${assPart}[v]`;
     args = ["-y", "-i", up, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames),
       ...vcodec, "-an", `seg_${b.i}.mp4`];
   }
@@ -392,11 +401,12 @@ const fc2 =
   `[1:a]volume=${mix.voice.toFixed(2)},adelay=${Math.round((plan.lead ?? 0) * 1000)}:all=1,apad[vo];[vo]asplit=2[voA][voB];` +
   `[3:a]volume=${mix.music.toFixed(2)},apad[mu];[mu][voA]sidechaincompress=threshold=0.02:ratio=${mix.duck.toFixed(1)}:attack=80:release=900[md];` +
   `[2:a]volume=0.03[bed];` + ambPart + sfxPart + hookPart +
-  `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=longest:normalize=0,atrim=0:${total.toFixed(3)},loudnorm=I=-14:TP=-1.5:LRA=11[a]`;
+  `${mixIns.join("")}amix=inputs=${mixIns.length}:duration=longest:normalize=0,atrim=0:${total.toFixed(3)},aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-2.0:LRA=11,aresample=48000,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5[a]`;
 r = await ff([...margs, "-filter_complex", fc2, "-map", "0:v", "-map", "[a]",
-  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "master.mp4"], ENC);
+  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", "master.mp4"], ENC);
 if (r.code !== 0) { console.error("mux failed:", r.err.slice(-300)); process.exit(1); }
 
+if (process.argv.includes("--no-push")) { console.log("6/6 master built locally (not pushed): " + path.join(ENC, "master.mp4")); process.exit(0); }
 console.log("6/6 pushing master…");
 retry("master push", () =>
   sh("bash", ["-c", `scp -q -i "${posix(KEY)}" ${SSH_OPTS_STR} "${posix(path.join(ENC, "master.mp4"))}" ${HOST}:${OUT_REMOTE}.tmp`]));
