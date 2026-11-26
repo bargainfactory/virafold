@@ -79,8 +79,14 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
   close view of the clay lamp, and the earlier picture appears inside the flame's glow as a soft-edged
   vision. Never full screen. The earlier picture is the real frame from that episode, not a redrawing.
 - **The promise in the lamp (owner, 2026-11-25):** in S1E03 the Son crushing the serpent's head is
-  carried inside the lamp the same way — heel on the serpent's head, serpent still, no blood or struggle.
-- Open with the owner: whether look-ahead pictures (to later episodes) also go inside the lamp.
+  carried inside the lamp the same way — He is barefoot, His heel on the serpent's head, and the wound
+  on His foot is shown as a small clear mark (owner, 2026-11-26); serpent still, no flowing blood, no
+  struggle. This is the one picture in which a wound is drawn.
+- Look-ahead pictures (to later episodes) play full screen (owner, 2026-11-26).
+- **Lighting the lamp (owner, 2026-11-26):** at the opening call "Who lights the lamp?" one of Eli, Pip
+  or Naomi is SEEN lighting the clay lamp — a small flame on a twig touched to the wick, the lamp
+  catching — as the sign that the show has begun. The lamp's light is the vehicle for insight: what the
+  children come to understand is shown in or by its light.
 
 ## Film look
 
@@ -107,3 +113,6 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-25.
 - S2E01 (owner, 2026-11-25): white lettering with a red outline over the whole nativity gathered —
   the Child with His halo in the manger, Mary, Joseph, the animals, shepherds, angels, the star and the
   crowned Magi ("D - the whole nativity gathered (white and red).jpg").
+- S1E03 (owner, 2026-11-26): the same layout over the blame-chain picture (the LORD's figure of light
+  standing, Adam pointing at Eve, Eve pointing at the serpent), yellow lettering with a white outline.
+  That picture is also the film's opening hook.

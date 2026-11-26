@@ -277,7 +277,7 @@ the story.
 ## 13. The story holds the screen (owner's direction, 2026-11-23 — overrides §10 "Fireside" where they differ)
 
 - The Bible story and its pictures are the film. The lamp room is SEEN for under ten seconds at the start
-  ("who lights the lamp?" and the answer — nothing more), and then only in the closing gathering, where Naomi,
+  ("who lights the lamp?" and the answer — and on the answer one of Eli, Pip or Naomi is SEEN lighting the clay lamp with a small flame on a twig, the sign that the show has begun (owner, 2026-11-26); give that line a direction saying so — nothing more), and then only in the closing gathering, where Naomi,
   Eli and Pip bring the story together playfully: what was the trick, who did what, the game's answer, the one
   clear thing, the verse, the song.
 - Every fireside line between those two moments is spoken OVER a story picture: `[[SHOW: …]]` when the words
