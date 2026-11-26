@@ -341,6 +341,7 @@ const srcRateOf = (f) => { try { return sh("ffprobe", ["-v", "error", "-select_s
 const t1 = Date.now();
 const jobs = [];
 let done = 0, failed = 0;
+const slowed = [];
 for (const b of plan.beats) {
   const up = "up_" + b.file;
   if (!fs.existsSync(path.join(ENC, up))) continue;
@@ -350,8 +351,17 @@ for (const b of plan.beats) {
   const assPart = `ass=seg_${b.i}.ass:fontsdir=fonts`;
   let args;
   if (up.endsWith(".mp4")) {
-    const fc = `[0:v]scale=${W}:${Hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${Hh},fps=30,${gradeOf(b)}${fades(dur)},setsar=1,${assPart}[v]`;
-    args = ["-y", "-stream_loop", "-1", "-r", srcRateOf(b.file), "-t", (dur + 0.5).toFixed(2), "-i", up, "-filter_complex", fc, "-map", "[v]",
+    // A clip is NEVER looped. One that is shorter than its scene (15 s is the animator's limit; narration can run longer) is slowed to fit, with blended in-between frames so the slow motion stays smooth; beyond 1.45x the
+    // rest is a hold on the last frame. Every clip also gets a cloned tail so a rounding shortfall can never wrap.
+    const rate = srcRateOf(b.file);
+    const rateN = rate.includes("/") ? Number(rate.split("/")[0]) / Number(rate.split("/")[1]) : Number(rate);
+    const nFrames = Number(sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", path.join(ENC, up)]).trim().split(",")[0]);
+    const clipDur = nFrames / rateN;
+    const k = clipDur < dur - 0.04 ? Math.min(1.45, dur / clipDur) : 1;
+    const timing = k > 1.001 ? `setpts=PTS*${k.toFixed(5)},framerate=fps=30:interp_start=0:interp_end=255:scene=100,setpts=N/30/TB,` : "fps=30,";
+    if (k > 1.001) slowed.push(`scene ${b.i}: clip ${clipDur.toFixed(2)}s under ${dur.toFixed(2)}s -> played at ${(1 / k).toFixed(3)}x${clipDur * k < dur - 0.04 ? `, last frame held ${(dur - clipDur * k).toFixed(2)}s` : ""}`);
+    const fc = `[0:v]${timing}tpad=stop_mode=clone:stop_duration=${Math.max(2, dur - clipDur * k + 2).toFixed(2)},scale=${W}:${Hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${Hh},${gradeOf(b)}${fades(dur)},setsar=1,${assPart}[v]`;
+    args = ["-y", "-r", rate, "-i", up, "-filter_complex", fc, "-map", "[v]",
       "-frames:v", String(frames), ...vcodec, "-an", `seg_${b.i}.mp4`];
   } else {
     // Supersampled Ken Burns, same recipe as the server encoder.
@@ -372,6 +382,7 @@ for (const b of plan.beats) {
 // NVENC sessions are limited; CPU x264 scales with cores.
 await pool(jobs, NVENC ? 3 : 6);
 console.log(`   ${done} segments encoded${failed ? `, ${failed} FAILED` : ""} in ${Math.round((Date.now() - t1) / 1000)}s`);
+for (const l of slowed) console.log("   " + l);
 if (!done || failed) {
   console.error("   local segment encode incomplete — falling back to --server path next run");
   process.exit(1);
