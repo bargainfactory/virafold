@@ -107,6 +107,16 @@ export async function POST(
     fs.rmSync(tmpAbs, { force: true });
   }
   setClipRenderMeta(user.email, id, { thumbPath: path.relative(process.cwd(), thumbAbs) });
+  // A chosen thumbnail is installed for good: the opening repair tool
+  // (scripts/server/preroll.mjs) never re-bakes over a film carrying this note.
+  try {
+    const planDir = path.join(rendersDir, `plan-${id}`);
+    if (fs.existsSync(planDir)) {
+      fs.writeFileSync(path.join(planDir, "thumb_installed.json"), JSON.stringify({ at: new Date().toISOString(), by: "library", imageId }), "utf8");
+    }
+  } catch {
+    /* without the note preroll still compares file times */
+  }
 
   // Keep the privately saved YouTube copy in step.
   let youtube: string | null = null;

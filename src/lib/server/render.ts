@@ -45,6 +45,28 @@ import {
 } from "./story-forms";
 import { galleryGet, galleryPut, pictureCueOf, stripCue, type PictureCue } from "./picture-cues";
 import type { LipLine } from "./lip-sync";
+import {
+  BLOOM_RE,
+  DOLLY_RE,
+  EMPTY_PICTURE,
+  GRADE_FILTERS,
+  TITLE_FRAMES,
+  buildColdOpen,
+  channelFont,
+  channelThumbArgs,
+  fitClipTiming,
+  heroRanking,
+  hookBeatOf,
+  isEndCardBeat,
+  isSeriesPlan,
+  markSecondFramings,
+  openTitle,
+  reframeFilter,
+  stillHookArgs,
+  thumbTextSize,
+  thumbWordsOf,
+  type ColdOpen,
+} from "./opening";
 
 export const CAPTION_STYLES = ["bold", "neon", "clean"] as const;
 export type CaptionStyle = (typeof CAPTION_STYLES)[number];
@@ -455,6 +477,38 @@ export async function probeDuration(absPath: string): Promise<number | null> {
 }
 
 /**
+ * A video's frame count (packets, read to the end) and frame rate — what the
+ * slow-to-fit rule needs: a container's duration can round a short animated
+ * clip up past the scene it has to fill. Null when unavailable.
+ */
+async function probeVideoTiming(absPath: string): Promise<{ frames: number; rate: number } | null> {
+  return new Promise((resolve) => {
+    let out = "";
+    let child;
+    try {
+      child = spawn(
+        "ffprobe",
+        ["-v", "error", "-select_streams", "v:0", "-count_packets",
+         "-show_entries", "stream=r_frame_rate,nb_read_packets", "-of", "csv=p=0", absPath],
+        { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }
+      );
+    } catch {
+      resolve(null);
+      return;
+    }
+    child.stdout?.on("data", (d) => (out += String(d)));
+    child.on("error", () => resolve(null));
+    child.on("close", () => {
+      const parts = out.trim().split(/[,\s]+/);
+      const r = parts.find((p) => p.includes("/"));
+      const n = Number(parts.find((p) => /^\d+$/.test(p)));
+      const rate = r ? Number(r.split("/")[0]) / Number(r.split("/")[1]) : NaN;
+      resolve(Number.isFinite(rate) && rate > 0 && n > 0 ? { frames: n, rate } : null);
+    });
+  });
+}
+
+/**
  * Exact DECODED length of an audio file, by counting the samples it decodes to.
  * A container's duration over-reports any MP3 that carries encoder-delay
  * metadata — every ElevenLabs line decodes ~40ms shorter than ffprobe says —
@@ -800,6 +854,11 @@ export interface FilmBeat {
     light?: string;
     move?: string;
   };
+  /** The premium move this scene was animated with — the cold open's first picks. */
+  motion?: "dolly" | "bloom";
+  /** Seconds into the scene where its second framing starts (opening.ts,
+   *  first five minutes only): a punch-in and pan on the same picture. */
+  reframe?: number;
 }
 
 export interface FilmPlan {
@@ -835,10 +894,17 @@ export interface FilmPlan {
   lead?: number;
   tail?: number;
   /** The viral cold-open hook: 3.5-5s of the episode's hero beat before the
-   *  title card, with the REPEATABLE line whispered over a riser. */
+   *  title card, with the REPEATABLE line whispered over a riser. A series
+   *  film since build 42: 6-10s of its own moving shots with the title over
+   *  the last of them, and no title card after it (opening.ts). */
   hook?: string;
   hookAudio?: string;
   hookDur?: number;
+  /** What the moving cold open was cut from, so preroll.mjs can re-cut it. */
+  coldOpen?: ColdOpen;
+  /** The still hook carries the title over its tail (a series film with no
+   *  moving shots); there is no title card after it. */
+  hookTitled?: boolean;
 }
 
 /** Output canvas for a plan — vertical Short or widescreen feature. */
@@ -1015,23 +1081,13 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
 
   const look = plan.look && b.kind !== "stat" && b.kind !== "chart" && b.kind !== "list" && b.kind !== "quote" ? CINE_LOOK : "";
   // Cutting Room grade presets: an editor's color decision applied at the
-  // segment, so it survives every future resplice.
-  const GRADES: Record<string, string> = {
-    warm: "eq=gamma_r=1.05:gamma_b=0.94:saturation=1.12",
-    cool: "eq=gamma_b=1.06:gamma_r=0.95:saturation=0.95",
-    // NB colorbalance options are rs/gs/bs (shadows), rm/gm/bm (midtones),
-    // rh/gh/bh (highlights) — an invalid name fails the whole filtergraph
-    // ("Option not found"), which is how E00 caught the old 'ms=' typo here.
-    night: "eq=brightness=-0.07:saturation=0.72,colorbalance=bs=0.12:bm=0.06",
-    golden: "colorbalance=rs=0.10:rm=0.05:bs=-0.08,eq=saturation=1.1",
-    dream: "gblur=sigma=1.2,eq=brightness=0.04:saturation=1.08",
-    // Picture cues: a remembered night glows amber (colour only — a second
-    // vignette on top of the still's own blacked the frame out); a night still
-    // to come is cooler, like the sky before dawn.
-    memory: "colorbalance=rs=0.10:rm=0.07:bs=-0.09,eq=saturation=0.88:brightness=0.03",
-    ahead: "colorbalance=bs=0.09:bm=0.05:rh=0.03,eq=saturation=0.9:brightness=0.04",
-  };
+  // segment, so it survives every future resplice. (The presets live in
+  // opening.ts: the cold open grades its shots the same way.)
+  const GRADES = GRADE_FILTERS;
   const grade = b.fx?.grade && GRADES[b.fx.grade] ? `${GRADES[b.fx.grade]},` : "";
+  // A long early scene's second framing (opening.ts): a punch-in and pan on
+  // the same picture at a pause in the voice. Empty for every other scene.
+  const rf = reframeFilter(b, frames, R.w, R.h);
   // Studio cut grammar: straight cuts between scenes (the title and end cards
   // carry the film's fades) — unless the editor set a transition on this
   // boundary (dip-to-black = fadeOut here + fadeIn on the next beat).
@@ -1067,6 +1123,17 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
           ? `setpts=PTS/${speed},`
           : "";
     inputs = ["-stream_loop", "-1", "-t", ((dur + 0.5) * Math.max(1, speed)).toFixed(2), "-i", b.file];
+    // A widescreen film's clip is never looped: the loop replayed a shot's
+    // opening mid-scene whenever narration outran the animator's 15 s (the
+    // master pass already slowed such clips to fit; the server cut looped
+    // them until build 42). Slowed to fit, then the last frame holds.
+    let timing = "fps=30,";
+    if (plan.wide === true && speed === 1 && !b.fx?.freeze) {
+      const vt = await probeVideoTiming(path.join(planDir, b.file));
+      const fit = vt ? fitClipTiming(vt.frames, vt.rate, dur) : null;
+      inputs = ["-i", b.file];
+      timing = `${fit ? fit.timing : "fps=30,"}tpad=stop_mode=clone:stop_duration=${(fit ? fit.hold : dur + 2).toFixed(2)},`;
+    }
     if (plan.camera === "v3" && b.song === true && prevSong) {
       // Whip-slide: the clip lands with a fast 6-frame lateral settle.
       const OW = 2 * Math.round((R.w * 1.08) / 2);
@@ -1074,7 +1141,7 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
       fc =
         // fps BEFORE scale: a 60fps source would otherwise scale every frame
         // and throw half away.
-        `[0:v]fps=30,scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH},` +
+        `[0:v]${timing}scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH},` +
         `crop=${R.w}:${R.h}:x='if(lt(n,6),(iw-${R.w})*(1-n/6),(iw-${R.w})/2)':y='(ih-${R.h})/2',` +
         `${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else {
@@ -1083,7 +1150,7 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
       // moving the audio a millisecond (lipsync stays intact).
       const speakFade = b.kind === "speak" ? "fade=t=in:d=0.55," : "";
       // fps BEFORE scale — see whip-slide note above.
-      fc = `[0:v]fps=30,${scale},${speedFx}${speakFade}${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${timing}${scale},${speedFx}${speakFade}${rf}${look}${fades},setsar=1,ass=${assName}${iris}[v]`;
     }
   } else if (b.kind === "image" || b.kind === "arch") {
     inputs = ["-i", b.file];
@@ -1099,19 +1166,19 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
         `:x='(iw-iw/zoom)*(${Math.max(0, Math.min(1, k.x0)).toFixed(3)}+${(Math.max(0, Math.min(1, k.x1)) - Math.max(0, Math.min(1, k.x0))).toFixed(4)}*on/${frames})'` +
         `:y='(ih-ih/zoom)*(${Math.max(0, Math.min(1, k.y0)).toFixed(3)}+${(Math.max(0, Math.min(1, k.y1)) - Math.max(0, Math.min(1, k.y0))).toFixed(4)}*on/${frames})'` +
         `:d=${frames}:s=${R.w}x${R.h}:fps=30`;
-      fc = `[0:v]${kb},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${kb},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v3") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v2") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text))},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
+      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
     } else {
       const zoom =
         b.i % 2 === 0
           ? `zoompan=z='min(zoom+0.0012,1.12)':d=${frames}:s=${R.w}x${R.h}:fps=30`
           : `zoompan=z='if(eq(on,1),1.12,max(zoom-0.0012,1.0))':d=${frames}:s=${R.w}x${R.h}:fps=30`;
-      fc = `[0:v]${scale},${zoom},${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
+      fc = `[0:v]${scale},${zoom},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
     }
   } else {
     inputs = ["-loop", "1", "-t", (dur + 0.3).toFixed(2), "-framerate", "30", "-i", b.file];
@@ -1173,7 +1240,8 @@ async function measureTextWidth(planDir: string, textfile: string, size: number,
 export async function makeFilmCards(
   planDir: string,
   plan: FilmPlan,
-  title: string
+  title: string,
+  opts: { noSheet?: boolean } = {}
 ): Promise<{ openCard: string; endCard: string; lead: number; tail: number } | null> {
   try {
     const R = planResOf(plan);
@@ -1219,8 +1287,11 @@ export async function makeFilmCards(
     ];
     // Cast-art open: when the render built a cast sheet, the title card plays
     // over the heroes themselves — blurred and dimmed so the type still reads —
-    // like a real feature's one-sheet. Indigo card otherwise.
-    const sheet = fs.existsSync(path.join(planDir, "castsheet.png"));
+    // like a real feature's one-sheet. Indigo card otherwise. Never for a
+    // series episode (build 42): a reference sheet is not a picture from the
+    // film, and the 3D S2E01 opened on one with a watermark on it. Its title
+    // plays over its own moving shots instead; this card is only the fallback.
+    const sheet = !opts.noSheet && fs.existsSync(path.join(planDir, "castsheet.png"));
     // A living opening: the cast art breathes (slow push-in + a warm glow
     // pulse like lamplight catching) while the brand line arrives first and
     // the title blooms in after it — a générique, not a slide.
@@ -1274,17 +1345,36 @@ export async function makeFilmCards(
 }
 
 /**
- * The end card (the closing "lamp close and warm" beat) is painted like a
- * story beat, but it must never be chosen as the episode's hero still: it
- * would open the film, and compose its thumbnail, on a picture of the lamp.
+ * The series cold open (build 42, the first five minutes): 6-10 s cut from
+ * the film's OWN most striking moving shots, with the story title over the
+ * last of them, instead of one still and a title card — the films that opened
+ * on 3.5 s of a single still and then a card over a blurred cast sheet kept
+ * viewers for about a sixth of their length. The score plays under it; no
+ * voice. The last shot is the hero: the script's `# NOTE — HOOK` picture or
+ * the owner's preroll pick (both land in hero.txt), else the thumbnail's
+ * hero. Null when the film has fewer than two moving story shots (a 2D still
+ * film) — makeHook's still cold open then opens it, titled the same way.
  */
-function isEndCardBeat(plan: FilmPlan, b: FilmBeat): boolean {
-  return (
-    // Last by POSITION: after a scene is deleted the ids keep their gaps.
-    plan.beats.length > 0 &&
-    plan.beats[plan.beats.length - 1].i === b.i &&
-    /end card|final image|like and follow/i.test(b.text || "")
-  );
+export async function makeColdOpen(
+  planDir: string,
+  plan: FilmPlan,
+  title: string
+): Promise<{ hook: string; hookDur: number; coldOpen: ColdOpen } | null> {
+  try {
+    const R = planResOf(plan);
+    const heroI = heroRanking(planDir, { ...plan, hook: "hook.mp4" }, true)[0]?.b.i ?? null;
+    return await buildColdOpen(planDir, plan, {
+      title,
+      font: channelFont(planDir) ?? titleFont(),
+      run,
+      probe: probeDuration,
+      W: R.w,
+      H: R.h,
+      heroI,
+    });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -1294,30 +1384,48 @@ function isEndCardBeat(plan: FilmPlan, b: FilmBeat): boolean {
  * REPEATABLE line whispered over a dark riser, hard cut to the title.
  * Returns null (no hook) when the script has no # REPEATABLE header or the
  * hero still is missing — the film then opens on the title card as before.
+ * With `opts.title` (a widescreen series film with no moving shots, build 42)
+ * the hero is the series' pick (opening.ts heroRanking) and the hook runs
+ * 1.8 s longer with the story title over that tail, in place of the card.
  */
 export async function makeHook(
   planDir: string,
   plan: FilmPlan,
-  script: string
-): Promise<{ hook: string; hookAudio: string; hookDur: number } | null> {
+  script: string,
+  opts: { title?: string } = {}
+): Promise<{ hook: string; hookAudio: string; hookDur: number; titled?: boolean } | null> {
   try {
     const m = script.match(/^#\s*REPEATABLE\s*—\s*(.+)$/m);
     if (!m) return null;
     const line = m[1].trim().replace(/^"|"$/g, "").trim();
     if (!line) return null;
-    // Never the END CARD: it is a story beat too, and in an episode whose story
-    // beats all sit early (S1E19: 0,5,7,9,10) it was the nearest one to 70% —
-    // the film and its thumbnail opened on the lamp picture.
-    const stills = plan.beats.filter(
-      (b) =>
-        b.frame !== true &&
-        !isEndCardBeat(plan, b) &&
-        /\.(png|jpe?g)$/i.test(b.file) &&
-        fs.existsSync(path.join(planDir, b.file))
-    );
-    if (!stills.length) return null;
-    const target = Math.round((plan.beats.length - 1) * 0.7);
-    const hero = stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
+    let hero: { file: string } | undefined;
+    if (opts.title) {
+      const best = heroRanking(planDir, { ...plan, hook: "hook.mp4" }, true)[0];
+      hero = best ? { file: best.still } : undefined;
+    } else {
+      // Never the END CARD: it is a story beat too, and in an episode whose story
+      // beats all sit early (S1E19: 0,5,7,9,10) it was the nearest one to 70% —
+      // the film and its thumbnail opened on the lamp picture.
+      const stills = plan.beats.filter(
+        (b) =>
+          b.frame !== true &&
+          !isEndCardBeat(plan, b) &&
+          /\.(png|jpe?g)$/i.test(b.file) &&
+          fs.existsSync(path.join(planDir, b.file))
+      );
+      const target = Math.round((plan.beats.length - 1) * 0.7);
+      hero = stills.length ? stills.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a)) : undefined;
+    }
+    if (!hero) return null;
+    const R = planResOf(plan);
+    // The titled hook's lettering: the story title, one line, as large as fits.
+    let title: { font: string; textfile: string; size: number } | undefined;
+    if (opts.title) {
+      const font = channelFont(planDir) ?? titleFont();
+      const t = await openTitle(run, planDir, opts.title, font, R.w, R.h);
+      if (t) title = { font, textfile: t.textfile, size: t.size };
+    }
     // The whispered hook line — Naomi's voice, expressive model via the tag.
     const { synthesizeSpeech } = await import("./tts");
     const vo = await synthesizeSpeech(`[whispers] ${line}`, plan.lang ?? "en", "eve").catch(() => null);
@@ -1328,8 +1436,10 @@ export async function makeHook(
     }
     // Snapped to the 30fps frame grid: the hook's video is an exact number of
     // frames, and plan.lead (the voice's delay) is summed from this value —
-    // any difference between the two shifts every caption in the film.
-    const hookFrames = Math.round(Math.min(5, Math.max(3.5, voDur + 1.4)) * 30);
+    // any difference between the two shifts every caption in the film. A
+    // titled hook adds the title's 1.8 s after the whisper, so the two never
+    // compete.
+    const hookFrames = Math.round(Math.min(5, Math.max(3.5, voDur + 1.4)) * 30) + (title ? TITLE_FRAMES : 0);
     const hookDur = hookFrames / 30;
     // Audio: a dark brown-noise riser swelling under the whisper (VO in at 0.5s).
     const aud = await run(
@@ -1348,25 +1458,16 @@ export async function makeHook(
     );
     if (aud.code !== 0) return null;
     // Video: supersampled slow push-in on the hero still, matching the
-    // segment encode settings so concat -c copy accepts it.
-    const R = planResOf(plan);
+    // segment encode settings so concat -c copy accepts it. -frames:v pins
+    // the exact length the plan's lead assumes (opening.ts stillHookArgs —
+    // the same recipe preroll.mjs re-bakes with).
     const vid = await run(
       "ffmpeg",
-      // -framerate 30: same trap as the title card — at the 25fps image
-      // default a 5s hook encodes as 4.17s and the whole film's picture leads
-      // its voice. -frames:v pins the exact length the plan's lead assumes.
-      ["-y", "-loop", "1", "-framerate", "30", "-t", (hookDur + 0.2).toFixed(2), "-i", hero.file,
-       "-vf",
-       `scale=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)}:force_original_aspect_ratio=increase:flags=lanczos,crop=${Math.round(R.w * 1.5)}:${Math.round(R.h * 1.5)},` +
-       `zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${Math.round(R.w * 1.5)}x${Math.round(R.h * 1.5)}:fps=30,` +
-       `scale=${R.w}:${R.h}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
-       "-frames:v", String(hookFrames),
-       "-c:v", "libx264", "-preset", "superfast", "-crf", "22", "-pix_fmt", "yuv420p", "-r", "30", "-an",
-       "hook.mp4"],
+      stillHookArgs({ still: hero.file, frames: hookFrames, W: R.w, H: R.h, out: "hook.mp4", ...(title ? { title } : {}) }),
       planDir
     );
     if (vid.code !== 0 || !fs.existsSync(path.join(planDir, "hook.mp4"))) return null;
-    return { hook: "hook.mp4", hookAudio: "hook_audio.m4a", hookDur };
+    return { hook: "hook.mp4", hookAudio: "hook_audio.m4a", hookDur, ...(title ? { titled: true } : {}) };
   } catch {
     return null;
   }
@@ -2342,6 +2443,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // description, same honesty rule as stock credits.
     let animUsed = false;
     const lipBeats = new Set<number>();
+    // Scenes animated with a premium move (dolly zoom, paint-into-being).
+    const premiumMotion = new Map<number, "dolly" | "bloom">();
     // The QA gate's one-line verdict, persisted to the clip for the operator.
     let qaSummary = "";
     // Story-cast names, hoisted for the leitmotif layer at splice time.
@@ -3443,8 +3546,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // One dolly-zoom per premium film: the single most dramatic reveal
           // gets the Vertigo treatment on the premium model.
           let dollyUsed = false;
-          const BLOOM_RE =
-            /\b(light (burst|broke|bloomed)|burst (from|out|across)|grass unrolling|land rose up|rolling the dark(ness)? back|bloom(ed|ing) into|sowing sparks|glowed to life|came alive|out of nothing)\b/i;
+          // (BLOOM_RE and DOLLY_RE live in opening.ts: the cold open picks
+          // these premium shots first.)
           let bloomsUsed = 0;
           for (let i = 0; i < scenes.length && tasks.length < maxJobs; i++) {
             if (kinds[i] !== "image") continue;
@@ -3458,8 +3561,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             if (dialogueBeats) {
               const dir0 = directionOf(scenes[i].text);
               const stillOnly =
-                /no people|no (one|person|figures?) (in|anywhere)/i.test(dir0) ||
-                /(unfallen|fig-leaf)/i.test(dir0);
+                // "No people" means an EMPTY picture only (opening.ts EMPTY_PICTURE):
+                // the build-40 wording also matched safety sentences about people who
+                // are there ("no one in the picture is hit" — S1E05's whole feast). And
+                // as committed in ab404ab both patterns held literal backspace bytes where
+                // "\b" was meant, so neither ever matched: builds 40-41 animated every
+                // empty and bare-form picture after all.
+                EMPTY_PICTURE.test(dir0) ||
+                /\b(unfallen|fig-leaf)\b/i.test(dir0);
               if (stillOnly && !(beats[i] as { lip?: LipLine }).lip) continue;
             }
             const want = Math.min(15, Math.max(1, Math.ceil(beats[i].dur)));
@@ -3479,7 +3588,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             const dolly =
               !dollyUsed &&
               clip.animate === 3 &&
-              /\b(giant|towered|towering|loomed|enormous|vast|mighty|wall of)\b/i.test(beats[idx].text);
+              DOLLY_RE.test(beats[idx].text);
             if (dolly) dollyUsed = true;
             // Paint-into-being (the Will Vinton trick): up to two creation or
             // miracle beats per premium film visibly BLOOM into existence
@@ -3510,7 +3619,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             // the place alone; every other story picture is told that nobody
             // enters and nothing about anyone's covering or skin is redrawn
             // (the same film had cloth wraps added and skin lightened).
-            const emptyPicture = dialogueBeats && /\bno people\b|\bno (one|person|figures?) (in|anywhere)\b/i.test(beatDir);
+            const emptyPicture = dialogueBeats && EMPTY_PICTURE.test(beatDir);
             const keepGuard = dialogueBeats
               ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear. A figure or face made of light stays pure featureless light: no eyes, nose, mouth or human features ever form in it."
               : "";
@@ -3547,6 +3656,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   images[idx] = name;
                   kinds[idx] = "anim";
                   animUsed = true;
+                  // Remembered for the cold open: these are the film's most
+                  // striking shots by design.
+                  if (dolly) premiumMotion.set(idx, "dolly");
+                  else if (bloom) premiumMotion.set(idx, "bloom");
                 })
                 .catch(() => {});
             tasks.push(
@@ -3610,10 +3723,29 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           ...(bcue?.kind === "recall" ? { fx: { grade: "memory" as const } } : {}),
           ...(bcue?.kind === "ahead" ? { fx: { grade: "ahead" as const } } : {}),
           ...(lipBeats.has(i) ? { lip: true } : {}),
+          ...(premiumMotion.has(i) ? { motion: premiumMotion.get(i) } : {}),
         };
         t0 += d;
         return fb;
       });
+      // A series episode (a widescreen film whose script carries the series'
+      // # REPEATABLE line) gets the first-five-minutes treatment of build 42:
+      // a moving cold open with the title over it, no cast-sheet card, a
+      // second framing in every long early story scene, the score's holes
+      // filled, the channel thumbnail. Shorts and other films keep theirs.
+      const seriesFilm = wide && /^#\s*REPEATABLE\s*—/m.test(clip.script ?? "");
+      if (seriesFilm) {
+        const marked = markSecondFramings(planBeats, words);
+        if (marked.length) console.log(`[open] second framing in ${marked.length} long early scene(s): ${marked.map((b) => `#${b.i}@${b.reframe?.toFixed(1)}s`).join(" ")}`);
+        // The writer names the hook picture (`# NOTE — HOOK: line NN`, brief
+        // §14.2): it ends the cold open and is the thumbnail, exactly as the
+        // owner's `preroll.mjs --hero N` pick would be.
+        const hookI = hookBeatOf(clip.script ?? "", planBeats);
+        if (hookI !== null) fs.writeFileSync(path.join(jobDir, "hero.txt"), String(hookI), "utf8");
+        // `# THUMB — NOAH'S ARK` sets the thumbnail's words when the title's own guess would not do.
+        const tw = /^#\s*THUMB\s*[—–-]+\s*(.+)$/m.exec(clip.script ?? "")?.[1]?.trim();
+        if (tw) fs.writeFileSync(path.join(jobDir, "thumb_words.txt"), tw.toUpperCase(), "utf8");
+      }
       const plan: FilmPlan = {
         style: clip.style,
         position: clip.position,
@@ -3630,14 +3762,30 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       };
       // Studio dressing, both best-effort: branded title/end cards around the
       // film, and the mood-mapped score mixed (and ducked) under the voice.
-      const cards = await makeFilmCards(jobDir, plan, clip.title).catch(() => null);
+      const cards = await makeFilmCards(jobDir, plan, clip.title, { noSheet: seriesFilm }).catch(() => null);
       if (cards) Object.assign(plan, cards);
-      // The viral cold-open hook rides BEFORE the title card; its duration
-      // joins the lead so voice, score, captions and thumbnails all shift.
-      const hook = await makeHook(jobDir, plan, clip.script ?? "").catch(() => null);
-      if (hook) {
-        Object.assign(plan, hook);
-        plan.lead = (plan.lead ?? 0) + hook.hookDur;
+      // A series film opens on its own moving shots with the title over the
+      // last of them; that cold open IS the lead (no title card after it).
+      const cold = seriesFilm ? await makeColdOpen(jobDir, plan, clip.title).catch(() => null) : null;
+      if (cold) {
+        Object.assign(plan, cold);
+        delete plan.openCard;
+        plan.lead = cold.hookDur;
+      } else {
+        // The viral cold-open hook rides BEFORE the title card; its duration
+        // joins the lead so voice, score, captions and thumbnails all shift.
+        // A series film with no moving shots (2D stills) gets the still hook
+        // with the title over its tail, and no card after it either.
+        const hook = await makeHook(jobDir, plan, clip.script ?? "", seriesFilm ? { title: clip.title } : {}).catch(() => null);
+        if (hook) {
+          const { titled, ...h } = hook;
+          Object.assign(plan, h);
+          if (titled) {
+            delete plan.openCard;
+            plan.hookTitled = true;
+            plan.lead = hook.hookDur;
+          } else plan.lead = (plan.lead ?? 0) + hook.hookDur;
+        }
       }
       prog("scoring");
       const { buildScore, buildAmbience, ensureFilmSongs, parseScorePlan } = await import("./music");
@@ -3648,7 +3796,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // the synthesized cues remain the fallback.
       await ensureFilmSongs(jobDir, planBeats, plan.lead ?? 0).catch(() => {});
       // A script with `# SCORE —` notes gets its own through-composed score.
-      const score = await buildScore(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, parseScorePlan(clip.script ?? "")).catch(() => null);
+      // A series film's score has no dead air under the cold open and the
+      // first five minutes: an unasked-for hole is filled from its own movement.
+      const score = await buildScore(
+        jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, parseScorePlan(clip.script ?? ""),
+        seriesFilm ? { fillHolesUntil: (plan.lead ?? 0) + 300 } : undefined
+      ).catch(() => null);
       if (score) plan.music = score;
       // SFX/ambience layer: synthesized soundscapes (fireside crackle under
       // the frame, wind on journeys, waves at sea) windowed over the film.
@@ -4233,6 +4386,14 @@ export async function makeEpisodeThumb(clip: Clip & { userEmail: string }): Prom
   const thumbAbs = path.join(RENDERS_DIR, `${clip.id}-thumb.jpg`);
   if (!(await composeEpisodeThumb(clip.id, fresh.title || "", thumbAbs))) return false;
   setClipRenderMeta(clip.userEmail, clip.id, { thumbPath: path.relative(process.cwd(), thumbAbs) });
+  // Bake evidence for preroll.mjs: a thumbnail written later than this note
+  // was installed by someone (the owner's S2E01 "JESUS IS BORN!"), and a
+  // re-run of the repair tool must never paint over it.
+  try {
+    fs.writeFileSync(path.join(planDirFor(clip.id), "thumb_baked.txt"), new Date().toISOString(), "utf8");
+  } catch {
+    /* the guard falls back to the older bake notes */
+  }
   return true;
 }
 
@@ -4256,6 +4417,28 @@ export async function composeEpisodeThumb(
     plan = JSON.parse(fs.readFileSync(path.join(planDir, "plan.json"), "utf8")) as FilmPlan;
   } catch {
     return null;
+  }
+  // A series episode wears the channel's one thumbnail style (look book,
+  // 2026-11-27): its hero still — the writer's HOOK picture or the owner's
+  // pick when there is one, and for an animated film the still its clip moves
+  // from (S2E01 had no other "still" and fell back to a frame grab of the
+  // lamp room) — under 2-3 words in Anton red, the name first.
+  if (isSeriesPlan(plan)) {
+    const ranked = heroRanking(planDir, plan, true);
+    if (!ranked.length) return null;
+    const hero = ranked[((Math.floor(pick) % ranked.length) + ranked.length) % ranked.length];
+    let words = "";
+    try {
+      words = fs.readFileSync(path.join(planDir, "thumb_words.txt"), "utf8").trim();
+    } catch {
+      /* no override: the title's own words */
+    }
+    fs.writeFileSync(path.join(planDir, "thumb_line.txt"), words || thumbWordsOf(title), "utf8");
+    const font = channelFont(planDir) ?? titleFont();
+    const size = await thumbTextSize(run, planDir, "thumb_line.txt", font);
+    const res = await run("ffmpeg", channelThumbArgs({ still: hero.still, out: outAbs, font, textfile: "thumb_line.txt", size }), planDir);
+    if (res.code !== 0 || !fs.existsSync(outAbs)) return null;
+    return { hero: hero.b.i, candidates: ranked.length };
   }
   // Hero still: story beats only (the fireside frame looks identical across
   // the whole series), painted stills only (video beats have no clean frame

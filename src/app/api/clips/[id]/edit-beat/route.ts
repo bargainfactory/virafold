@@ -132,7 +132,9 @@ export async function POST(
         // still lands on the ending instead of being trimmed mid-phrase.
         if (plan.music) {
           const { buildScore } = await import("@/lib/server/music");
-          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs).catch(() => null);
+          // A series film keeps its first five minutes free of music holes.
+          const fill = plan.wide === true && plan.hook ? { fillHolesUntil: (plan.lead ?? 0) + 300 } : undefined;
+          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, undefined, fill).catch(() => null);
           if (score) plan.music = score;
         }
         // Same for the ambience layer — its windows are baked to beat timings.

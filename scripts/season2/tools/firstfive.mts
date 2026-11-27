@@ -6,18 +6,21 @@
 // ending in ! or ?, else 0.3 s. These estimates run about 10% long against a real film (S2E01:
 // 12:10 estimated, 11:02 master) — the order of events and the holds are what this tool is for.
 // A picture is still-only when its direction matches the renderer's no-animation rule
-// (render.ts: /no people|no (one|person|figures?) (in|anywhere)/ or unfallen / fig-leaf);
-// a RECALL is always a still. Prints FAIL / WARN lines and a timeline (--all: every line in the window).
+// (render.ts: opening.ts EMPTY_PICTURE — "no people", "no one/nobody/no person/no figure anywhere",
+// "no one is in the picture." — or unfallen / fig-leaf; since build 42 a safety sentence such as
+// "no one in the picture is hit" no longer freezes a picture); a RECALL is always a still.
+// Prints FAIL / WARN lines and a timeline (--all: every line in the window).
 import fs from "node:fs";
 import { pictureCueOf } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/picture-cues.ts";
 import { songLines } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/story-forms.ts";
+import { EMPTY_PICTURE } from "file:///C:/Users/barga/Desktop/Echoforge%20Studio/src/lib/server/opening.ts";
 
 const args = process.argv.slice(2);
 const FILE = args[0];
 const opt = (k: string, d: number) => { const i = args.indexOf(k); return i > 0 ? Number(args[i + 1]) : d; };
 const LEAD = opt("--lead", 7), WIN = opt("--window", 300), ALL = args.includes("--all"), WPS = 2.35;
 const INTERACT = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
-const STILL = /no people|no (one|person|figures?) (in|anywhere)|unfallen|fig-leaf/i;
+const STILL = new RegExp(`${EMPTY_PICTURE.source}|\\b(?:unfallen|fig-leaf)\\b`, "i");
 const SFX = /\b(thunder|lightning|splash|overboard|into the (sea|waves|water)|plunged|coins?|clink(ed)?|pieces of silver|denarius|knocked|pounded on|hammer-blow|hammered|thudded|whirled|whoosh(ed)?|swooped|rushed past|light broke|shone|glowed to life|healed|rainbow|miracle)\b/i;
 const BLOOM = /\b(light (burst|broke|bloomed)|burst (from|out|across)|bloom(ed|ing) into|glowed to life|came alive)\b/i;
 const GREETING = /\b(welcome( back)?|hello,? (lamplighters|friends|everyone)|last time|today we('ll| will)|before we (start|begin)|don'?t forget|like and (follow|subscribe)|subscribe)\b/i;

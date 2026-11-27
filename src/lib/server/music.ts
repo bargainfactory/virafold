@@ -1198,6 +1198,113 @@ async function composeThrough(
   return movements;
 }
 
+/** Like sh(), but hands back stderr — ffmpeg's analysis filters report there. */
+function shErr(cmd: string, args: string[], cwd?: string): Promise<{ code: number; err: string }> {
+  return new Promise((resolve) => {
+    let err = "";
+    const p = spawn(cmd, args, { cwd, stdio: ["ignore", "ignore", "pipe"] });
+    p.stderr?.on("data", (d) => {
+      err += String(d);
+      if (err.length > 4_000_000) err = err.slice(-2_000_000);
+    });
+    const killer = setTimeout(() => {
+      try { p.kill("SIGKILL"); } catch { /* already gone */ }
+    }, 120_000);
+    p.on("error", () => { clearTimeout(killer); resolve({ code: -1, err }); });
+    p.on("close", (code) => { clearTimeout(killer); resolve({ code: code ?? -1, err }); });
+  });
+}
+
+/**
+ * No dead air in the first five minutes (build 42). A composed movement can
+ * come back with near-silent stretches nobody wrote — an S2E01 render had
+ * 45 s of near silence (GLORY, 352-397 s) — and editors were filling such
+ * holes by hand with a crossfaded repeat of the same music. This does it at
+ * render time, the way the reviewer's checklist measures it: the score bed in
+ * 0.5 s windows up to `until` (film time); a run of at least 1 s more than
+ * 30 dB under the median level is a hole unless the score asked for quiet
+ * there (`quiet`: the shout-it-out holds and pre-climax rests, with their
+ * fades). Each hole is covered by the stretch of music just before it — or
+ * just after — from the same span (`spans`: one cue window, cut down to one
+ * composed movement), cross-faded 0.3 s at both ends. Rewrites the bed in
+ * place; returns the holes it filled (empty when there were none or the
+ * analysis failed).
+ */
+export async function fillScoreHoles(
+  planDir: string,
+  bed: string,
+  quiet: { start: number; end: number }[],
+  spans: { start: number; end: number }[],
+  until: number
+): Promise<{ start: number; end: number; from: number }[]> {
+  const STEP = 0.5;
+  const X = 0.3;
+  const r = await shErr("ffmpeg", ["-v", "info", "-t", until.toFixed(3), "-i", bed,
+    "-af", `aformat=sample_rates=44100:channel_layouts=mono,asetnsamples=n=${Math.round(44100 * STEP)}:p=0,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level`,
+    "-f", "null", "-"], planDir);
+  if (r.code !== 0) return [];
+  const levels: { t: number; db: number }[] = [];
+  let t: number | null = null;
+  for (const line of r.err.split(/\r?\n/)) {
+    const pt = /pts_time:([\d.]+)/.exec(line);
+    if (pt) { t = Number(pt[1]); continue; }
+    const lv = /RMS_level=(-?[\d.]+|-inf|inf|nan)/.exec(line);
+    if (lv && t !== null) {
+      levels.push({ t, db: /^-?[\d.]+$/.test(lv[1]) ? Number(lv[1]) : -120 });
+      t = null;
+    }
+  }
+  if (levels.length < 10) return [];
+  // Asked-for quiet, widened by the fade into it and out of it.
+  const asked = (a: number, b: number) => quiet.some((q) => a < q.end + 1.0 && b > q.start - 1.6);
+  const sorted = levels.filter((l) => !asked(l.t, l.t + STEP)).map((l) => l.db).sort((a, b) => a - b);
+  if (!sorted.length) return [];
+  const median = sorted[Math.floor(sorted.length / 2)];
+  const low = (l: { t: number; db: number }) => l.db < median - 30;
+  const runs: { start: number; end: number }[] = [];
+  for (const l of levels) {
+    if (!low(l) || asked(l.t, l.t + STEP)) continue;
+    const last = runs[runs.length - 1];
+    if (last && Math.abs(last.end - l.t) < 1e-3) last.end = l.t + STEP;
+    else runs.push({ start: l.t, end: l.t + STEP });
+  }
+  const holes = runs.filter((h) => h.end - h.start >= 1.0);
+  if (!holes.length) return [];
+  const quietAt = (a: number, b: number) => levels.some((l) => low(l) && l.t < b && l.t + STEP > a);
+  const fills: { start: number; end: number; from: number }[] = [];
+  for (const h of holes) {
+    const span = spans.find((s) => s.start <= h.start + 1e-3 && s.end >= h.end - 1e-3);
+    if (!span) continue;
+    const L = h.end - h.start + 2 * X;
+    // The music right before the hole, else right after it, else any clean
+    // stretch of the same span.
+    const tries = [h.start - X - L, h.end + X];
+    for (let s = span.start; s + L <= span.end; s += STEP) tries.push(s);
+    const from = tries.find((s) => s >= span.start && s + L <= Math.min(span.end, until) && !quietAt(s, s + L) && (s + L <= h.start - X || s >= h.end + X));
+    if (from !== undefined) fills.push({ start: h.start, end: h.end, from });
+  }
+  if (!fills.length) return [];
+  const n = fills.length;
+  const fc =
+    `[0:a]asplit=${n + 1}[m]${fills.map((_, k) => `[c${k}]`).join("")};` +
+    fills
+      .map((f, k) => {
+        const L = f.end - f.start + 2 * X;
+        return `[c${k}]atrim=start=${f.from.toFixed(3)}:end=${(f.from + L).toFixed(3)},asetpts=PTS-STARTPTS,` +
+          `afade=t=in:d=${X},afade=t=out:st=${(L - X).toFixed(3)}:d=${X},adelay=${Math.round((f.start - X) * 1000)}:all=1[f${k}]`;
+      })
+      .join(";") +
+    `;[m]${fills.map((_, k) => `[f${k}]`).join("")}amix=inputs=${n + 1}:duration=first:normalize=0,aformat=sample_fmts=s16:sample_rates=44100:channel_layouts=stereo[a]`;
+  const tmp = `${bed}.filled.wav`;
+  const code = await sh("ffmpeg", ["-y", "-i", bed, "-filter_complex", fc, "-map", "[a]", "-c:a", "pcm_s16le", tmp], planDir);
+  if (code !== 0 || !fs.existsSync(path.join(planDir, tmp))) {
+    fs.rmSync(path.join(planDir, tmp), { force: true });
+    return [];
+  }
+  fs.renameSync(path.join(planDir, tmp), path.join(planDir, bed));
+  return fills;
+}
+
 export async function buildScore(
   planDir: string,
   beats: { text: string; start: number; dur: number; frame?: boolean; song?: boolean }[],
@@ -1205,7 +1312,8 @@ export async function buildScore(
   lead: number,
   tail: number,
   motifs?: { at: number; who: string }[],
-  scorePlan?: ScorePlan | null
+  scorePlan?: ScorePlan | null,
+  opts?: { fillHolesUntil?: number }
 ): Promise<string | null> {
   try {
     const total = lead + duration + tail;
@@ -1382,6 +1490,28 @@ export async function buildScore(
     for (const p of parts) fs.rmSync(path.join(planDir, p), { force: true });
     fs.rmSync(path.join(planDir, "score_list.txt"), { force: true });
     if (code !== 0 || !fs.existsSync(path.join(planDir, bedName))) return null;
+
+    // A series film's opening never has dead air the script did not ask for:
+    // the score plays under the cold open and the first five minutes.
+    if (opts?.fillHolesUntil) {
+      // The "same movement" a hole may borrow from: its cue window, cut to
+      // one composed movement where the score was through-composed.
+      const spans: { start: number; end: number }[] = [];
+      for (const w of carved) {
+        if (w.cue === "quiet") continue;
+        if (w.cue === "scored" && through) {
+          for (const mv of through) {
+            const s = Math.max(w.start, mv.start), e = Math.min(w.end, mv.end);
+            if (e - s > 0.5) spans.push({ start: s, end: e });
+          }
+        } else spans.push({ start: w.start, end: w.end });
+      }
+      const quietWins = carved.filter((w) => w.cue === "quiet");
+      const filled = await fillScoreHoles(planDir, bedName, quietWins, spans, Math.min(total, opts.fillHolesUntil)).catch(() => []);
+      if (filled.length) {
+        console.log(`[score] filled ${filled.length} music hole(s): ${filled.map((f) => `${f.start.toFixed(1)}-${f.end.toFixed(1)}s from ${f.from.toFixed(1)}s`).join(", ")}`);
+      }
+    }
 
     // Overlays: miracle stingers where light breaks (and at each climax, right
     // ON the line after its silence), and character motifs at first lines.
