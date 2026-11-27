@@ -1,4 +1,4 @@
-# S2E01 — La nuit où JÉSUS est NÉ
+# S2E01 — Noël : La nuit où Jésus est né
 # LANG — fr (French version of the S2E01 film, from scripts/season2/s2e01-the-light-comes-down.txt; one French line per English line, same order, same pictures. Speaker tags, [[directions]] and [cues] stay in English on purpose.)
 # BIBLE — Louis Segond 1910 (public domain) for every quoted verse. Names: Bethléem (LSG prints « Bethléhem », said the same).
 # PROMISE: After every night of shadows and promises, you will watch the golden light above the lamp open — and come down into the world as a baby.
@@ -44,7 +44,7 @@
 # SCORE — CLOSE: gentle lullaby reprise of the five-note melody, small harp, cozy lamplight, ending happy and light
 
 NARRATOR: [[THE BETHLEHEM STABLE: wide: the small cave-stable empty and waiting — the stone manger heaped with clean straw at its center, the animals dozing, the one small clay lamp burning. No people anywhere. Music: OPENING.]] Une petite étable. Une crèche vide. Et ce soir, le Roi de l'univers arrive.
-NAOMI: [[SHOW: THE BETHLEHEM STABLE: medium: the grey donkey and the brown ox side by side in the lamplight, both lifting their heads as if listening. No people anywhere.]] [playfully] Petits allumeurs, un jeu ! Comptez qui s'INCLINE devant lui ce soir. Pip vérifiera votre nombre à la fin.
+NAOMI: [[SHOW: THE BETHLEHEM STABLE: medium: the grey donkey and the brown ox side by side in the lamplight, both lifting their heads as if listening. No people anywhere.]] [playfully] Petits éclaireurs, un jeu ! Comptez qui s'INCLINE devant lui ce soir. Pip vérifiera votre nombre à la fin.
 PIP: [[HOLD]] [excited] Je compte ! Je compte !
 NAOMI: [cheerfully] Alors vite — qui allume la lampe ?
 ELI: [excited] C'est NOUS qui allumons la lampe !
@@ -155,22 +155,22 @@ ELI: [[HOLD]] [awe] Tout le monde est venu. Le monde entier... dans une ÉTABLE.
 PIP: [[HOLD]] [softly] Naomi... une étable, c'est là que naissent les AGNEAUX.
 NAOMI: [[SHOW: THE BETHLEHEM STABLE: close on a little white lamb in the straw, lifting its head toward the soft glow of the manger just above it.]] [tenderly] Oh, mon petit agneau. Un jour, un homme le montrera et dira : « Voici l'Agneau de Dieu, qui ôte le péché du monde. »
 NAOMI: [[SHOW: THE BETHLEHEM STABLE: medium: the sleeping baby in the stone manger in his white swaddling cloths, and the little white lamb curled asleep on the straw just beside it. Music: CLOSE.]] [softly] Un vrai agneau pour le sacrifice. Ainsi l'Agneau de Dieu est né là où naissent les agneaux — dans une étable.
-NAOMI: [cheerfully] Alors, petits allumeurs — rassemblons tout ! Où le Roi de l'univers a-t-il choisi de naître ?
+NAOMI: [cheerfully] Alors, petits éclaireurs — rassemblons tout ! Où le Roi de l'univers a-t-il choisi de naître ?
 ELI: [excited] Dans une ÉTABLE ! Tout en bas — pour que personne ne soit trop petit pour lui !
 NAOMI: [playfully] Et qui a su la bonne nouvelle en premier ? Des rois dans un palais ?
 PIP: [giggles] Non ! Des bergers tout endormis — ceux qui gardent les agneaux !
-NAOMI: [cheerfully] C'est l'heure du quiz, petits allumeurs ! Combien de sortes de tout le monde se sont inclinées ce soir ? Criez-le bien fort !
+NAOMI: [cheerfully] C'est l'heure du quiz, petits éclaireurs ! Combien de sortes de tout le monde se sont inclinées ce soir ? Criez-le bien fort !
 PIP: [excited] CINQ ! Les anges, une étoile, les rois, les bergers — et les animaux !
 NAOMI: [tenderly] Et toi, mon petit — tu te sens parfois trop petit pour que Dieu te remarque ? Il vient justement chez les petits. Dis-lui ce soir : il y a de la place pour toi ici.
 NAOMI: [softly] Lampe tout bas. Dis-le pas à pas. Et ton cœur ne l'oubliera pas.
 NAOMI: [solemnly] « La Parole a été faite chair, et elle a habité parmi nous. » Jean, chapitre un, verset quatorze.
-NAOMI: Et avant d'aller au lit, petits allumeurs — demandez à quelqu'un que vous aimez d'ouvrir la vraie Bible avec vous, et lisez l'histoire de ce soir : Luc, chapitre deux, et Matthieu, chapitre deux.
+NAOMI: Et avant d'aller au lit, petits éclaireurs — demandez à quelqu'un que vous aimez d'ouvrir la vraie Bible avec vous, et lisez l'histoire de ce soir : Luc, chapitre deux, et Matthieu, chapitre deux.
 ELI: [cheerfully] Ta parole est une lampe à mes pieds —
 PIP: et une lumière sur mon sentier !
 ELI: [cheerfully] Quand la nuit est longue et noire —
 PIP: allume la lampe et chante sa gloire !
 ELI: [excited] Suis la lumière !
 PIP: Suis la lumière !
-NAOMI: [warmly] Une soirée manquée, petits allumeurs ? La première lumière, les deux frères, le roi berger — chaque histoire vous attend près de la lampe. Regardez-les vite !
+NAOMI: [warmly] Une soirée manquée, petits éclaireurs ? La première lumière, les deux frères, le roi berger — chaque histoire vous attend près de la lampe. Regardez-les vite !
 NAOMI: [playfully] La prochaine fois — un roi effrayé entend parler de l'étoile, et une maman cherche son Garçon pendant trois jours !
 NARRATOR: [[End card grammar: the lamp close and warm, the night deep behind it; the golden thread wound once around its base now, luminous and at rest.]] Abonne-toi pour la prochaine histoire de la Lampe.

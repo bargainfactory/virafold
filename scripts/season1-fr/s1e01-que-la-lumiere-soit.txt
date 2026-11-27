@@ -13,7 +13,7 @@ NARRATOR: [[Palette: deepest indigo. Three-second cold open: pure darkness, vast
 NAOMI: Les petits ! Les étoiles sont sorties, la nuit est douce... alors dites-moi — qui allume la lampe ?
 ELI: C'est NOUS qui allumons la lampe !
 PIP: Ooooh... regardez comme elle brille !
-NAOMI: Alors approchez-vous, petits allumeurs de lampe — car ce soir, c'est la toute première histoire qui ait jamais existé. Le commencement des commencements. Chantez avec moi !
+NAOMI: Alors approchez-vous, petits éclaireurs — car ce soir, c'est la toute première histoire qui ait jamais existé. Le commencement des commencements. Chantez avec moi !
 ELI: Ta parole est une lampe à mes pieds !
 PIP: Et une lumière sur mon sentier !
 ELI: Quand la nuit est longue et noire —
@@ -25,7 +25,7 @@ NAOMI: Entier, heureux, et sans besoin de rien, mon petit agneau. Et puis — pa
 NARRATOR: [[The formless deep: a vast dark world-sea without shape or shore under starless black, mists coiling over its face; a gentle brightness hovers low over the waters like a mother bird over her nest; no people anywhere — the world before mankind.]] La terre était informe et vide — pas encore de forme, rien encore dedans. Il y avait des ténèbres à la surface de l'abîme, et l'esprit de Dieu se mouvait au-dessus des eaux, tout proche et tout chaud, comme une maman oiseau au-dessus de son nid...
 VOICE(atlas): Que la lumière soit.
 NARRATOR: [[THE BIRTH OF THE UNIVERSE (locked reference art — universe-birth-approved): out of total darkness a single point ignites and ERUPTS — a vast blazing burst of golden light exploding outward through deep cosmic darkness, rays streaming across the whole frame, newborn stars kindling in the burst's wake, immense golden creation-clouds billowing at its edges; pure cosmos — no earth visible, no ground, no plants, no people.]] Et la lumière — FUT. Un éclat éblouissant, les petits, qui a donné naissance à tout un univers — des galaxies lancées au loin comme les étincelles d'un seul feu sacré.
-NARRATOR: [[The expanding cosmos: the burst's golden frontier still rolling outward through the black, spiral galaxies drifting apart in its wake like seeds on a slow wind, new stars kindling at the edges; no people anywhere.]] Et voici une merveille dans laquelle vos yeux vivent, petits allumeurs : l'univers continue de s'agrandir, ce soir même — parce que quand Dieu donne un ordre, il ne s'efface pas comme nos paroles. « Que la lumière soit » résonne encore dans les cieux. Il l'a dit une seule fois... et la création obéit encore.
+NARRATOR: [[The expanding cosmos: the burst's golden frontier still rolling outward through the black, spiral galaxies drifting apart in its wake like seeds on a slow wind, new stars kindling at the edges; no people anywhere.]] Et voici une merveille dans laquelle vos yeux vivent, petits éclaireurs : l'univers continue de s'agrandir, ce soir même — parce que quand Dieu donne un ordre, il ne s'efface pas comme nos paroles. « Que la lumière soit » résonne encore dans les cieux. Il l'a dit une seule fois... et la création obéit encore.
 ELI: [awe] L'ordre n'a jamais arrêté de MARCHER ?
 NAOMI: Jamais, Eli. Les savants, avec leurs grandes lunettes qui voient très loin, regardent le ciel s'élargir un peu plus chaque année — ils regardent l'écho de quatre mots.
 NARRATOR: [[Zoom back and down, far from the blazing cosmos: one small dark world, unformed and wrapped in deep waters, catching the newborn light across its face for the very first time — gold washing over a shoreless shadowed sea; no people anywhere — the world before mankind.]] Et la lumière est partie chercher — en bas, en bas, tout en bas — jusqu'à trouver un petit monde pas encore formé, sombre, profond, qui attendait. Notre monde, les petits. Pas encore fini. Pas encore façonné. Mais maintenant... éclairé.
@@ -60,7 +60,7 @@ VOICE(atlas): Que les eaux produisent en abondance des animaux vivants, et que d
 NARRATOR: [[Day five, first image: the seas coming ALIVE — shallows flashing silver with darting fish in their thousands, and down in the blue deeps great whales rolling and sounding, their songs almost visible in the water; no people anywhere.]] Et les eaux FOURMILLÈRENT — vairons et saumons, bancs d'argent qui tournent comme une seule créature brillante, et les grandes baleines, géantes douces qui roulent dans les profondeurs.
 NARRATOR: [[Day five, second image: the first flight — birds pouring up into the new sky in ribbons and wheels: sparrows, herons, eagles, gulls, songbirds of every color, crossing the pillar-sunbeams between the clouds and the sea; no people anywhere.]] Et le ciel reçut ses chanteurs — chaque plume et chaque chant, des ailes qui trouvaient la grande place que Dieu avait ouverte le deuxième jour. Il pense à tout, dans l'ordre, les petits.
 VOICE(atlas): Soyez féconds, multipliez, et remplissez les eaux des mers ; et que les oiseaux multiplient sur la terre.
-NAOMI: Vous avez entendu, petits allumeurs ? La toute première BÉNÉDICTION jamais prononcée — et il l'a dite sur des poissons et des oiseaux ! Notre Dieu bénissait déjà avant qu'il y ait quelqu'un d'autre à bénir.
+NAOMI: Vous avez entendu, petits éclaireurs ? La toute première BÉNÉDICTION jamais prononcée — et il l'a dite sur des poissons et des oiseaux ! Notre Dieu bénissait déjà avant qu'il y ait quelqu'un d'autre à bénir.
 VOICE(atlas): Que la terre produise des animaux vivants selon leur espèce, du bétail, des reptiles et des animaux terrestres, selon leur espèce.
 NARRATOR: [[Day six, first image: the plains filling with creatures — lions and lambs, deer and bears, oxen and little scurrying things; among them, without any fanfare, great long-necked and horned creatures of old walking the same young earth; no people anywhere — the world before mankind.]] Et le sixième jour vinrent les animaux de la terre — les doux et les grands, les rapides et les lents, des créatures que nous connaissons encore et de puissantes créatures d'autrefois — tous son idée à lui, tous bons.
 PIP: [excited] Les GRANDS aussi ? Ceux avec le long cou ?
@@ -85,7 +85,7 @@ ELI: Il a parlé, l'oiseau a fait son nid —
 PIP: et puis enfin... il a pensé à TOI, petit !
 NAOMI: [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny moving picture: animals of warm light passing one by one, each glowing brighter as it is known; no text anywhere.]] Regardez la lampe, les petits — quand la flamme ouvre sa petite fenêtre ronde, c'est là que nous gardons nos trésors. C'est l'heure du coffre aux trésors ! En ce temps-là, DONNER UN NOM à quelque chose, c'était en prendre soin, c'était dire « tu es à moi et je te connais ». Il a nommé le Jour et la Nuit, le Ciel, la Terre et les Mers... et il connaît TON nom aussi. Souviens-toi de ça — ça compte dans chaque histoire que nous raconterons.
 NAOMI: Alors, les petits — la chose claire de ce soir : la parole de Dieu FAIT les choses. Quand il parle, ça arrive — et ça CONTINUE d'arriver ; le ciel lui-même s'étire encore à son premier ordre. Tenez-vous bien à ça, parce que chaque promesse qu'il fera dans toutes nos histoires repose là-dessus : Celui qui a dit « que la lumière soit » et qui a obtenu un univers... tient parole.
-NAOMI: C'est l'heure du quiz, petits allumeurs ! Avec quoi Dieu a-t-il fait le monde entier — un marteau, des aides, ou sa parole ? Criez-le bien fort !
+NAOMI: C'est l'heure du quiz, petits éclaireurs ! Avec quoi Dieu a-t-il fait le monde entier — un marteau, des aides, ou sa parole ? Criez-le bien fort !
 PIP: Sa PAROLE ! Il l'a dit et c'était LÀ !
 NAOMI: Et quelle a été la toute dernière, la plus belle chose qu'il a faite ? Criez-le bien fort !
 ELI: Les GENS ! Faits à son image — faits comme lui !
@@ -95,7 +95,7 @@ NAOMI: Lampe tout bas. Dis-le pas à pas. Et ton cœur ne l'oubliera pas.
 NAOMI: Car il dit, et la chose arrive ; il ordonne, et elle existe. Psaume trente-trois, verset neuf.
 ELI: Car il dit, et la chose arrive.
 PIP: Il ordonne, et elle existe !
-NAOMI: Et avant d'aller au lit, petits allumeurs — demandez à quelqu'un que vous aimez d'ouvrir la vraie Bible avec vous, et lisez vous-mêmes l'histoire de ce soir : Genèse, chapitre un. C'est là que notre lampe prend son huile... et elle brille le plus fort entre vos mains.
+NAOMI: Et avant d'aller au lit, petits éclaireurs — demandez à quelqu'un que vous aimez d'ouvrir la vraie Bible avec vous, et lisez vous-mêmes l'histoire de ce soir : Genèse, chapitre un. C'est là que notre lampe prend son huile... et elle brille le plus fort entre vos mains.
 ELI: Ta parole est une lampe à mes pieds —
 PIP: et une lumière sur mon sentier !
 ELI: Suis la lumière !
