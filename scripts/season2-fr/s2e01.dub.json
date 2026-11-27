@@ -1,0 +1,30 @@
+{
+  "clip": "sv-49685947-cdb6-4790-8b5d-3f1b218648c8",
+  "label": "S2E01",
+  "lang": "fr",
+  "script": "scripts/season2-fr/s2e01-la-nuit-ou-jesus-est-ne.txt",
+  "sourceScript": "scripts/season2-fr/s2e01.source-en.txt",
+  "source": "English release cut v5.x (tools/master-work/sv-49685947-…/v5: v5build.mjs + plan.v5.json); caption-free scene segments rebuilt from that record by tools/dub-sources-s2e01.mjs",
+  "voices": {
+    "NARRATOR": { "voice": "Qrl71rx6Yg8RvyPYRGCQ", "name": "Guillaume (ElevenLabs shared FR voice)", "settings": { "speed": 0.93 } },
+    "NAOMI": { "voice": "eve" },
+    "ELI": { "voice": "luna" },
+    "PIP": { "voice": "helix" },
+    "GABRIEL": { "voice": "xai:lumen", "fx": "angel" },
+    "THE BRIGHT ANGEL": { "voice": "xai:lumen", "fx": "angel" },
+    "THE HEAVENLY HOST": { "voice": "xai:lumen", "fx": "angel" },
+    "MARY": { "voice": "xai:liora" },
+    "ELIZABETH": { "voice": "xai:ursa" },
+    "THE MAGI": { "voice": "xai:sirius" },
+    "THE SHEPHERDS": { "voice": "xai:castor" }
+  },
+  "cuts": {},
+  "hook": { "text": "[whispers] La lumière est descendue !", "voice": "eve", "video": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs/coldopen_fr.mp4", "audio": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs/open_audio_fr.wav" },
+  "cards": { "open": false, "brand": "La Lampe et le Fil", "title": "", "end": "", "endVideo": "tools/master-work/sv-49685947-cdb6-4790-8b5d-3f1b218648c8/v5/outro.mp4" },
+  "sourceSegments": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs",
+  "musicMode": "elastic",
+  "leadMusic": "silent-fadein",
+  "fillHoles": true,
+  "quietCap": 3.5,
+  "slowMax": 1.4
+}

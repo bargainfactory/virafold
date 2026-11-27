@@ -267,11 +267,18 @@ function voice() {
   const VD = path.join(OUT, "voice");
   fs.mkdirSync(VD, { recursive: true });
   const want = jobs.map((j) => j.id);
-  const groups = Array.from({ length: 6 }, () => []);
-  want.forEach((id, k) => groups[k % 6].push(`${id}.mp3`, `${id}.json`));
-  const procs = groups.filter((g) => g.length).map((g) => spawnSync("bash", ["-c",
-    `set -o pipefail; ssh -i "${posix(KEY)}" -o ConnectTimeout=20 ${HOST} "cd ${rdir}/out && tar -cf - ${g.join(" ")}" | tar -xf - -C "${posix(VD)}"`], { stdio: "inherit" }));
-  const missing = want.filter((id) => !fs.existsSync(path.join(VD, `${id}.mp3`)));
+  // a stream can stall when the box is busy: keep-alives end a dead one, a time limit ends a hung one,
+  // and whatever is still missing is asked for again in a fresh stream
+  const have = (id) => fs.existsSync(path.join(VD, `${id}.mp3`)) && fs.existsSync(path.join(VD, `${id}.json`));
+  for (let pass = 0; pass < 4; pass++) {
+    const need = want.filter((id) => pass === 0 || !have(id));
+    if (!need.length) break;
+    const groups = Array.from({ length: pass === 0 ? 6 : 1 }, () => []);
+    need.forEach((id, k) => groups[k % groups.length].push(`${id}.mp3`, `${id}.json`));
+    for (const g of groups.filter((x) => x.length)) spawnSync("bash", ["-c",
+      `set -o pipefail; ssh -i "${posix(KEY)}" -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 ${HOST} "cd ${rdir}/out && tar -cf - ${g.join(" ")}" | tar -xf - -C "${posix(VD)}"`], { stdio: "inherit", timeout: 600_000 });
+  }
+  const missing = want.filter((id) => !have(id));
   if (missing.length) throw new Error(`voice files missing after pull: ${missing.join(", ")}`);
   log(`voice: pulled ${want.length} lines into ${VD}`);
 }
