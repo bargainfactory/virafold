@@ -126,12 +126,14 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
 
 ## Titles and thumbnails
 
-- YouTube title: `<story> | Bible Stories for Kids | The Lamp & The Thread`.
-- Thumbnail: 2–3 words with the hero's name largest (yellow rounded bold lettering, thick dark outline),
-  one character close-up on the right, small series badge top-left, bottom-right kept clear.
-- S2E01 (owner, 2026-11-25): white lettering with a red outline over the whole nativity gathered —
-  the Child with His halo in the manger, Mary, Joseph, the animals, shepherds, angels, the star and the
-  crowned Magi ("D - the whole nativity gathered (white and red).jpg").
-- S1E03 (owner, 2026-11-26): the same layout over the blame-chain picture (the LORD's figure of light
-  standing, Adam pointing at Eve, Eve pointing at the serpent), yellow lettering with a white outline.
-  That picture is also the film's opening hook.
+- YouTube title: the name a parent searches for comes first — `<story> | Bible Stories for Kids | The Lamp & The Thread`,
+  e.g. "Jesus Is Born!", "Adam & Eve", "Noah's Ark" (owner, 2026-11-27).
+- Thumbnail, one style for the whole channel (owner, 2026-11-27): the Anton typeface, solid red (#E1121E) with a
+  thick white outline and a soft dark shadow, ONE line across the top over a blurred, darkened band (the picture
+  moved down about 90–100 px so the words sit above every head); 2–3 words, the hero's name first; no series badge
+  (unreadable at phone size); bottom-right corner kept clear for the duration stamp. The picture is a frame from the
+  film itself, shows what the first minutes deliver, and obeys every ruling above (halos, God never a figure,
+  angels of light, modesty). Check it at 168x94 before installing. Recipe: `mk` in the scratch `thumb3` notes —
+  scale/crop 1280x720, eq saturation 1.12 contrast 1.04, Anton ~124–132 px, borderw 9 white.
+- Installed: S2E01 "JESUS IS BORN!" (nativity gathered); S1E03 "ADAM & EVE" (the blame chain, Eve pointing down).
+- YouTube's A/B test cannot be used on made-for-kids videos: test by hand, one change at a time, 7–14 days.
