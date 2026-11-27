@@ -57,8 +57,17 @@ export async function describeImage(image: Buffer, instruction: string): Promise
  * {prompt, image: {url}} → {data: [{url}]}). The source image is published at
  * a one-time token URL the API can fetch, then removed. Null on any failure —
  * callers fall back to fresh generation.
+ *
+ * Several images (an array of 2–5) make one multi-image edit: the API takes
+ * up to five source images in `images`, addressed in the prompt as <IMAGE_0>,
+ * <IMAGE_1> … in the order sent (docs.x.ai multi-image editing). Its output
+ * takes the FIRST image's shape unless `aspectRatio` says otherwise.
  */
-export async function editImage(image: Buffer, rawPrompt: string): Promise<Buffer | null> {
+export async function editImage(
+  image: Buffer | Buffer[],
+  rawPrompt: string,
+  opts?: { aspectRatio?: "16:9" | "9:16" }
+): Promise<Buffer | null> {
   const prompt = (await import("./look")).applyLook(rawPrompt);
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (!xaiKey) return null;
@@ -66,16 +75,22 @@ export async function editImage(image: Buffer, rawPrompt: string): Promise<Buffe
   const { publicOriginStatic } = await import("./base-url");
   const crypto = await import("node:crypto");
   fs.mkdirSync(FRAMES_DIR, { recursive: true });
-  const token = crypto.randomBytes(16).toString("hex");
-  const framePath = path.join(FRAMES_DIR, `${token}.png`);
-  fs.writeFileSync(framePath, image);
+  const sources = (Array.isArray(image) ? image : [image]).slice(0, 5);
+  if (!sources.length) return null;
+  const tokens = sources.map(() => crypto.randomBytes(16).toString("hex"));
+  const framePaths = tokens.map((t) => path.join(FRAMES_DIR, `${t}.png`));
+  sources.forEach((buf, k) => fs.writeFileSync(framePaths[k], buf));
+  const urlOf = (t: string) => `${publicOriginStatic()}/api/frames/${t}`;
   try {
     const resp = await fetch("https://api.x.ai/v1/images/edits", {
       method: "POST",
       headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt,
-        image: { url: `${publicOriginStatic()}/api/frames/${token}` },
+        ...(sources.length > 1
+          ? { images: tokens.map((t) => ({ url: urlOf(t) })) }
+          : { image: { url: urlOf(tokens[0]) } }),
+        ...(opts?.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}),
       }),
       signal: AbortSignal.timeout(90_000),
     });
@@ -90,7 +105,7 @@ export async function editImage(image: Buffer, rawPrompt: string): Promise<Buffe
   } catch {
     return null;
   } finally {
-    fs.rmSync(framePath, { force: true });
+    for (const p of framePaths) fs.rmSync(p, { force: true });
   }
 }
 

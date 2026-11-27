@@ -269,6 +269,56 @@ export function designGlows(design: string): boolean {
   );
 }
 
+// What says a figure IS light: a face or figure made of light, no features,
+// wholly light. Checked match by match, so a design that says what the
+// character is NOT ("never a figure made of light" — Adam's unfallen form)
+// does not count.
+const LIGHT_BEING =
+  /\bangel(?:s|ic)?\b|featureless|\bno (?:drawn )?(?:face|features)\b|\bfaces? (?:is |are )?(?:only |made )?(?:of )?(?:pure |soft |warm |golden |white-gold )*light\b|\bfigures? of [a-z, -]{0,30}\blight\b|\b(?:made|rendered) (?:wholly |entirely )?(?:of|as) [a-z, -]{0,30}\blight\b|\bwholly (?:overwhelming )?light\b|\b[a-z]+-shaped [a-z ]{0,20}\blight\b/gi;
+
+/**
+ * A being of light — God under any of His names, an angel, a figure whose
+ * design makes face or body of light — as opposed to a human being, who keeps
+ * human skin even when a soft glow rests on them (designGlows). The 3D
+ * re-rendering of a sheet asks for one or the other: told about both, it gave
+ * Joseph of Nazareth glowing pale skin in three panels of his 3D sheet.
+ */
+export function beingOfLight(name: string, design: string): boolean {
+  if (isGodName(name) || /\b(?:angels?|heavenly host|cherub(?:im)?|seraph(?:im)?)\b/i.test(name)) return true;
+  for (const m of design.matchAll(LIGHT_BEING)) {
+    const before = design.slice(Math.max(0, (m.index ?? 0) - 28), m.index);
+    if (!/\b(?:never|not|nor|no|without)\b[^,;.:]*$/i.test(before)) return true;
+  }
+  return false;
+}
+
+/**
+ * What a multi-image edit is told about its references (xAI addresses them as
+ * <IMAGE_0>, <IMAGE_1> … in the order sent): the place's plate first when
+ * there is one, then each person's sheet. A sheet only says who someone is —
+ * img2img from line-up sheets has handed back "storybook pages" with the
+ * line-up still in them, so the brief forbids every trace of a sheet's layout.
+ * `others` = people the picture names who have no reference here.
+ */
+export function referenceBrief(people: readonly string[], place: string | null, others: number): string {
+  const tag = (k: number) => `<IMAGE_${k}>`;
+  const off = place ? 1 : 0;
+  const roles = [
+    ...(place ? [`${tag(0)} is the set, ${place}`] : []),
+    ...people.map((n, k) => `${tag(k + off)} is the character reference sheet of ${n}`),
+  ];
+  return (
+    ` The reference images: ${roles.join("; ")}.` +
+    " Paint ONE new scene for exactly this moment, as one continuous full-bleed cinematic frame." +
+    (place
+      ? ` The place is the place of ${tag(0)}: the same buildings, objects, shapes, materials and colours — each object in it is that very object, never another one like it — seen from whatever view and distance this moment calls for.`
+      : "") +
+    ` ${people.map((n, k) => `${n} is the person of ${tag(k + off)}`).join("; ")} — the same face, age, skin tone, hair, build, clothes and colours as on that sheet, now posed, lit and placed for this moment.` +
+    (others ? " Anyone else this scene names is painted from the words above." : "") +
+    " A sheet only shows who a person is: never copy its layout — no side-by-side views, no repeated copies of anyone, no panels, no line-up, no plain studio backdrop; each person appears EXACTLY ONCE. NOT a storybook page, no page borders, no margins, no caption area, and ABSOLUTELY NO text, letters, or words anywhere; if any text, panel or page layout would appear, replace it with plain scenery instead."
+  );
+}
+
 /** A design that must be framed at the waist: the rotating framing words of a
  *  style ("wide establishing shot", "low-angle wonder shot") must not undo it. */
 export function designIsWaistUp(design: string): boolean {

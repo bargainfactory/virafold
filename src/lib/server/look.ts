@@ -73,7 +73,12 @@ export function applyLook(prompt: string): string {
  * re-rendering of the same sheet, kept beside it as `<name>.3d.png` so every
  * 3D film uses the same one.
  */
-export async function sheetForLook(sheetPath: string, kind: "character" | "place"): Promise<Buffer> {
+export async function sheetForLook(
+  sheetPath: string,
+  kind: "character" | "place",
+  /** Who the sheet shows, so a human is never re-rendered as light. */
+  who?: { name: string; design: string }
+): Promise<Buffer> {
   const fs = await import("node:fs");
   const buf = fs.readFileSync(sheetPath);
   if (current !== "3d") return buf;
@@ -84,9 +89,18 @@ export async function sheetForLook(sheetPath: string, kind: "character" | "place
     /* not made yet */
   }
   const { editImage } = await import("./images");
+  // One sentence for the one kind of figure this sheet shows. The prompt used
+  // to describe a human AND an angel of light for every sheet, and Joseph of
+  // Nazareth's 3D sheet came back with glowing pale skin in three panels.
+  const { beingOfLight } = await import("./story-forms");
+  const skin = !who
+    ? "A human character has warm, deeply sun-tanned olive-brown Middle-Eastern skin. An angel or being of light is made wholly of light instead: its face stays pure featureless light, and its hair, neck, hands and feet are pure glowing white-gold light too, with no human skin tone anywhere on it, and a strong bright radiance pours from the whole figure."
+    : beingOfLight(who.name, who.design)
+      ? "This is a being of light, made wholly of light: its face stays pure featureless light, and its hair, neck, hands and feet are pure glowing white-gold light too, with no human skin tone anywhere on it, and a strong bright radiance pours from the whole figure."
+      : "This is an ordinary human being of flesh and blood: keep exactly the skin tone the sheet gives them — warm, deeply sun-tanned brown, never lighter, never pale, white, grey or luminous — matte natural skin lit only by soft ordinary studio light. Nothing about this person glows, shines or gives off light: no halo, no radiance, no light coming from the face, skin, hair or clothes, unless the sheet itself shows one, and then exactly as much as it shows.";
   const prompt =
     kind === "character"
-      ? "Re-render this exact character reference sheet as a premium 3D computer-animated family feature film character model sheet: the very same character in every panel — the same face, age, skin tone, hair, beard, build, clothes and colours, the same views in the same layout on the same plain light background — now as a fully modelled and rendered 3D character with soft subsurface-scattered skin, finely detailed hair and woven cloth, appealing rounded design and soft studio lighting. A human character has warm, deeply sun-tanned olive-brown Middle-Eastern skin. An angel or being of light is made wholly of light instead: its face stays pure featureless light, and its hair, neck, hands and feet are pure glowing white-gold light too, with no human skin tone anywhere on it, and a strong bright radiance pours from the whole figure. Change nothing else about who the character is or what they wear. Absolutely no text, letters or labels."
+      ? `Re-render this exact character reference sheet as a premium 3D computer-animated family feature film character model sheet: the very same character in every panel — the same face, age, skin tone, hair, beard, build, clothes and colours, the same views in the same layout on the same plain light background — now as a fully modelled and rendered 3D character with soft subsurface-scattered skin, finely detailed hair and woven cloth, appealing rounded design and soft studio lighting. ${skin} Change nothing else about who the character is or what they wear. Absolutely no text, letters or labels.`
       : "Re-render this exact place as a premium 3D computer-animated family feature film set: the very same place, layout, objects, colours, time of day and camera view, now fully modelled and rendered in 3D with physically based materials, cinematic global illumination and gentle depth of field. No people, no animals, nothing added or removed, absolutely no text or letters.";
   const out = await editImage(buf, prompt).catch(() => null);
   if (!out) return buf;

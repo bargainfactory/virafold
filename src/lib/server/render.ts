@@ -37,8 +37,10 @@ import {
   oneEntryPerFigure,
   parseForms,
   plainCastName,
+  referenceBrief,
   stagedByDirection,
   withoutFormNotes,
+  wordIn,
   type StoryForm,
 } from "./story-forms";
 import { galleryGet, galleryPut, pictureCueOf, stripCue, type PictureCue } from "./picture-cues";
@@ -2599,7 +2601,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             if (hit) {
               // The registered look is authoritative — design and pixels both.
               storyCast[c].design = hit.design;
-              const buf = await (await import("./look")).sheetForLook(hit.sheetPath!, "character");
+              const buf = await (await import("./look")).sheetForLook(hit.sheetPath!, "character", {
+                name: key,
+                design: hit.design,
+              });
               story360.push(buf);
               fs.writeFileSync(path.join(jobDir, `story360_${c}.png`), buf);
               continue;
@@ -2640,7 +2645,15 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             if (r.charname === "JESUS") continue;
             if (inFilm.has(r.charname) || !r.sheetPath || !fs.existsSync(r.sheetPath)) continue;
             inFilm.add(r.charname);
-            const buf = fs.readFileSync(r.sheetPath);
+            // A 3D film's bench rides the 3D sheets too: it read the 2D file,
+            // so a recalled character came into a 3D picture as a flat drawing.
+            // Only a name the script uses can ever be cast, and each first
+            // re-rendering is a paid edit (the registry holds over a hundred
+            // people), so only those are re-rendered; the rest are never used.
+            const named = isGodName(r.charname) || wordIn(clip.script ?? "", r.charname.replace(/^THE\s+/i, ""));
+            const buf = named
+              ? await (await import("./look")).sheetForLook(r.sheetPath, "character", { name: r.charname, design: r.design })
+              : fs.readFileSync(r.sheetPath);
             storyCast.push({ name: r.charname, design: r.design, aliases: [] });
             story360.push(buf);
             fs.writeFileSync(path.join(jobDir, `story360_${storyCast.length - 1}.png`), buf);
@@ -2673,7 +2686,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // both, exactly like a registered character: a script cannot
                 // drift a locked look. Changing one is done in the registry.
                 design = hit.design;
-                sheet = await (await import("./look")).sheetForLook(hit.sheetPath!, "character");
+                sheet = await (await import("./look")).sheetForLook(hit.sheetPath!, "character", {
+                  name: f.name,
+                  design: hit.design,
+                });
                 if (hit.design.trim() !== f.design.trim()) {
                   console.warn(
                     `[forms] ${clip.id}: ${key} — the script's wording differs from the registered form; the registered one is used`
@@ -2727,6 +2743,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // consistent as faces.
         const placeDefs: { name: string; desc: string }[] = [];
         const placePlates: (Buffer | null)[] = [];
+        // A 3D film anchors a story picture on every reference it has at once
+        // — the sheets of the people in it and the plate of its place — in one
+        // multi-image edit (the painting loop below). A 2D film keeps its
+        // one-reference routes exactly as they were.
+        const multiRef = (await import("./look")).filmLook() === "3d";
         if (dialogueBeats && clip.script) {
           for (const m of clip.script.matchAll(/^#\s*PLACE\s*[—-]\s*([^:]{2,40}):\s*(.{10,400})$/gim)) {
             placeDefs.push({ name: m[1].trim(), desc: m[2].trim() });
@@ -2929,6 +2950,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           let beatStaged = false;
           // A form of this beat must be framed at the waist.
           let beatWaistUp = false;
+          // Everyone of this beat who has a sheet (the sheet of the form they
+          // wear here, else their own), the speaker and then the first named
+          // first — the people of a 3D film's multi-image edit.
+          let beatRefs: { name: string; sheet: Buffer }[] = [];
+          let beatNamed = 0;
           if (beatFrame === false) {
             if (storyCast?.length) {
               // Prefer the divine-speech-stripped text for name matching
@@ -2991,6 +3017,23 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   soloCast = storyCast.indexOf(present[0]);
                   soloForm = formed[0] ? storyForms.indexOf(formed[0]) : -1;
                 }
+                const firstAt = (c: (typeof present)[number]) => {
+                  if (who.includes(c.name.toLowerCase())) return -1;
+                  const re = new RegExp(`(^|[^a-z])${esc(c.name.toLowerCase())}([^a-z]|$)`);
+                  const d = dirLower.search(re);
+                  const t = lower.search(re);
+                  return d >= 0 ? d : t >= 0 ? 1e6 + t : 2e6;
+                };
+                beatNamed = present.length;
+                beatRefs = present
+                  .map((c, k) => ({
+                    name: c.name,
+                    sheet: formed[k] ? formed[k]!.sheet : story360[storyCast.indexOf(c)],
+                    at: firstAt(c),
+                  }))
+                  .filter((r): r is { name: string; sheet: Buffer; at: number } => !!r.sheet)
+                  .sort((a, b) => a.at - b.at)
+                  .map(({ name, sheet }) => ({ name, sheet }));
               }
               // Angels the direction stages without a cast entry (the host
               // over the shepherds' field) shine by design as well — unless
@@ -3119,12 +3162,51 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // Cast-less story beats that name a registered place render from its
           // plate — the same set every time.
           let placeAnchor: Buffer | null = null;
-          if (beatFrame === false && !signOff && !beatCast && placeDefs.length) {
+          // A 3D film's plate for this picture, with or without people in it:
+          // the place its DIRECTION names first (the label every direction
+          // leads with). The whole line used to choose, spoken words included,
+          // and the first DECLARED place found anywhere in it won. At the same
+          // spot the longer name wins: "THE ARK AGROUND" is not "THE ARK".
+          let scenePlate: Buffer | null = null;
+          let scenePlace: string | null = null;
+          if (beatFrame === false && !signOff && placeDefs.length && multiRef) {
+            const lowDir = directionOf(scene.text).toLowerCase();
+            let pi = -1;
+            let at = Infinity;
+            placeDefs.forEach((p, k) => {
+              const j = lowDir.indexOf(p.name.toLowerCase());
+              if (j >= 0 && (j < at || (j === at && p.name.length > placeDefs[pi].name.length))) [pi, at] = [k, j];
+            });
+            if (pi >= 0 && placePlates[pi]) [scenePlate, scenePlace] = [placePlates[pi]!, placeDefs[pi].name];
+            if (!beatCast) placeAnchor = scenePlate;
+          } else if (beatFrame === false && !signOff && !beatCast && placeDefs.length) {
             const lowText = scene.text.toLowerCase();
             const pi = placeDefs.findIndex((p) => lowText.includes(p.name.toLowerCase()));
             if (pi >= 0) placeAnchor = placePlates[pi] ?? null;
           }
+          // Every reference of a 3D story picture in ONE edit (the API takes
+          // five images): the plate first, then the sheets. Before, a sheet
+          // anchored only a picture of ONE person and the plate only a picture
+          // of NOBODY — S1E05's "exactly two people" door pictures and its
+          // family on the mountain were painted from words alone, and the ark
+          // beside Noah was a new ark every time. A failed multi-image edit
+          // falls back to the one-reference routes below.
+          const multiRefs = multiRef && beatFrame === false && !signOff ? beatRefs.slice(0, scenePlate ? 4 : 5) : [];
+          const multiAnchor = multiRefs.length >= 2 || (multiRefs.length === 1 && scenePlate !== null);
           const genOnce = async (): Promise<Buffer | null> => {
+            if (multiAnchor) {
+              const { editImage } = await import("./images");
+              const out = await editImage(
+                [...(scenePlate ? [scenePlate] : []), ...multiRefs.map((r) => r.sheet)],
+                `${beatPrompt}${referenceBrief(
+                  multiRefs.map((r) => r.name),
+                  scenePlate ? scenePlace : null,
+                  beatNamed - multiRefs.length
+                )}`,
+                { aspectRatio: wide ? "16:9" : "9:16" }
+              );
+              if (out) return out;
+            }
             if (anchored) {
               const { editImage } = await import("./images");
               const out = await editImage(

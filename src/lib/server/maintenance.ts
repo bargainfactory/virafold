@@ -42,12 +42,17 @@ const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
  *  - music: generated motifs, leitmotifs and the sound-effect cache.
  *  - register.json: how many features the series has told (title-card stars).
  *  - restore: photo-restoration jobs — originals, results, provenance.
+ *  - gallery: the pictures kept under picture-cue keys (KEEP / AHEAD) that
+ *    later episodes RECALL. Its files live one folder down (one per user), so
+ *    the top folder's age stops at the day the first user's folder was made —
+ *    by the rule below it was an orphan two days after the first cue picture.
  */
 export const DURABLE_RENDER_ENTRIES: ReadonlySet<string> = new Set([
   "storycast",
   "music",
   "register.json",
   "restore",
+  "gallery",
   // Passport orders, photo videos and event galleries: each product purges
   // its own folder on its own published schedule (step 0 below).
   "photo",
