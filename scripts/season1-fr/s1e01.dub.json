@@ -1,0 +1,66 @@
+{
+  "clip": "sv-a8b843ce-3905-4dfd-b481-5003c3c646de",
+  "label": "S1E01",
+  "lang": "fr",
+  "script": "scripts/season1-fr/s1e01-que-la-lumiere-soit.txt",
+  "sourceScript": "scripts/season1-fr/s1e01.source-en.txt",
+  "voices": {
+    "NARRATOR": {
+      "voice": "Qrl71rx6Yg8RvyPYRGCQ",
+      "name": "Guillaume (ElevenLabs shared FR voice)",
+      "settings": {
+        "speed": 0.93
+      }
+    },
+    "NAOMI": {
+      "voice": "eve"
+    },
+    "ELI": {
+      "voice": "luna"
+    },
+    "PIP": {
+      "voice": "helix"
+    },
+    "VOICE": {
+      "voice": "atlas",
+      "fx": "god"
+    }
+  },
+  "speakerTints": {
+    "NAOMI": 0,
+    "ELI": 1,
+    "PIP": 2,
+    "VOICE": 3
+  },
+  "cuts": {
+    "3": "first five minutes: lamp room kept under 10 s (Pip's 'regardez comme elle brille')",
+    "4": "first five minutes: greeting + song invitation in the lamp room",
+    "5": "first five minutes: sung jingle before the story",
+    "6": "first five minutes: sung jingle before the story",
+    "7": "first five minutes: sung jingle before the story",
+    "8": "first five minutes: sung jingle before the story",
+    "9": "first five minutes: lamp-room conversation before the story (Eli's question)",
+    "10": "first five minutes: lamp-room conversation before the story (Naomi's 64 s answer: God outside time, space and matter)",
+    "11": "first five minutes: lamp-room conversation before the story (Pip)",
+    "12": "first five minutes: lamp-room conversation before the story (Naomi's bridge into the story)"
+  },
+  "hook": {
+    "beat": 8,
+    "text": "[whispers] Dieu a dit — et cela fut !",
+    "voice": "eve"
+  },
+  "thumbBeat": 8,
+  "cards": {
+    "brand": "La Lampe et le Fil",
+    "title": "Épisode 1 : Que la lumière soit",
+    "end": "Suis la lumière.",
+    "cardBeat": 8
+  },
+  "quietCap": 3.5,
+  "trims": {
+    "1": "Les étoiles sont sorties, la nuit est douce..."
+  },
+  "trimsWhy": {
+    "1": "first five minutes: lamp room under 10 s (Naomi keeps \"Les petits ! Alors dites-moi — qui allume la lampe ?\")"
+  }
+}
