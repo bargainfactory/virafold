@@ -43,6 +43,15 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
 - **The guiding star** is always ahead of the Magi — in the direction they ride, look and point — never
   behind them (owner, 2026-11-25).
 - **The birth (S2E01):** light filling the manger; kept as rendered (owner, 2026-11-25).
+- **3D characters are rounded and cartoony (owner, 2026-11-27):** soft rounded faces and friendly
+  animated-film proportions, the same style for every person in a film; never semi-realistic.
+- **Noah and the ark (S1E05, owner 2026-11-27):** the ark is the shape Genesis 6:14–16 gives — a huge
+  long flat-roofed rectangular chest, one door in its side, a window band under the roof, three decks;
+  never a rounded boat. Outside it is warm cypress-wood brown like the inside, the pitch showing only as
+  dark sealed seams. The animals come from every part of the world, as many kinds as possible, not
+  only those of the Bible lands.
+- **Jesus quoted in a Season 1 story (owner, 2026-11-27):** when Naomi quotes Jesus' words, the picture
+  is a close view of the clay lamp, the camera pushing in, and Jesus with His halo inside its glow.
 - **The serpent (S1E03):** has legs before the curse, goes on its belly after; one size throughout.
 - **The cherubim (S1E03, owner 2026-11-25):** beings of light like every other angel, not bronze or
   statue-like guardians. With them ONE great flaming sword with a handle, turning every way by itself
