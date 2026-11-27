@@ -43,6 +43,11 @@ const HOST = "root@45.76.15.204";
 const KEY = path.join(os.homedir(), ".ssh", "echoforge_vultr");
 const SR = 44100;
 const W = 1920, H = 1080, FPS = 30;
+// One picture format for every frame of the film: 8-bit 4:2:0, limited ("tv") range, colour matrix left unspecified
+// (a full-range or GBR-tagged piece — e.g. a patch whose grey mask PNG drags the chain to yuvj420p/gbr — is
+// misread by decoders that honour the tag).
+const NORM = "scale=out_range=tv,format=yuv420p,setparams=range=tv:colorspace=unknown";
+const TAGS = ["-color_range", "tv", "-colorspace", "unknown"];
 const log = (...a) => console.log(...a);
 const posix = (p) => p.replace(/\\/g, "/");
 
@@ -472,6 +477,13 @@ function findPeriod(m, s0, s1) {
   return rel < 0.02 ? { period: fl, corr: 1 - rel } : null;
 }
 
+// per-frame pix_fmt / range / matrix of a video, counted (a splice of differently tagged pieces shows up here)
+function frameFormats(file) {
+  const out = sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pix_fmt,color_range,color_space", "-of", "csv=p=0", file]).stdout;
+  const c = {}; for (const l of out.split(/\r?\n/)) { const k = l.trim().replace(/,+$/, ""); if (k) c[k] = (c[k] ?? 0) + 1; }
+  return c;
+}
+
 // ---------------------------------------------------------------- elastic stem re-fit
 // segs: [srcStart, srcEnd, newStart, newEnd] (seconds, film time), in order. Each new span gets its
 // own source span: cut short where it is shorter; where it is longer, the source is loop-extended
@@ -638,12 +650,12 @@ async function build() {
       // the source film's own (caption-free) hook shot, re-timed to the new whisper: trimmed, or its
       // last frame held
       sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(PLAN, plan.hook ?? "hook.mp4"), "-vf",
-        `fps=30,tpad=stop_mode=clone:stop_duration=3,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1`,
-        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", path.join(WD, "hook.mp4")]);
+        `fps=30,tpad=stop_mode=clone:stop_duration=3,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1,${NORM}`,
+        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", path.join(WD, "hook.mp4")]);
     } else {
       sh("ffmpeg", ["-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", (hookDur + 0.2).toFixed(2), "-i", upOf(hookBeat.file), "-vf",
-        `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
-        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", path.join(WD, "hook.mp4")]);
+        `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1,${NORM}`,
+        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", path.join(WD, "hook.mp4")]);
     }
   }
   const openCard = cfg.cards?.open !== false;
@@ -670,14 +682,14 @@ async function build() {
     `eq=brightness='-0.42+0.04*sin(2*PI*t/2.2)':saturation=0.8,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_brand.txt:fontsize=${small}:fontcolor=0xf2b63c:borderw=3:bordercolor=black@0.7:x=(w-text_w)/2:y=h*0.30:alpha='min(1,t*2.5)',` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=4:bordercolor=black@0.75:x=(w-text_w)/2:y=(h-text_h)/2:alpha='min(1,max(0,(t-0.55)*2))',` +
-    `fade=t=in:d=0.4,fade=t=out:st=3.0:d=0.5,setsar=1`, "-frames:v", "105", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", "card_open.mp4"], { cwd: WD });
+    `fade=t=in:d=0.4,fade=t=out:st=3.0:d=0.5,setsar=1,${NORM}`, "-frames:v", "105", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", "card_open.mp4"], { cwd: WD });
   // endVideo: the source cut's own closing shot when it carries no lettering (S2E01 v5's outro)
   if (cfg.cards.endVideo) fs.copyFileSync(path.resolve(cfg.cards.endVideo), path.join(WD, "card_end.mp4"));
   else sh("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-t", String(tail), "-i", `color=c=0x15112a:s=${W}x${H}:r=30`, "-vf",
     `drawtext=fontfile='${DEJAVU}':textfile=card_end_main.txt:fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_end.txt:fontsize=${small}:fontcolor=0xf3ebdc:x=(w-text_w)/2:y=h*0.62,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_stars.txt:fontsize=${Math.round(small * 0.8)}:fontcolor=0xf2b63c@0.85:x=(w-text_w)/2:y=h*0.74,` +
-    `fade=t=in:d=0.5,fade=t=out:st=${(tail - 1).toFixed(1)}:d=1,setsar=1`, "-frames:v", String(Math.round(tail * 30)), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", "card_end.mp4"], { cwd: WD });
+    `fade=t=in:d=0.5,fade=t=out:st=${(tail - 1).toFixed(1)}:d=1,setsar=1,${NORM}`, "-frames:v", String(Math.round(tail * 30)), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", "card_end.mp4"], { cwd: WD });
 
   // time map: source film time -> new film time (piecewise linear per beat; cut beats collapse)
   const keptByK = new Map(beats.map((b) => [b.k, b]));
@@ -951,11 +963,11 @@ async function build() {
   if (!fs.existsSync(path.join(WD, "fonts"))) fs.cpSync(path.join(PLAN, "fonts"), path.join(WD, "fonts"), { recursive: true });
   const probe = (f, entries) => sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", entries, "-of", "csv=p=0", f]).stdout.trim().split(",");
   const KMAX = cfg.slowMax ?? 1.4, LIPLO = cfg.lipWarpMin ?? 0.6, LIPHI = cfg.lipWarpMax ?? 1.8;
-  const out3 = (grade, ass) => `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},${grade}null,setsar=1,${ass}[v]`;
+  const out3 = (grade, ass) => `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},${grade}null,setsar=1,${ass},${NORM}[v]`;
   const kenBurns = (frames, grade, ass) => {
     const hold = Math.min(15, Math.floor(frames / 4)), span = Math.max(1, frames - 1 - hold);
     const PP = `min(1,max(0,(on-${hold})/${span}))`, EE = `(${PP}*${PP}*(3-2*${PP}))`;
-    return `[0:v]scale=${W * 2}:${H * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${H * 2},zoompan=z='1+0.060*${EE}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30,vignette=PI/5,${grade}null,setsar=1,${ass}[v]`;
+    return `[0:v]scale=${W * 2}:${H * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${H * 2},zoompan=z='1+0.060*${EE}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30,vignette=PI/5,${grade}null,setsar=1,${ass},${NORM}[v]`;
   };
   const lipReport = [];
   const segJobs = beats.map((b, j) => async () => {
@@ -1021,7 +1033,7 @@ async function build() {
     const key = crypto.createHash("sha1").update(JSON.stringify([src, fs.statSync(src).size, frames, fc, inOpts, fs.readFileSync(path.join(WD, `seg_${b.i}.ass`), "utf8")])).digest("hex");
     const keyP = path.join(WD, `seg_${b.i}.key`);
     if (fs.existsSync(path.join(WD, `seg_${b.i}.mp4`)) && fs.existsSync(keyP) && fs.readFileSync(keyP, "utf8") === key) return;
-    const r = await ffAsync(["-y", "-v", "error", ...inOpts, "-i", src, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
+    const r = await ffAsync(["-y", "-v", "error", ...inOpts, "-i", src, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
     if (r.code !== 0) throw new Error(`segment ${b.i} (${b.file}): ${r.err.slice(-400)}`);
     fs.writeFileSync(keyP, key);
   });
@@ -1035,6 +1047,16 @@ async function build() {
   // 8. concat + mix + two-pass loudness (-14 LUFS, true peak under -1.5)
   log("8/8 mix + master…");
   const list = [fs.existsSync(path.join(WD, "hook.mp4")) ? "hook.mp4" : null, openCard ? "card_open.mp4" : null, ...beats.map((b) => `seg_${b.i}.mp4`), "card_end.mp4"].filter(Boolean);
+  for (let q = 0; q < list.length; q++) {
+    // only pieces whose PIXELS are another format or full range are re-encoded; tags alone are rewritten
+    // losslessly for the whole film by the bitstream filter at the final mux
+    const f = list[q], st = sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt,color_range,color_space", "-of", "csv=p=0", path.join(WD, f)]).stdout.trim();
+    const [pix, range] = st.split(",");
+    if (pix === "yuv420p" && range !== "pc") continue;
+    log(`   ${f}: ${st} -> yuv420p limited range`);
+    sh("ffmpeg", ["-y", "-v", "error", "-i", f, "-vf", NORM, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", `norm_${f}`], { cwd: WD });
+    list[q] = `norm_${f}`;
+  }
   fs.writeFileSync(path.join(WD, "list.txt"), list.map((f) => `file '${f}'`).join("\n"));
   sh("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy", "silent.mp4"], { cwd: WD });
   const ins = ["-i", "voice.wav", "-f", "lavfi", "-t", total.toFixed(3), "-i", "anoisesrc=colour=brown:sample_rate=44100,lowpass=f=300", "-i", "score.wav", "-i", "ambience.wav"];
@@ -1056,7 +1078,8 @@ async function build() {
     sh("ffmpeg", ["-y", "-v", "error", "-i", "mix_raw.wav", "-af",
       `loudnorm=I=-14:TP=-2.0:LRA=11:measured_I=${J.input_i}:measured_TP=${J.input_tp}:measured_LRA=${J.input_lra}:measured_thresh=${J.input_thresh}:offset=${J.target_offset}:linear=true,volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${lim.toFixed(3)}:attack=2:release=60:level=false,aresample=48000,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5`,
       "-ar", "48000", "-c:a", "pcm_s16le", "mix.wav"], { cwd: WD });
-    sh("ffmpeg", ["-y", "-v", "error", "-i", "silent.mp4", "-i", "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", final], { cwd: WD });
+    // every SPS of the spliced stream gets the same signal type: limited range, matrix unspecified (2)
+    sh("ffmpeg", ["-y", "-v", "error", "-i", "silent.mp4", "-i", "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-bsf:v", "h264_metadata=video_full_range_flag=0:matrix_coefficients=2", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", final], { cwd: WD });
     const eb = sh("ffmpeg", ["-hide_banner", "-i", final, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"]).stderr;
     const tp = Number(eb.match(/Peak:\s+(-?[\d.]+) dBFS(?![\s\S]*Peak:)/)?.[1] ?? 0);
     const I = Number(eb.match(/I:\s+(-?[\d.]+) LUFS(?![\s\S]*I:\s+-?[\d.]+ LUFS)/)?.[1] ?? -14);
@@ -1065,6 +1088,9 @@ async function build() {
     if (I < -14.3) { gain += -14 - I; continue; }
     break;
   }
+  const uni = frameFormats(final);
+  log(`   frames: ${Object.entries(uni).map(([k, v]) => `${v} × ${k}`).join("; ")}`);
+  if (Object.keys(uni).length !== 1) throw new Error(`mixed picture formats in ${final}: ${JSON.stringify(uni)}`);
   // captions file + the new plan (for checks, chapters, later repairs)
   const srtPath = final.replace(/\.mp4$/i, ".srt");
   fs.writeFileSync(srtPath, srtFromWords(words, lead));
@@ -1084,6 +1110,8 @@ function check() {
   const I = eb.match(/I:\s+(-?[\d.]+) LUFS(?![\s\S]*I:\s+-?[\d.]+ LUFS)/)?.[1], TP = eb.match(/Peak:\s+(-?[\d.]+) dBFS(?![\s\S]*Peak:)/)?.[1];
   const probe = sh("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,width,height,sample_rate,channels:format=duration", "-of", "json", final]).stdout;
   log(`loudness I=${I} LUFS, true peak ${TP} dBTP; ${probe.replace(/\s+/g, " ")}`);
+  const uni = frameFormats(final);
+  log(`frames: ${Object.entries(uni).map(([k, v]) => `${v} × ${k}`).join("; ")}${Object.keys(uni).length === 1 ? " (uniform)" : "  MIXED — FAIL"}`);
   // music holes (score stem, 1 s windows; 30 dB under the median = a hole)
   const S = readWav(path.join(OUT, "work", "score.wav")), m = mono(S.data, 2), win = SR;
   const db = []; for (let a = 0; a + win <= m.length; a += win) { let s = 0; for (let i = a; i < a + win; i++) s += m[i] * m[i]; db.push(10 * Math.log10(s / win + 1e-12)); }

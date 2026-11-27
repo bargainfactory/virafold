@@ -39,14 +39,6 @@
   "cuts": {},
   "alternates": [
     {
-      "id": "trompee",
-      "line": 34,
-      "from": "Le serpent m'a séduite",
-      "to": "Le serpent m'a trompée",
-      "use": false,
-      "why": "Gen 3:13 LSG says « m'a séduite »; « m'a trompée » is the plainer word for small children"
-    },
-    {
       "id": "nus",
       "line": 21,
       "from": "La Bible dit qu'ils étaient nus, et qu'ils n'en avaient point honte.",
@@ -70,5 +62,6 @@
   "musicMode": "elastic",
   "slowMax": 1.4,
   "fillHoles": true,
-  "quietCap": 3.5
+  "quietCap": 3.5,
+  "ownerWording": "2026-11-27: owner chose « m'a trompée » (Gen 3:13), « du fruit de l'arbre » (Gen 3:12) and « à la sueur de ton front » (Gen 3:19); written into the script itself"
 }
