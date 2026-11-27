@@ -62,13 +62,21 @@ if (BOOK) {
     if (!book.has(name)) console.log(`NEW PLACE (not in the book): ${name}`);
   }
   if (names.length > 10) { fails++; console.log(`FAIL ${names.length} places — at most 10 per script`); }
-  for (const a of names) for (const b of names) if (a !== b && b.toLowerCase().includes(a.toLowerCase())) { fails++; console.log(`FAIL place name "${a}" is inside "${b}"`); }
+  // The renderer anchors a cast-less picture to the FIRST declared place whose name it finds, so a name inside
+  // another misfires only when the shorter one is declared first. Declared after the longer one it is allowed —
+  // but the place guard then adds both descriptions to the longer place's pictures, so the shorter text must suit them.
+  for (const a of names) for (const b of names) if (a !== b && b.toLowerCase().includes(a.toLowerCase())) {
+    if (names.indexOf(a) < names.indexOf(b)) { fails++; console.log(`FAIL place name "${a}" is inside "${b}" and declared before it — declare "${b}" first`); }
+    else console.log(`NOTE place name "${a}" is inside "${b}" (declared after it): pictures set in ${b} also get ${a}'s description`);
+  }
   let noPlace = 0;
   lines.forEach((line, idx) => {
     if (!/^(NARRATOR|[A-Z][A-Z' -]*\([a-z]+\)):/.test(line)) return; // story lines only
     for (const d of line.matchAll(/\[\[([\s\S]*?)\]\]/g)) {
       const low = d[1].toLowerCase();
-      const hit = names.filter((n) => n !== "THE LAMP ROOM" && low.includes(n.toLowerCase()));
+      const all = names.filter((n) => n !== "THE LAMP ROOM" && low.includes(n.toLowerCase()));
+      // a name found only as part of a longer place name that is also there is not a second place
+      const hit = all.filter((n) => !all.some((m) => m !== n && m.toLowerCase().includes(n.toLowerCase())));
       if (hit.length === 0) { noPlace++; console.log(`WARN line ${idx + 1} direction names no place: ${d[1].slice(0, 90)}`); }
       if (hit.length > 1) { fails++; console.log(`FAIL line ${idx + 1} direction names ${hit.length} places (${hit.join(", ")}) — name exactly one`); }
     }
