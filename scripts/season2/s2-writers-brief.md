@@ -5,18 +5,23 @@ Read with: `s2-thread-map.md` (what each episode is and what it unlocks), `s2-pl
 `../series-bible.md` (typology guardrails). Model scripts for FORMAT: `s2e01-the-light-comes-down.txt` (this
 season) and `../season1/s1e17-through-the-sea.txt` (the Season 1 standard). Where an older document disagrees with
 this brief (word counts, template tokens, ESV wording), THIS BRIEF WINS — it records what production taught us.
+§14 (the first five minutes) applies to Season 1 re-writes as well, and wins over every older section it touches.
 
 ## 1. Size and shape
-- 1,900–2,300 SPOKEN words (directions and # lines not counted) — about 11–13 minutes — and 60–75 story pictures. Every picture is one line. (castsim prints both totals.)
+- Size: §14.9 sets it (10–12 minutes, about 1,400–1,700 SPOKEN words — directions and # lines not counted — unless
+  the owner chooses another length for the episode). Every picture is one line. (castsim prints the totals;
+  `tools/firstfive.mts` prints the estimated running time.)
 - A script is plain text, one speech per line: `SPEAKER: words`. No blank lines inside the body, no template tokens
   (`{{…}}` are retired — write the liturgy out in full, exactly as in the model script).
 - Header, in this order: `# S2E## — Title` · `# PROMISE:` (one sentence) · `# REPEATABLE — "…"` ·
-  `# ARC — WANT: … | NEED: … | TURN: … | TEAR-BEAT: … (~70%)` · `# SCRIPTURE:` line (copy from the model) ·
+  `# ARC — WANT: … | NEED: … | TURN: "…" | TEAR-BEAT: … (~70%)` · `# SCRIPTURE:` line (copy from the model) ·
   `# CAST —` blocks · `# FORM —` lines (only if a look changes) · `# GROUP —` blocks · `# PLACE —` lines ·
-  `# NOTE — GOD:` · `# NOTE — JESUS:` · `# NOTE — RESTRAINT:` (what is never shown tonight).
-- Fixed skeleton: cold open (NARRATOR, 2–3 pictures, the hook) → lamp liturgy (the six fixed lines, word for word
-  from the model, Naomi's fourth line adapted to tonight) → treasure-box remembering → the story in the Bible's own
-  order → songs (see §6) → "So, little ones — tonight's one clear thing:" → "And you, little one, by your lamp —"
+  `# NOTE — GOD:` · `# NOTE — JESUS:` · `# NOTE — RESTRAINT:` (what is never shown tonight) ·
+  `# NOTE — HOOK: line NN — <what it shows>` (the moving picture the film opens on, §14.2).
+- Fixed skeleton: the opening of §14 (a moving story picture and a question at once → the game set up over story
+  pictures → "who lights the lamp?" over the picture and the one lighting line in the lamp room; no liturgy, song,
+  greeting or recap at the start) → the story in the Bible's own order, remembering told over pictures (§11) →
+  songs, none before 5:00 (see §6) → "So, little ones — tonight's one clear thing:" → "And you, little one, by your lamp —"
   → quiz (two "Shout it out!" questions) → "Lamp down low. Say it slow. So your heart will always know." → memory
   verse with book, chapter, verse spoken in words → "And before bed, lamplighters — ask someone you love to open the
   real Bible with you…" naming tonight's chapters → the song couplet + "Follow the light!" twice → Naomi's tease for
@@ -124,8 +129,10 @@ either fixed or deliberately right. `--all` prints who is painted on every line;
 
 ## 6. Songs, interaction, sound
 - A song is a run of 4 consecutive short lines (each under 100 characters) alternating ELI / PIP, rhymed couplets,
-  no directions inside it. One story song near the middle, one heart-song after the tear-beat. The liturgy couplets
-  ("Your word is a lamp for my feet…") open and close every episode unchanged.
+  no directions inside it. No song before 5:00 of the film and never before the story (§14): the renderer gives the
+  first sung run inside 2:00 the signature jingle, and the early films lost their viewers to two minutes of song.
+  At most one story song after 5:00, one heart-song after the tear-beat. The liturgy couplet ("Your word is a lamp
+  for my feet…") closes every episode unchanged; it no longer opens it.
 - The exact phrase "Shout it out!" ends both quiz questions (it makes the film wait for the child's answer).
 - Sound effects fire on these words in narration, once per picture: thunder/lightning · splash / "into the sea" /
   plunged · coins / pieces of silver / denarius · knocked / pounded · whirled / rushed past / swooped · shone /
@@ -164,6 +171,8 @@ either fixed or deliberately right. `--all` prints who is painted on every line;
 3. Read your own script once as a five-year-old would hear it (no picture) and once as the painter (directions
    only): is each picture one clear moment, in the right place, with only the right people, in the Bible's order?
 4. Check the ending lines against the skeleton in §1, and the tease against the thread map's tease chain.
+5. `node --no-warnings tools/firstfive.mts <script>` → `FIRSTFIVE OK`, then tick the script half of
+   `../first-five-minutes-checklist.md` (§14).
 
 ## 10. Pace and fireside (owner's direction, 2026-11-21 — this section OVERRIDES §1 sizes and §6 where they differ)
 
@@ -186,7 +195,7 @@ holds a child changes its picture about every five seconds and never leaves the 
 
 ### Fireside — shorter, wittier, and every interruption earns its place
 - Between two stretches of story: at most THREE fireside lines, about 30 spoken words together. The only longer
-  blocks are the opening liturgy, the lesson before the quiz, and the close.
+  blocks are the lesson before the quiz and the close (the opening has no liturgy any more — §14).
 - Every interruption does ONE job: a laugh, the question a child would really ask, or an insight (a feedback to
   an earlier night, or a feed-forward tucked in the treasure-box). A line that only repeats what the narrator
   just said is cut.
@@ -204,7 +213,7 @@ holds a child changes its picture about every five seconds and never leaves the 
   `--all` lists each run as SONG or TALK — check that your songs say SONG and your banter says TALK.
 
 ### Size
-- 2,300–2,900 spoken words, of which the fireside is no more than one third.
+- Superseded by §14.9 (10–12 minutes, about 1,400–1,700 spoken words, fireside no more than a quarter).
 
 ### Titles
 - The episode title leads with the hero and the miracle, with the two words a parent searches for in capitals:
@@ -277,12 +286,13 @@ the story.
 ## 13. The story holds the screen (owner's direction, 2026-11-23 — overrides §10 "Fireside" where they differ)
 
 - The Bible story and its pictures are the film. The lamp room is SEEN for under ten seconds at the start
-  ("who lights the lamp?" and the answer — and on the answer one of Eli, Pip or Naomi is SEEN lighting the clay lamp with a small flame on a twig, the sign that the show has begun (owner, 2026-11-26); give that line a direction saying so — nothing more), and then only in the closing gathering, where Naomi,
+  ("who lights the lamp?" spoken over the story picture, and the answer — and on the answer one of Eli, Pip or Naomi is SEEN lighting the clay lamp with a small flame on a twig, the sign that the show has begun (owner, 2026-11-26); give that line a direction saying so — nothing more; §14.2 sets when: between 0:20 and 0:45, about five seconds), and then only in the closing gathering, where Naomi,
   Eli and Pip bring the story together playfully: what was the trick, who did what, the game's answer, the one
   clear thing, the verse, the song.
 - Every fireside line between those two moments is spoken OVER a story picture: `[[SHOW: …]]` when the words
   describe something new, `[[HOLD]]` when they react to the picture already showing
-  (`ELI: [[HOLD]] [excited] There it is! The promise!`). At most two HOLD lines in a row, about ten seconds.
+  (`ELI: [[HOLD]] [excited] There it is! The promise!`). At most two HOLD lines in a row, about ten seconds — and in
+  the first five minutes the picture with its HOLDs stays inside §14.4's limits (8 s on a still, 10 s moving).
 - castsim prints "LAMP ROOM on screen": keep it under a quarter of the words, all of it at the two ends.
 - ELI is eager and enthusiastic, never angry: he guesses ahead, cheers, asks because he wants to know. No
   accusing lines ("That's a LIE!", "Why didn't anybody…"); in sad moments he is hushed and hopeful. His cues are
@@ -291,3 +301,140 @@ the story.
   never a wrap"); the painter turns "a wrap of light" into a bath towel.
 - A quick exchange in the closing gathering must not rhyme by accident (castsim `--all` must list it as TALK),
   and the "before bed" line stays over 100 characters so it is not pulled into the closing song.
+
+## 14. The first five minutes (owner's direction, 2026-11-27 — Season 1 re-writes and Season 2 alike; overrides §1, §6, §10 and §13 where they differ)
+
+The owner: "implement the writing and rendering style that will hold viewers in the first 5 minutes." What we
+measured: the first films kept viewers for about a sixth of their length (S1E01 13:10, average view 2:15; S1E02
+9:02, average 0:43), and S1E01's story began at 2:22, after the lamp song. Faults found since: songs and greetings
+before the story; the lamp room on screen too long; one picture every ten seconds and single pictures held far
+longer; music holes (an S2E01 render: 45 s near-silent); a hook and title card that open on a still and a
+blurred cast sheet. YouTube counts who is still watching at 0:30 ("Intro") and reads it as whether the opening kept
+the promise of the title and thumbnail; it advises moving the compelling content earlier, recommends on viewer
+satisfaction and not watch time alone, and raises high-quality made-for-kids videos (sources at the end). A child
+who is still looking after the first minute grows more likely to keep looking with every second (attentional
+inertia). So the work is in the opening. Every time below is FILM time; `tools/firstfive.mts` prints it.
+
+### 14.1 What plays before your first line (the renderer as it is today)
+- 0:00 the HOOK: 3.5–5 s of the still nearest 70% of the film under a slow push-in, with the `# REPEATABLE` line
+  whispered over a dark riser. Then the TITLE CARD: 3.5 s, the title over the cast sheet, blurred and darkened
+  (a plain indigo card when there is no sheet). Your first line starts at about 0:07. Until the owner orders a
+  renderer change, the editor replaces both (§14.8). (A renderer change that cuts a cold open from 2–3 moving
+  shots with the title over the last, and adds second framings to long scenes, is in preparation; once it is
+  live, the editor checks what it did instead of rebuilding.)
+- A picture whose direction contains "no people", "no one in", "no person in", "no figure(s) in / anywhere" (or
+  "unfallen", "fig-leaf") is NEVER animated: it plays as a still with a 6% push-in. Safety sentences count — "no one
+  in the picture is hit" froze the whole S1E05 feast. A RECALL is always a still.
+- A picture runs until the next directed line; each HOLD line lengthens it. An animated clip lasts at most 15 s;
+  past that it is slowed, then frozen. The first sung run inside 2:00 is given the signature jingle.
+- So write guards positively where a picture should move ("they sit side by side, hands round their cups"; "the
+  three only tug at the basket and turn away"), and keep "No people anywhere." for pictures that must stay still
+  (an empty place, where the animator would invent a visitor).
+
+### 14.2 The clock
+- **0:05 — the hook** is the most striking MOVING picture of the film and the one the title and thumbnail promise
+  (Noah's Ark → the animals two by two at the door; the Nativity → the gathered stable). Never the lamp, a still, an
+  empty place, or the sad or dark tear-beat. Name it: `# NOTE — HOOK: line NN — <what it shows>`. `# REPEATABLE`,
+  whispered over it, is six words or fewer and makes sense to a child who has never heard the story.
+- **0:10 — the first line**: NARRATOR, a story picture that MOVES (people or animals doing something, no still-only
+  wording), and a question the child wants answered, inside its first eight spoken words if you can (fail: no
+  question heard by 0:15). "Two tiny snails climb a ramp… Where is everybody going?"
+- **0:15** a story picture is on screen, and from here to 5:00 every picture is the story except the lighting.
+- **0:45 — the game** is set up: Naomi's game line over a story picture (SHOW), Pip's echo (HOLD) — two lines,
+  about 30 words; the answer must be countable in the pictures (`Pip will check at the end`).
+- **0:20–0:45 — the lamp room, once**: "Quick — who lights the lamp?" over the story picture (HOLD), then only the
+  answer in the room — the lighting line, 7–12 words, about 5 s, never more than 10 s — and straight back to the
+  story. Never before 0:20; never again until the closing gathering.
+- **1:00** a first wonder (a gasp or a laugh on a moving picture: a sound-effect or paint-into-being word, a
+  creature, a reveal), the first close-up on a face with its feeling named, the hero seen clearly (alone, medium or
+  close) before he matters, and two open loops planted (§14.3). **1:30** the first real laugh (Pip).
+- **5:00** what the title promises is on screen in full (the animals walking in, the baby in the manger); a first
+  glimpse of it came in the first 30 s.
+- **The turning point** (the ARC `TURN: "…"`) comes no later than 70% of the running time, by the clock.
+
+### 14.3 Open loops — give the child a reason to wait
+- By 1:00 plant at least two questions the film will answer, in a child's words: the opening question, the game
+  ("Pip will check at the end"), "Wait till you see…", "Remember them. We shall need them."
+- In the first five minutes close a small loop at least every two minutes (asked and answered on screen: "So what
+  was wrong?" → "Something was wrong with hearts.") and keep one big loop open across the middle. Every loop opened
+  in the first minute is paid, and named again when it pays ("The snails made it!").
+- A loop is honest: no fake danger, no "you won't believe", no promise the film does not keep.
+
+### 14.4 Something changes every 6–8 seconds (to 5:00)
+- A new picture, or a moving picture with clear action, at least every 6–8 s. One picture with its HOLD lines lasts
+  at most **8 s if still, 10 s if moving** (one line of about 18 / 23 spoken words). When reactions would run longer, give the
+  reaction its own SHOW of what it talks about (Pip's "Is there cake?" → `PIP: [[SHOW: THE FEASTING TOWN: detail:
+  the honey-cakes heaped on the low table…]]`, seven words or more so it does not flash by).
+- At most one picture in three still-only, never three in a row, never the first.
+- One picture in three a `close on` a face, the feeling named.
+- No single voice for more than 20 s (about 45 words): break a long NARRATOR, VOICE or angel run with a child's line
+  or a sound word. Changes of speaker, children's and women's voices, laughter and sound effects draw a small
+  child's eyes to the screen; long adult-male stretches, still shots and long slow zooms go with looking away.
+- A pause phrase ("Shout it out!", "Say it with me" — 2.5 s of waiting) sits on a new or moving picture; the answer
+  comes on the next picture.
+
+### 14.5 Sound under the opening
+- `Music: NAME.` on the first line; that `# SCORE —` section is lively and warm ("a curious tiptoe tune, plucked oud
+  and one skipping flute, a smile in it") — never "hushed", "near silence", "held breath", "stillness", or a solo
+  instrument "slowly". No hush longer than 3 s in the first five minutes; no dead air under the hook or the title.
+- One sound-effect word (§6) in the first minute if the story allows.
+- No song before 5:00 and none before the story (§6).
+
+### 14.6 Never in the first five minutes
+- A song or jingle; a greeting ("Hello lamplighters, welcome back"); a recap of last time; "today we will learn";
+  channel talk ("before we start", "don't forget to like" — "Like and follow" belongs to the end card only); a
+  lamp-room conversation.
+- A title card over a still or a cast sheet, or any branded card before the first story picture.
+- A hook that is frightening, sad, dark or still; a title or thumbnail promising what the first minutes do not show.
+- A Scripture quotation or explanation of more than 25 words over one picture; a big word explained in more than
+  one line.
+
+### 14.7 Holding a child is not overstimulating — where the line is
+Keep the series' voice: gentle, faithful, warm. Nine minutes of a fast, fantastical cartoon (a complete change of
+scene about every 11 s, characters rushing constantly) left 4-year-olds doing worse on self-control and
+working-memory tasks straight afterwards, where a slower educational cartoon (a scene change about every 34 s) did
+not (Lillard & Peterson 2011). Paediatricians advise against fast-paced programmes because young children
+understand them less well (AAP 2016); for preschoolers, what a child can follow is what holds their eyes; and
+YouTube rates hard-to-follow and sensational videos as low quality. So:
+- **Change the shot, not the world.** Shots change every 5–8 s; the PLACE stays for at least 30 s (S1E05's feasting
+  town holds about 1:40). One thing happens at a time; a child can always say where we are and who is there.
+- **Calm motion.** Slow camera, one dolly-zoom per film, jolts only on the jolt words, no flashing or strobing light,
+  no loud sudden hits (`# SCORE — NEVER`), even loudness.
+- **Excitement from the story** — a question, a creature, a face, a joke — never from speed, volume or fake danger.
+- **The film may slow after the turning point**: at the tear-beat and the bedtime close a meaningful picture may
+  hold 12 s.
+
+### 14.8 After the render: the editor's opening pass (until the renderer is changed)
+- Open on the `# NOTE — HOOK` picture's MOVING clip at the hook's exact frame count (`preroll.mjs --hero <beat>
+  --apply --force`; on animated films `/root/preroll38.mjs`, since stock preroll chooses only among stills).
+- Rebuild `card_open.mp4` with the title over moving story footage instead of the blurred cast sheet — same frame
+  count, size, rate and codec, so `plan.lead`, the voice and every caption stay where they are.
+- Sample 0:00–5:00 (every 0.5 s to 0:30, every second after) and list every stretch over 8 s without a visible
+  change. Fix with a second framing cut from the same still (the beat becomes a two- or three-shot clip; no
+  generation), or by putting a HOLD line on a neighbouring picture it talks about; re-animate only with the
+  owner's spend.
+- Measure the music stem over 0:00–5:00 in 1 s windows: no window of 2 s or more 30 dB under its median outside a
+  written hush; fill a hole with a crossfaded repeat of the film's own movement, speech ducking kept.
+- The thumbnail is a frame of the first five minutes (look book). Lines are never cut without the owner.
+
+### 14.9 Length
+- Unless the owner chooses another length for the episode: 10–12 minutes, about 1,400–1,700 spoken words (S2E01:
+  1,558 words made an 11:02 film); fireside no more than a quarter of the words. An episode is part of the hour a
+  day paediatricians suggest for 2-to-5-year-olds, watched with a parent (AAP 2016).
+- A longer film (the owner's "middle length", about 14 minutes — S1E05) plants a second big loop by its halfway
+  point. The channel's losses came in the opening; past it, length is what the story earns.
+
+### 14.10 Check
+`node --no-warnings tools/firstfive.mts <script>` from scripts/season2 → `FIRSTFIVE OK` (`--all` prints every line
+of the first five minutes with its film time, picture kind and STILL marks; its estimates run about 10% long).
+Then tick `../first-five-minutes-checklist.md` against the script, and after the render against the film.
+
+Sources read for this section (2026-11-27): YouTube Help, "Measure key moments for audience retention"
+(support.google.com/youtube/answer/9314415) · YouTube Help, "How YouTube recommendations work" (answer/16089387) ·
+YouTube, "Best practices for kids & family content" (answer/10774223 and its PDF guide) · YouTube Official Blog,
+"YouTube Creator Playbook tips: the first 15 seconds" (2011) · L. Alwitt, D. Anderson, E. Lorch, S. Levin,
+"Preschool children's visual attention to attributes of television", Human Communication Research 7 (1980), abstract
+· D. R. Anderson, "Children's attention to television", Encyclopedia of Communication and Information · A. Lillard &
+J. Peterson, "The immediate impact of different types of television on young children's executive function",
+Pediatrics 128 (2011) 644–649 · AAP Council on Communications and Media, "Media and Young Minds", Pediatrics 138(5)
+(2016) e20162591.

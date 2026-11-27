@@ -4,7 +4,7 @@ The owner's rulings on how the series looks and sounds, in one place. Scripts, p
 reviewers follow this. When the owner rules on something new, it is added here with the date, and the
 older line it replaces is removed. If a script and this book disagree, the book wins and the script is fixed.
 
-Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
+Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-27.
 
 ## Never, in any episode
 
@@ -106,6 +106,14 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
   or Naomi is SEEN lighting the clay lamp — a small flame on a twig touched to the wick, the lamp
   catching — as the sign that the show has begun. The lamp's light is the vehicle for insight: what the
   children come to understand is shown in or by its light.
+
+## The first five minutes (owner, 2026-11-27)
+
+- Every film is written and edited to hold a child through its first five minutes: a moving story picture and a
+  question in the first 10 seconds, the lamp room only for the lighting (about 5 s, between 0:20 and 0:45), a
+  change on screen every 6–8 seconds, no song, greeting or recap before the story, no title card over a still or
+  the cast sheet, and gentle never frantic. The rules are in `season2/s2-writers-brief.md` §14 (Season 1 re-writes
+  too); the checklist is `first-five-minutes-checklist.md`.
 
 ## Film look
 
