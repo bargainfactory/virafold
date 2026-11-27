@@ -47,8 +47,10 @@ Kept by the `lamplight-continuity-keeper` agent. Last updated 2026-11-26.
   animated-film proportions, the same style for every person in a film; never semi-realistic.
 - **Noah and the ark (S1E05, owner 2026-11-27):** the ark is the shape Genesis 6:14–16 gives — a huge
   long flat-roofed rectangular chest, one door in its side, a window band under the roof, three decks;
-  never a rounded boat. Outside it is warm cypress-wood brown like the inside, the pitch showing only as
-  dark sealed seams. The animals come from every part of the world, as many kinds as possible, not
+  never a rounded boat. Its colour follows Genesis 6:14, "coat it with pitch inside and out": the hull is
+  dark tar-black-brown pitch outside and on the inner face of its walls, the plank lines showing through;
+  the rooms, stalls, decks and ramps inside are plain cypress wood (owner: scripture over his earlier
+  wood-colour suggestion, 2026-11-27). The animals come from every part of the world, as many kinds as possible, not
   only those of the Bible lands.
 - **Jesus quoted in a Season 1 story (owner, 2026-11-27):** when Naomi quotes Jesus' words, the picture
   is a close view of the clay lamp, the camera pushing in, and Jesus with His halo inside its glow.
