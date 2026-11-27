@@ -175,7 +175,15 @@ function prep() {
   if (!PLAN) throw new Error("--plan <local copy of the plan folder> is required");
   const plan = readJson(path.join(PLAN, "plan.json"));
   const fr = parseScript(fs.readFileSync(path.join(REPO, cfg.script), "utf8"));
-  const en = parseScript(fs.readFileSync(path.join(REPO, cfg.sourceScript), "utf8"));
+  // sourceSkip: leading source lines with no translated counterpart (e.g. a cold open the new cut dropped)
+  const en = parseScript(fs.readFileSync(path.join(REPO, cfg.sourceScript), "utf8")).slice(cfg.sourceSkip ?? 0);
+  // alternates: one-entry wording swaps the owner may ask for ({line, from, to, use})
+  for (const a of cfg.alternates ?? []) {
+    if (!a.use) continue;
+    const l = fr[a.line];
+    if (!l || !l.body.includes(a.from)) throw new Error(`alternate for line ${a.line} not found: ${a.from}`);
+    l.body = l.body.replace(a.from, a.to);
+  }
   if (fr.length !== en.length) throw new Error(`translated script has ${fr.length} spoken lines, source ${en.length} — they must be 1:1`);
   fr.forEach((l, i) => { if (l.speaker !== en[i].speaker) throw new Error(`line ${i}: speaker ${l.speaker} vs source ${en[i].speaker}`); });
 
@@ -197,6 +205,10 @@ function prep() {
   const mode = (arr) => { const c = new Map(); for (const v of arr) c.set(v, (c.get(v) ?? 0) + 1); let best = null, bc = -1; for (const [v, n] of c) if (n > bc) { best = v; bc = n; } return best; };
   const INTERACT_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
   const FRAME = new Set(["NAOMI", "ELI", "PIP"]);
+  // caption tint per speaker = the source film's own (majority of its words' sp), narrator untinted
+  const spVotes = new Map();
+  en.forEach((l, i) => wordsOf[i].forEach((k) => { const sp = plan.words[k].sp; if (sp === undefined) return; const m = spVotes.get(l.speaker) ?? new Map(); m.set(sp, (m.get(sp) ?? 0) + 1); spVotes.set(l.speaker, m); }));
+  const spOf = (speaker) => { if (speaker === "NARRATOR") return undefined; const m = spVotes.get(speaker); return m ? mode([...m].flatMap(([v, n]) => Array(n).fill(v))) : undefined; };
   const lines = fr.map((l, i) => {
     let beat = mode(beatOf[i]);
     const ws = wordsOf[i].map((k) => plan.words[k]);
@@ -205,12 +217,12 @@ function prep() {
     const song = (ws.length ? ws.filter((w) => w.k).length > ws.length / 2 : false) || !!plan.beats[beat ?? 0]?.song;
     const enText = captionOf(en[i].body);
     const gap = INTERACT_RE.test(en[i].body) ? 2.5 : !song && FRAME.has(en[i].speaker) && /[!?]["']?$/.test(en[i].body.trim()) ? 0.7 : 0.3;
-    const v = cfg.voices[l.speaker] ?? (l.tag ? { voice: l.tag } : null);
+    const v = cfg.voices[l.speaker] ?? (l.tag ? { voice: `xai:${l.tag}` } : null);
     if (!v) throw new Error(`line ${i}: no voice for ${l.speaker}`);
     return {
       i, speaker: l.speaker, beat, song, gap, cut: cfg.cuts?.[String(i)] ?? null,
       voice: v.voice, settings: v.settings ?? null, fx: v.fx ?? null,
-      sp: cfg.speakerTints?.[l.speaker],
+      sp: cfg.speakerTints?.[l.speaker] ?? spOf(l.speaker),
       tts: ttsText(l.body), words: captionWords(l.body), en: enText,
       enStart: ws.length ? ws[0].s : null, enEnd: ws.length ? ws[ws.length - 1].e : null,
     };
@@ -309,6 +321,32 @@ function srtFromWords(words, offset) {
   for (const w of words) { if (chunk.length && w.sp !== chunk[chunk.length - 1].sp) flush(); chunk.push(w); if (chunk.length >= 7 || chunk[chunk.length - 1].e - chunk[0].s >= 3.2) flush(); }
   flush();
   return cues.join("\n");
+}
+
+// Word timings for a voice with no character alignment (xAI guests): the audio's own speech runs
+// (20 ms frames above -42 dBFS, pauses >= 0.18 s split them) are filled with the words in order,
+// each run getting words in proportion to its length, each word in proportion to its letters.
+function propWords(words, data) {
+  const fr = Math.round(SR * 0.02), n = Math.floor(data.length / fr), on = [];
+  for (let q = 0; q < n; q++) { let s = 0; for (let i = q * fr; i < (q + 1) * fr; i++) s += data[i] * data[i]; on.push(10 * Math.log10(s / fr + 1e-12) > -42); }
+  const runs = []; let a = -1, gap = 0;
+  for (let q = 0; q <= n; q++) {
+    if (q < n && on[q]) { if (a < 0) a = q; gap = 0; continue; }
+    if (a >= 0) { gap++; if (gap >= 9 || q === n) { runs.push([a * 0.02, (q - gap + 1) * 0.02]); a = -1; gap = 0; } }
+  }
+  if (!runs.length) runs.push([0, data.length / SR]);
+  const weight = (w) => [...w].filter((c) => /\p{L}|\p{N}/u.test(c)).length + 1;
+  const total = runs.reduce((s, [x, y]) => s + (y - x), 0), W = words.reduce((s, w) => s + weight(w), 0);
+  const out = []; let wi = 0;
+  runs.forEach(([x, y], ri) => {
+    const share = ri === runs.length - 1 ? W - words.slice(0, wi).reduce((s, w) => s + weight(w), 0) : ((y - x) / total) * W;
+    let acc = 0; const start = wi;
+    while (wi < words.length && (ri === runs.length - 1 || acc + weight(words[wi]) / 2 <= share || wi === start)) { acc += weight(words[wi]); wi++; }
+    let t = x; const per = (y - x) / Math.max(1, acc);
+    for (let k = start; k < wi; k++) { const d = weight(words[k]) * per; out[k] = { s: t, e: t + d }; t += d; }
+  });
+  for (let k = 0; k < words.length; k++) if (!out[k]) out[k] = { ...(out[k - 1] ?? { s: 0, e: 0.3 }) };
+  return out;
 }
 
 // word timings from the TTS character alignment
@@ -427,6 +465,65 @@ function findPeriod(m, s0, s1) {
   return rel < 0.02 ? { period: fl, corr: 1 - rel } : null;
 }
 
+// ---------------------------------------------------------------- elastic stem re-fit
+// segs: [srcStart, srcEnd, newStart, newEnd] (seconds, film time), in order. Each new span gets its
+// own source span: cut short where it is shorter; where it is longer, the source is loop-extended
+// inside its own span at the most self-similar point (so a pad or a song keeps its pulse), keeping
+// the span's ending; a span too short to loop reads on into the source that follows. Pieces join
+// with 0.12 s linear crossfades.
+function elasticFit(E, segs, total) {
+  const xf = Math.round(0.12 * SR), nOut = Math.round(total * SR), out = new Float32Array(nOut * 2), srcN = E.length / 2;
+  const dec = 20, m = new Float32Array(Math.floor(srcN / dec));
+  for (let i = 0; i < m.length; i++) { let s = 0; for (let j = 0; j < dec; j++) { const q = (i * dec + j) * 2; s += E[q] + E[q + 1]; } m[i] = s / (2 * dec); }
+  const notes = { cut: 0, looped: 0, read: 0 };
+  // a list of source intervals [a, b) in samples -> overlap-added samples
+  const render = (iv) => {
+    const len = iv.reduce((s, [a, b]) => s + (b - a), 0) - (iv.length - 1) * xf;
+    const buf = new Float32Array(Math.max(0, len) * 2); let o = 0;
+    iv.forEach(([a, b], k) => {
+      const start = k === 0 ? 0 : o - xf;
+      for (let i = 0; i < b - a; i++) {
+        const d = start + i; if (d < 0 || d * 2 >= buf.length) continue;
+        const sI = Math.min(srcN - 1, Math.max(0, a + i));
+        const g = k > 0 && i < xf ? i / xf : 1;
+        for (let ch = 0; ch < 2; ch++) buf[d * 2 + ch] = (k > 0 && i < xf ? buf[d * 2 + ch] * (1 - g) : 0) + E[sI * 2 + ch] * g;
+      }
+      o = start + (b - a);
+    });
+    return buf;
+  };
+  segs.forEach(([s0, s1, n0, n1], k) => {
+    const S = Math.round(s0 * SR), Sb = Math.round(s1 * SR), need = Math.round((n1 - n0) * SR) + (k < segs.length - 1 ? xf : 0);
+    if (need <= 0) return;
+    const L = Sb - S;
+    let iv;
+    if (need <= L || L < 2.5 * SR) {
+      iv = [[S, S + need]];
+      if (need <= L) notes.cut += need < L - xf ? 1 : 0; else notes.read++;
+    } else {
+      notes.looped++;
+      const t2 = S + Math.round(Math.max(L * 0.6, L - 1.6 * SR));
+      const w = Math.round(0.6 * SR / dec), T2 = Math.floor(t2 / dec), minLag = Math.round(1.0 * SR / dec), maxLag = Math.floor((t2 - S) / dec) - w - 1;
+      let best = -2, lag = Math.max(minLag, 1);
+      for (let L2 = minLag; L2 <= maxLag; L2++) { const c = ncc(m, T2 - w, T2 - L2 - w, w); if (c > best) { best = c; lag = L2; } }
+      const P = Math.max(Math.round(0.5 * SR), lag * dec), a = t2 - P;
+      const tail = Sb - t2;
+      // each loop pass adds P - xf samples (one crossfade per join); the kept ending costs one join
+      iv = [[S, t2]];
+      let remaining = need - ((t2 - S) + tail - xf);
+      while (remaining > 0) { const add = Math.min(P - xf, remaining); iv.push([a, a + add + xf]); remaining -= add; }
+      iv.push([t2, Sb]);
+    }
+    const piece = render(iv);
+    const at = Math.round(n0 * SR);
+    for (let i = 0; i < piece.length / 2 && at + i < nOut; i++) {
+      const gi = k > 0 && i < xf ? i / xf : 1, go = k < segs.length - 1 && i >= piece.length / 2 - xf ? (piece.length / 2 - i) / xf : 1;
+      for (let ch = 0; ch < 2; ch++) out[(at + i) * 2 + ch] += piece[i * 2 + ch] * Math.min(gi, go);
+    }
+  });
+  return { out, notes };
+}
+
 // ---------------------------------------------------------------- BUILD
 async function build() {
   if (!PLAN) throw new Error("--plan is required");
@@ -440,12 +537,16 @@ async function build() {
   // 1. voice lines -> wav (God's lines through the divine effect, render.ts recipe)
   log("1/8 voice lines…");
   const GOD_FX = "asetrate=44100*0.85,aresample=44100,atempo=1.1765,bass=g=9:f=100,aecho=0.8:0.75:100|210|360:0.32|0.20|0.12,alimiter=limit=0.95";
+  // angels (/root/angelvoice.mjs): shimmer double + hall echo, with 1.4 s of echo tail ringing into the gap
+  const ANGEL_TAIL = 1.4;
+  const ANGEL_FX = `apad=pad_dur=${ANGEL_TAIL},chorus=0.7:0.9:45|62:0.35|0.28:0.25|0.4:2|1.3,treble=g=3:f=6500,aecho=0.8:0.75:80|170|300:0.34|0.22|0.13,volume=5dB,alimiter=limit=0.95`;
   const kept = lines.filter((l) => !l.cut);
   await pool(kept.map((l) => async () => {
     const src = path.join(VD, `L${l.i}.mp3`), dst = path.join(WD, `L${l.i}.wav`);
     if (!fs.existsSync(src)) throw new Error(`missing voice ${src} — run the voice step`);
     if (fs.existsSync(dst) && fs.statSync(dst).mtimeMs > fs.statSync(src).mtimeMs) return;
-    const r = await ffAsync(["-y", "-v", "error", "-i", src, ...(l.fx === "god" ? ["-af", GOD_FX] : []), "-ac", "1", "-ar", String(SR), "-c:a", "pcm_s16le", dst]);
+    const af = l.fx === "god" ? ["-af", GOD_FX] : l.fx === "angel" ? ["-af", `aresample=${SR},${ANGEL_FX}`] : [];
+    const r = await ffAsync(["-y", "-v", "error", "-i", src, ...af, "-ac", "1", "-ar", String(SR), "-c:a", "pcm_s16le", dst]);
     if (r.code !== 0) throw new Error(`decode L${l.i}: ${r.err.slice(-200)}`);
   }), 8);
 
@@ -453,12 +554,12 @@ async function build() {
   log("2/8 timeline…");
   let t = 0;
   const pcm = [];
-  const fold = (x) => x.toLocaleLowerCase("fr").replace(/[^p{L}p{N}']/gu, "");
+  const fold = (x) => x.toLocaleLowerCase("fr").replace(/[^\p{L}\p{N}']/gu, "");
   for (const l of kept) {
     const w = readWav(path.join(WD, `L${l.i}.wav`));
-    let data = w.data, dur = w.frames / SR;
+    let data = w.data, dur = w.frames / SR - (l.fx === "angel" ? ANGEL_TAIL : 0);
     const meta = readJson(path.join(VD, `L${l.i}.json`));
-    let tw = timeWords(l.words, meta, dur) ?? l.words.map((_, j) => ({ s: (dur * j) / l.words.length, e: (dur * (j + 1)) / l.words.length }));
+    let tw = timeWords(l.words, meta, dur) ?? propWords(l.words, data.subarray(0, Math.round(dur * SR)));
     // phrase cuts inside a line (config "trims": {lineIdx: "exact words to remove"}), cut on the
     // TTS word timings with a short crossfade; the captions lose the same words
     const trim = cfg.trims?.[String(l.i)];
@@ -484,7 +585,8 @@ async function build() {
   }
   const duration = t;
   const voiceN = Math.round(duration * SR), voiceBuf = new Float32Array(voiceN);
-  for (const { l, data } of pcm) voiceBuf.set(data.subarray(0, Math.min(data.length, voiceN - Math.round(l.start * SR))), Math.round(l.start * SR));
+  // lines are ADDED (an angel's echo tail rings on into the gap after its line)
+  for (const { l, data } of pcm) { const at = Math.round(l.start * SR); for (let i = 0; i < data.length && at + i < voiceN; i++) voiceBuf[at + i] += data[i]; }
   writeWav(path.join(WD, "voice.wav"), voiceBuf, 1);
   // beats
   const beats = [];
@@ -512,7 +614,12 @@ async function build() {
   const hookBeat = plan.beats[cfg.hook?.beat ?? 0];
   let hookDur = plan.hookDur ?? 3.5;
   const hookVo = path.join(VD, "hook.mp3");
-  if (fs.existsSync(hookVo)) {
+  if (cfg.hook?.video) {
+    // a ready-made opening in the new language (e.g. a cold open of moving shots with the title, and its audio)
+    fs.copyFileSync(path.resolve(cfg.hook.video), path.join(WD, "hook.mp4"));
+    sh("ffmpeg", ["-y", "-v", "error", "-i", path.resolve(cfg.hook.audio), "-ac", "2", "-ar", String(SR), "-c:a", "pcm_s16le", path.join(WD, "hook_audio.wav")]);
+    hookDur = Number(sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", path.join(WD, "hook.mp4")]).stdout.trim()) / FPS;
+  } else if (fs.existsSync(hookVo)) {
     const voDur = readWav(decode(hookVo, path.join(WD, "hook_vo.wav"), 1)).frames / SR;
     const hookFrames = Math.round(Math.min(5, Math.max(3.5, voDur + 1.4)) * 30);
     hookDur = hookFrames / 30;
@@ -520,11 +627,20 @@ async function build() {
       `[0:a]adelay=500:all=1,apad[v];[1:a]afade=t=in:d=${(hookDur * 0.8).toFixed(2)},volume=0.5[r];[v][r]amix=inputs=2:duration=longest:normalize=0,afade=t=out:st=${(hookDur - 0.3).toFixed(2)}:d=0.3,atrim=0:${hookDur.toFixed(2)}[a]`,
       "-map", "[a]", "-ac", "2", "-ar", String(SR), "-c:a", "pcm_s16le", path.join(WD, "hook_audio.wav")]);
     const hf = Math.round(hookDur * 30);
-    sh("ffmpeg", ["-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", (hookDur + 0.2).toFixed(2), "-i", upOf(hookBeat.file), "-vf",
-      `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
-      "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", path.join(WD, "hook.mp4")]);
+    if (cfg.hook?.reuseVideo && fs.existsSync(path.join(PLAN, plan.hook ?? "hook.mp4"))) {
+      // the source film's own (caption-free) hook shot, re-timed to the new whisper: trimmed, or its
+      // last frame held
+      sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(PLAN, plan.hook ?? "hook.mp4"), "-vf",
+        `fps=30,tpad=stop_mode=clone:stop_duration=3,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1`,
+        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", path.join(WD, "hook.mp4")]);
+    } else {
+      sh("ffmpeg", ["-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", (hookDur + 0.2).toFixed(2), "-i", upOf(hookBeat.file), "-vf",
+        `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,zoompan=z='min(1.14,1+0.0016*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,fade=t=in:d=0.25,fade=t=out:st=${(hookDur - 0.25).toFixed(2)}:d=0.25,setsar=1`,
+        "-frames:v", String(hf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", path.join(WD, "hook.mp4")]);
+    }
   }
-  const lead = hookDur + 3.5, tail = plan.tail ?? 4.5, total = lead + duration + tail;
+  const openCard = cfg.cards?.open !== false;
+  const lead = hookDur + (openCard ? 3.5 : 0), tail = plan.tail ?? 4.5, total = lead + duration + tail;
   // the series' card face (DejaVu Sans Bold, as the source film's cards); copied beside the
   // card jobs so no drive-letter path has to be escaped inside a filtergraph
   fs.copyFileSync(path.join(PLAN, "fonts", "DejaVuSans-Bold.ttf"), path.join(WD, "dejavu.ttf"));
@@ -535,14 +651,22 @@ async function build() {
   fs.writeFileSync(path.join(WD, "card_end.txt"), cfg.cards.brand);
   fs.writeFileSync(path.join(WD, "card_stars.txt"), fs.existsSync(path.join(PLAN, "card_stars.txt")) ? fs.readFileSync(path.join(PLAN, "card_stars.txt"), "utf8") : "★");
   const big = Math.min(Math.round(Math.min(W, H) * 0.07), Math.floor((W * 0.88) / Math.max(8, [...cfg.cards.title].length) / 0.58)), small = Math.round(big * 0.45);
-  const cardSrc = upOf(plan.beats[cfg.cards.cardBeat ?? cfg.hook?.beat ?? 0].file);
-  sh("ffmpeg", ["-y", "-v", "error", "-loop", "1", "-framerate", "30", "-t", "3.5", "-i", cardSrc, "-vf",
-    `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,boxblur=8,zoompan=z='min(1.10,1+0.0011*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,` +
+  // the title plays over the story's own picture: a still pushed in, or a moving clip ("hook" = the
+  // hook shot carrying on, else a beat's clip), blurred and darkened so the type reads
+  const cardSrc = cfg.cards.cardBeat === "hook" ? path.join(PLAN, plan.hook ?? "hook.mp4") : upOf(plan.beats[cfg.cards.cardBeat ?? cfg.hook?.beat ?? 0].file);
+  const cardIsClip = /\.mp4$/i.test(cardSrc);
+  fs.rmSync(path.join(WD, "card_open.mp4"), { force: true });
+  if (openCard) sh("ffmpeg", ["-y", "-v", "error", ...(cardIsClip ? ["-ss", String(cfg.cards.clipFrom ?? 0)] : ["-loop", "1", "-framerate", "30", "-t", "3.5"]), "-i", cardSrc, "-vf",
+    (cardIsClip
+      ? `fps=30,tpad=stop_mode=clone:stop_duration=4,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},boxblur=5,eq=brightness=0.16,`
+      : `scale=2880:1620:force_original_aspect_ratio=increase:flags=lanczos,crop=2880:1620,boxblur=8,zoompan=z='min(1.10,1+0.0011*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=2880x1620:fps=30,scale=${W}:${H}:flags=lanczos,`) +
     `eq=brightness='-0.42+0.04*sin(2*PI*t/2.2)':saturation=0.8,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_brand.txt:fontsize=${small}:fontcolor=0xf2b63c:borderw=3:bordercolor=black@0.7:x=(w-text_w)/2:y=h*0.30:alpha='min(1,t*2.5)',` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_main.txt:fontsize=${big}:fontcolor=0xf3ebdc:borderw=4:bordercolor=black@0.75:x=(w-text_w)/2:y=(h-text_h)/2:alpha='min(1,max(0,(t-0.55)*2))',` +
     `fade=t=in:d=0.4,fade=t=out:st=3.0:d=0.5,setsar=1`, "-frames:v", "105", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", "card_open.mp4"], { cwd: WD });
-  sh("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-t", String(tail), "-i", `color=c=0x15112a:s=${W}x${H}:r=30`, "-vf",
+  // endVideo: the source cut's own closing shot when it carries no lettering (S2E01 v5's outro)
+  if (cfg.cards.endVideo) fs.copyFileSync(path.resolve(cfg.cards.endVideo), path.join(WD, "card_end.mp4"));
+  else sh("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-t", String(tail), "-i", `color=c=0x15112a:s=${W}x${H}:r=30`, "-vf",
     `drawtext=fontfile='${DEJAVU}':textfile=card_end_main.txt:fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_end.txt:fontsize=${small}:fontcolor=0xf3ebdc:x=(w-text_w)/2:y=h*0.62,` +
     `drawtext=fontfile='${DEJAVU}':textfile=card_stars.txt:fontsize=${Math.round(small * 0.8)}:fontcolor=0xf2b63c@0.85:x=(w-text_w)/2:y=h*0.74,` +
@@ -561,6 +685,56 @@ async function build() {
     return lead + nb.start + ((v - b.start) / b.dur) * nb.dur;
   };
 
+  // 5./6. music + ambience. "elastic" (any film, any renderer version): every beat's own stretch of
+  // the source stems, cut where the new beat is shorter and loop-extended where it is longer.
+  let nw = [];
+  if (cfg.musicMode === "elastic") {
+    log("5/8 score (elastic)…");
+    const segs = [[0, srcLead, 0, lead], ...beats.map((b) => { const sb = srcB[b.k]; return [srcLead + sb.start, srcLead + sb.start + sb.dur, lead + b.start, lead + b.start + b.dur]; }), [srcLead + plan.duration, srcTotal, lead + duration, total]];
+    for (const [name, file] of [["score", plan.music], ["ambience", plan.ambience]]) {
+      if (!file || !fs.existsSync(path.join(PLAN, file))) { log(`   ${name}: no source stem`); writeWav(path.join(WD, `${name}.wav`), new Float32Array(Math.round(total * SR) * 2), 2); continue; }
+      const src = readWav(path.join(PLAN, file));
+      const { out, notes } = elasticFit(src.data, segs, total);
+      if (name === "score" && cfg.fillHoles) {
+        // A long silence the source score has by accident (build 34's window merge swallowed the closing
+        // gathering into a "quiet" rest) is filled with the music just before it, looped and faded;
+        // then only the call-and-response pauses are made quiet again, at most quietCap seconds each.
+        const fr = Math.round(0.25 * SR), nF = Math.floor(out.length / 2 / fr), db = [];
+        for (let q = 0; q < nF; q++) { let s = 0; for (let i = q * fr; i < (q + 1) * fr; i++) s += out[i * 2] ** 2 + out[i * 2 + 1] ** 2; db.push(10 * Math.log10(s / (2 * fr) + 1e-12)); }
+        let q = Math.ceil((lead + 1) * 4);
+        while (q < nF - Math.ceil((tail + 1) * 4)) {
+          if (db[q] >= -55) { q++; continue; }
+          let r = q; while (r < nF && db[r] < -55) r++;
+          if ((r - q) / 4 > 4) {
+            const h0 = q * fr, h1 = Math.min(nF * fr, r * fr), L = Math.round(10 * SR), from = Math.max(0, h0 - L - Math.round(0.3 * SR)), xf = Math.round(1.0 * SR);
+            const unit = out.slice(from * 2, (from + L) * 2), fade = Math.round(1.5 * SR);
+            for (let i = h0 - Math.round(0.3 * SR), k = 0; i < h1 + Math.round(0.3 * SR); i++, k++) {
+              const ph = k % (L - xf), g = Math.min(1, k / fade, (h1 + Math.round(0.3 * SR) - i) / fade);
+              for (let ch = 0; ch < 2; ch++) { let v = unit[ph * 2 + ch]; if (ph < xf && k >= L - xf) { const c = ph / xf; v = v * c + unit[(ph + L - xf) * 2 + ch] * (1 - c); } out[i * 2 + ch] += v * g; }
+            }
+            log(`   score: a ${((r - q) / 4).toFixed(1)} s silence at ${fmtT(q / 4)} filled with the music before it`);
+          }
+          q = r;
+        }
+        const INTERACT_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
+        const en = parseScript(fs.readFileSync(path.join(REPO, cfg.sourceScript), "utf8")).slice(cfg.sourceSkip ?? 0);
+        for (const l of kept) {
+          if (!INTERACT_RE.test(en[l.i]?.body ?? "")) continue;
+          const nx = kept.find((x) => x.i > l.i), a = lead + l.start + l.dur - 0.6, b2 = Math.min(nx ? lead + nx.start : total, a + (cfg.quietCap ?? 3.5)), f = Math.round(0.3 * SR);
+          for (let i = Math.round(a * SR) - f; i < Math.round(b2 * SR) + f; i++) { const g = Math.max(0, Math.min(1, Math.max((Math.round(a * SR) - i) / f, (i - Math.round(b2 * SR)) / f))); out[i * 2] *= g; out[i * 2 + 1] *= g; }
+          log(`   score: quiet ${fmtT(a)}–${fmtT(b2)} for the answer to line ${l.i}`);
+        }
+      }
+      if (name === "score" && cfg.leadMusic === "silent-fadein") {
+        // the opening brings its own music (S2E01 v5.x): the score is silent under it and fades in across the cut
+        const a = Math.round((lead - 0.6) * SR), b2 = Math.round((lead + 0.3) * SR);
+        for (let i = 0; i < Math.min(b2, out.length / 2); i++) { const g = i < a ? 0 : (i - a) / (b2 - a); out[i * 2] *= g; out[i * 2 + 1] *= g; }
+      }
+      writeWav(path.join(WD, `${name}_raw.wav`), out, 2);
+      sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(WD, `${name}_raw.wav`), "-af", "alimiter=limit=0.95", "-c:a", "pcm_s16le", path.join(WD, `${name}.wav`)]);
+      log(`   ${name}: ${notes.cut} beats cut short, ${notes.looped} loop-extended, ${notes.read} read on`);
+    }
+  } else {
   // 5. score re-fit
   log("5/8 score…");
   const E = readWav(path.join(PLAN, plan.music));
@@ -648,7 +822,7 @@ async function build() {
   let songNo = 0;
   const srcSong = new Map();
   for (const w of srcW.windows) if (w.cue === "jingle") srcSong.set(w, "jingle"); else if (w.cue === "song") srcSong.set(w, `song${++songNo}`);
-  let nw = srcW.windows.map((w) => ({ cue: w.cue, song: srcSong.get(w), carve: w.carve, src: w,
+  nw = srcW.windows.map((w) => ({ cue: w.cue, song: srcSong.get(w), carve: w.carve, src: w,
     start: w.start === srcLead + 35 ? lead + 35 : w.start === 0 ? 0 : Math.abs(w.start - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.start),
     end: Math.abs(w.end - srcTotal) < 1e-6 ? total : w.end === srcLead + 35 ? lead + 35 : Math.abs(w.end - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.end) }));
   // climax rests stay exactly 2 s before their (moved) climax line
@@ -751,6 +925,7 @@ async function build() {
   }
   writeWav(path.join(WD, "ambience_raw.wav"), ambBed, 2);
   sh("ffmpeg", ["-y", "-v", "error", "-i", path.join(WD, "ambience_raw.wav"), "-af", "alimiter=limit=0.95", "-c:a", "pcm_s16le", path.join(WD, "ambience.wav")]);
+  }
   // foley: each source beat's slice of the effects track, moved with its beat
   let sfxOk = false;
   if (fs.existsSync(path.join(PLAN, "sfxtrack.mp3"))) {
@@ -767,28 +942,92 @@ async function build() {
   log("7/8 picture segments…");
   const GRADES = { warm: "eq=gamma_r=1.05:gamma_b=0.94:saturation=1.12", cool: "eq=gamma_b=1.06:gamma_r=0.95:saturation=0.95", night: "eq=brightness=-0.07:saturation=0.72,colorbalance=bs=0.12:bm=0.06", golden: "colorbalance=rs=0.10:rm=0.05:bs=-0.08,eq=saturation=1.1", dream: "gblur=sigma=1.2,eq=brightness=0.04:saturation=1.08", memory: "colorbalance=rs=0.10:rm=0.07:bs=-0.09,eq=saturation=0.88:brightness=0.03", ahead: "colorbalance=bs=0.09:bm=0.05:rh=0.03,eq=saturation=0.9:brightness=0.04" };
   if (!fs.existsSync(path.join(WD, "fonts"))) fs.cpSync(path.join(PLAN, "fonts"), path.join(WD, "fonts"), { recursive: true });
-  const segJobs = beats.map((b, j) => async () => {
-    const startF = Math.round(b.start * FPS), endF = j === beats.length - 1 ? Math.round(duration * FPS) : Math.round((b.start + b.dur) * FPS);
-    const frames = Math.max(15, endF - startF);
-    b.frames = frames;
+  const probe = (f, entries) => sh("ffprobe", ["-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", entries, "-of", "csv=p=0", f]).stdout.trim().split(",");
+  const KMAX = cfg.slowMax ?? 1.4, LIPLO = cfg.lipWarpMin ?? 0.6, LIPHI = cfg.lipWarpMax ?? 1.8;
+  const out3 = (grade, ass) => `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},${grade}null,setsar=1,${ass}[v]`;
+  const kenBurns = (frames, grade, ass) => {
     const hold = Math.min(15, Math.floor(frames / 4)), span = Math.max(1, frames - 1 - hold);
     const PP = `min(1,max(0,(on-${hold})/${span}))`, EE = `(${PP}*${PP}*(3-2*${PP}))`;
-    const grade = b.fx?.grade && GRADES[b.fx.grade] ? GRADES[b.fx.grade] + "," : "";
-    const fc = `[0:v]scale=${W * 2}:${H * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${H * 2},zoompan=z='1+0.060*${EE}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30,vignette=PI/5,${grade}null,setsar=1,ass=seg_${b.i}.ass:fontsdir=fonts[v]`;
-    const key = crypto.createHash("sha1").update(JSON.stringify([upOf(b.file), fs.statSync(upOf(b.file)).size, frames, fc, fs.readFileSync(path.join(WD, `seg_${b.i}.ass`), "utf8")])).digest("hex");
+    return `[0:v]scale=${W * 2}:${H * 2}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W * 2}:${H * 2},zoompan=z='1+0.060*${EE}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30,vignette=PI/5,${grade}null,setsar=1,${ass}[v]`;
+  };
+  const lipReport = [];
+  const segJobs = beats.map((b, j) => async () => {
+    const startF = Math.round(b.start * FPS), endF = j === beats.length - 1 ? Math.round(duration * FPS) : Math.round((b.start + b.dur) * FPS);
+    const frames = Math.max(15, endF - startF), dur = frames / FPS;
+    b.frames = frames;
+    // sourceSegments: caption-free scene segments at the SOURCE timing, already framed, patched and graded
+    // by the source cut's own build (S2E01 v5.x) — re-timed here like clips, never re-graded
+    const SS = cfg.sourceSegments ? path.resolve(cfg.sourceSegments) : null;
+    const grade = !SS && b.fx?.grade && GRADES[b.fx.grade] ? GRADES[b.fx.grade] + "," : "";
+    const ass = `ass=seg_${b.i}.ass:fontsdir=fonts`;
+    let src = SS ? path.join(SS, `seg_${b.i}.mp4`) : upOf(b.file), inOpts = [], fc;
+    if (!/\.mp4$/i.test(src)) {
+      fc = kenBurns(frames, grade, ass); b.how = "still";
+    } else {
+      // The master pass reads every up_ clip at the frame rate of its ORIGINAL in master-work/in (some up_
+      // files are stamped 30 fps though their source is 24 fps): do the same, or timing and slow-downs drift.
+      const orig = UPS && !SS ? path.join(path.dirname(UPS), "in", b.file) : null;
+      const [rate] = probe(orig && fs.existsSync(orig) ? orig : src, "stream=r_frame_rate");
+      inOpts = ["-r", rate];
+      const rateN = rate.includes("/") ? Number(rate.split("/")[0]) / Number(rate.split("/")[1]) : Number(rate);
+      const clipDur = Number(probe(src, "stream=nb_read_packets")[0]) / rateN;
+      const isLip = /^lip/i.test(b.file) || !!plan.beats[b.k].lip;
+      if (isLip) {
+        // The painted mouth speaks the SOURCE line; it must move while the NEW line plays and rest in
+        // the silences: the clip's speaking stretch is time-warped onto the new line's speaking stretch.
+        const sb = plan.beats[b.k];
+        // the talking clip speaks its beat's FIRST line; any later line in the beat plays over the held frame
+        const enL = lines.filter((l) => l.beat === b.k && l.enStart !== null).slice(0, 1);
+        const eS = enL.length ? Math.min(...enL.map((l) => l.enStart)) - sb.start : null, eE = enL.length ? Math.max(...enL.map((l) => l.enEnd)) - sb.start : null;
+        const fw = words.filter((w) => enL.length && w.line === enL[0].i && b.lines.includes(w.line));
+        const fS = fw.length ? Math.min(...fw.map((w) => w.s)) - b.start : null, fE = fw.length ? Math.max(...fw.map((w) => w.e)) - b.start : null;
+        const f = eS !== null && fS !== null && eE - eS > 0.2 ? (fE - fS) / (eE - eS) : NaN;
+        if (cfg.lipMode !== "still" && Number.isFinite(f) && f >= LIPLO && f <= LIPHI && eS >= 0 && eE <= clipDur + 0.05) {
+          const parts = [], labels = [];
+          const pre0 = fS >= eS ? 0 : eS - fS, holdHead = Math.max(0, fS - eS);
+          if (eS - pre0 >= 0.05) parts.push(`[x${parts.length}]trim=start=${pre0.toFixed(3)}:end=${eS.toFixed(3)},setpts=PTS-STARTPTS,fps=30[p${parts.length}]`);
+          parts.push(`[x${parts.length}]trim=start=${eS.toFixed(3)}:end=${Math.min(eE, clipDur).toFixed(3)},setpts=(PTS-STARTPTS)*${f.toFixed(5)},${f > 1.001 ? "framerate=fps=30:interp_start=0:interp_end=255:scene=100" : "fps=30"}[p${parts.length}]`);
+          const postEnd = Math.min(clipDur, eE + Math.max(0, dur - fE));
+          if (postEnd - eE >= 0.05) parts.push(`[x${parts.length}]trim=start=${eE.toFixed(3)}:end=${postEnd.toFixed(3)},setpts=PTS-STARTPTS,fps=30[p${parts.length}]`);
+          parts.forEach((_, q) => labels.push(`[p${q}]`));
+          fc = `[0:v]split=${parts.length}${parts.map((_, q) => `[x${q}]`).join("")};${parts.join(";")};${labels.join("")}concat=n=${parts.length}:v=1:a=0,setpts=N/30/TB,` +
+            `tpad=start_mode=clone:start_duration=${holdHead.toFixed(3)}:stop_mode=clone:stop_duration=${(dur + 2).toFixed(2)},${out3(grade, ass)}`;
+          b.how = `lip warp x${f.toFixed(2)}`;
+          lipReport.push({ beat: b.k, file: b.file, mode: "warp", factor: +f.toFixed(2), en: [+eS.toFixed(2), +eE.toFixed(2)], fr: [+fS.toFixed(2), +fE.toFixed(2)] });
+        } else {
+          // the mouth would fight the new line: the beat's own painting (the clip's first frame), gently pushed in
+          const still = path.join(WD, `still_${b.i}.png`);
+          if (!fs.existsSync(still)) sh("ffmpeg", ["-y", "-v", "error", "-i", src, "-frames:v", "1", "-update", "1", still]);
+          src = still; fc = kenBurns(frames, grade, ass); inOpts = [];
+          b.how = `lip -> still (x${Number.isFinite(f) ? f.toFixed(2) : "?"})`;
+          lipReport.push({ beat: b.k, file: b.file, mode: "still", factor: Number.isFinite(f) ? +f.toFixed(2) : null });
+        }
+      } else {
+        // An animated clip is never looped: shorter than its new span it is slowed with blended frames up
+        // to KMAX, then its last frame is held; longer, its tail is trimmed.
+        const k = clipDur < dur - 0.04 ? Math.min(KMAX, dur / clipDur) : 1;
+        const timing = k > 1.001 ? `setpts=PTS*${k.toFixed(5)},framerate=fps=30:interp_start=0:interp_end=255:scene=100,setpts=N/30/TB,` : "fps=30,";
+        fc = `[0:v]${timing}tpad=stop_mode=clone:stop_duration=${Math.max(2, dur - clipDur * k + 2).toFixed(2)},${out3(grade, ass)}`;
+        b.how = k > 1.001 ? `clip slowed x${k.toFixed(2)}${clipDur * k < dur - 0.04 ? `, last frame held ${(dur - clipDur * k).toFixed(1)} s` : ""}` : clipDur > dur + 0.04 ? `clip trimmed ${(clipDur - dur).toFixed(1)} s` : "clip 1x";
+      }
+    }
+    const key = crypto.createHash("sha1").update(JSON.stringify([src, fs.statSync(src).size, frames, fc, inOpts, fs.readFileSync(path.join(WD, `seg_${b.i}.ass`), "utf8")])).digest("hex");
     const keyP = path.join(WD, `seg_${b.i}.key`);
     if (fs.existsSync(path.join(WD, `seg_${b.i}.mp4`)) && fs.existsSync(keyP) && fs.readFileSync(keyP, "utf8") === key) return;
-    const r = await ffAsync(["-y", "-v", "error", "-i", upOf(b.file), "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
-    if (r.code !== 0) throw new Error(`segment ${b.i}: ${r.err.slice(-300)}`);
+    const r = await ffAsync(["-y", "-v", "error", ...inOpts, "-i", src, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
+    if (r.code !== 0) throw new Error(`segment ${b.i} (${b.file}): ${r.err.slice(-400)}`);
     fs.writeFileSync(keyP, key);
   });
   await pool(segJobs, 6);
   const sumF = beats.reduce((a, b) => a + b.frames, 0);
   log(`   ${beats.length} segments, ${sumF} frames (${(sumF / 30).toFixed(2)} s; voice ${duration.toFixed(2)} s)`);
+  const howCount = {}; for (const b of beats) { const h = b.how.replace(/ x[\d.?]+.*$| [\d.]+ s$/, ""); howCount[h] = (howCount[h] ?? 0) + 1; }
+  log(`   pictures: ${Object.entries(howCount).map(([h, n]) => `${n} ${h}`).join(", ")}`);
+  if (lipReport.length) log(`   lip clips: ${lipReport.filter((x) => x.mode === "warp").length} time-warped to the new line, ${lipReport.filter((x) => x.mode === "still").length} replaced by their painting`);
 
   // 8. concat + mix + two-pass loudness (-14 LUFS, true peak under -1.5)
   log("8/8 mix + master…");
-  const list = [fs.existsSync(path.join(WD, "hook.mp4")) ? "hook.mp4" : null, "card_open.mp4", ...beats.map((b) => `seg_${b.i}.mp4`), "card_end.mp4"].filter(Boolean);
+  const list = [fs.existsSync(path.join(WD, "hook.mp4")) ? "hook.mp4" : null, openCard ? "card_open.mp4" : null, ...beats.map((b) => `seg_${b.i}.mp4`), "card_end.mp4"].filter(Boolean);
   fs.writeFileSync(path.join(WD, "list.txt"), list.map((f) => `file '${f}'`).join("\n"));
   sh("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy", "silent.mp4"], { cwd: WD });
   const ins = ["-i", "voice.wav", "-f", "lavfi", "-t", total.toFixed(3), "-i", "anoisesrc=colour=brown:sample_rate=44100,lowpass=f=300", "-i", "score.wav", "-i", "ambience.wav"];
@@ -803,15 +1042,26 @@ async function build() {
   sh("ffmpeg", ["-y", "-v", "error", ...ins, "-filter_complex", fc2, "-map", "[a]", "-c:a", "pcm_f32le", "mix_raw.wav"], { cwd: WD });
   const m1 = sh("ffmpeg", ["-hide_banner", "-i", "mix_raw.wav", "-af", "loudnorm=I=-14:TP=-2.0:LRA=11:print_format=json", "-f", "null", "-"], { cwd: WD }).stderr;
   const J = JSON.parse(m1.slice(m1.lastIndexOf("{"), m1.lastIndexOf("}") + 1));
-  sh("ffmpeg", ["-y", "-v", "error", "-i", "mix_raw.wav", "-af",
-    `loudnorm=I=-14:TP=-2.0:LRA=11:measured_I=${J.input_i}:measured_TP=${J.input_tp}:measured_LRA=${J.input_lra}:measured_thresh=${J.input_thresh}:offset=${J.target_offset}:linear=true,aresample=192000,alimiter=limit=0.76:attack=2:release=60:level=false,aresample=48000,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5`,
-    "-ar", "48000", "-c:a", "pcm_s16le", "mix.wav"], { cwd: WD });
   const final = arg("--final") ? path.resolve(arg("--final")) : path.join(OUT, `${cfg.label}-${cfg.lang}.mp4`);
-  sh("ffmpeg", ["-y", "-v", "error", "-i", "silent.mp4", "-i", "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", final], { cwd: WD });
+  // the true peak is measured on the SHIPPED (AAC) file; the oversampled limiter comes down until it is under -1.5 dBTP
+  // (and when the limiting pulls the programme under -14.3 LUFS, the gain before the limiter goes up)
+  for (let lim = 0.76, gain = 0, pass = 0; pass < 6; pass++) {
+    sh("ffmpeg", ["-y", "-v", "error", "-i", "mix_raw.wav", "-af",
+      `loudnorm=I=-14:TP=-2.0:LRA=11:measured_I=${J.input_i}:measured_TP=${J.input_tp}:measured_LRA=${J.input_lra}:measured_thresh=${J.input_thresh}:offset=${J.target_offset}:linear=true,volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${lim.toFixed(3)}:attack=2:release=60:level=false,aresample=48000,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5`,
+      "-ar", "48000", "-c:a", "pcm_s16le", "mix.wav"], { cwd: WD });
+    sh("ffmpeg", ["-y", "-v", "error", "-i", "silent.mp4", "-i", "mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-movflags", "+faststart", final], { cwd: WD });
+    const eb = sh("ffmpeg", ["-hide_banner", "-i", final, "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"]).stderr;
+    const tp = Number(eb.match(/Peak:\s+(-?[\d.]+) dBFS(?![\s\S]*Peak:)/)?.[1] ?? 0);
+    const I = Number(eb.match(/I:\s+(-?[\d.]+) LUFS(?![\s\S]*I:\s+-?[\d.]+ LUFS)/)?.[1] ?? -14);
+    log(`   gain ${gain.toFixed(2)} dB, limiter ${lim.toFixed(3)} -> ${I.toFixed(1)} LUFS, true peak ${tp.toFixed(1)} dBTP`);
+    if (tp > -1.6) { lim *= 0.9; continue; }
+    if (I < -14.3) { gain += -14 - I; continue; }
+    break;
+  }
   // captions file + the new plan (for checks, chapters, later repairs)
   const srtPath = final.replace(/\.mp4$/i, ".srt");
   fs.writeFileSync(srtPath, srtFromWords(words, lead));
-  writeJson(path.join(OUT, "plan.fr.json"), { clip: cfg.clip, lang: cfg.lang, lead, tail, hookDur, duration, total, beats, words, lines: kept.map(({ i, speaker, start, dur, gap, beat, song }) => ({ i, speaker, start, dur, gap, beat, song })), cuts: cfg.cuts, final, srt: srtPath, scoreWindows: nw.map(({ src, ...w }) => w) });
+  writeJson(path.join(OUT, "plan.fr.json"), { clip: cfg.clip, lang: cfg.lang, lead, tail, hookDur, duration, total, beats, words, lines: kept.map(({ i, speaker, start, dur, gap, beat, song }) => ({ i, speaker, start, dur, gap, beat, song })), cuts: cfg.cuts, final, srt: srtPath, scoreWindows: nw.map(({ src, ...w }) => w), lips: lipReport });
   log(`MASTER ${final} (${total.toFixed(2)} s; lead ${lead.toFixed(3)}; ${beats.length} beats)`);
 }
 const fmtT = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
@@ -869,7 +1119,7 @@ function check() {
       fs.rmSync(path.join(CK, "line.json"), { force: true });
       sh("ffmpeg", ["-hide_banner", "-v", "error", "-ss", Math.max(0, P.lead + l.start - 0.15).toFixed(3), "-t", (l.dur + 0.3).toFixed(3), "-i", "final16k.wav",
         "-af", `whisper=model=${rel}:language=${P.lang}:queue=60:destination=line.json:format=json`, "-f", "null", "-"], { cwd: CK });
-      const hyp = fs.existsSync(path.join(CK, "line.json")) ? fs.readFileSync(path.join(CK, "line.json"), "utf8").trim().split("\n").filter(Boolean).map((x) => JSON.parse(x).text).join(" ") : "";
+      const hyp = fs.existsSync(path.join(CK, "line.json")) ? fs.readFileSync(path.join(CK, "line.json"), "utf8").trim().split("\n").filter(Boolean).map((x) => (x.match(/"text":"([\s\S]*)"\}\s*$/)?.[1] ?? "")).join(" ") : ""; // whisper.cpp does not escape quotes in its JSON
       const r = norm(l.ref), h = norm(hyp), map = alignTokens(r, h);
       const sub = [...map].filter((x) => x <= -2).length, del = [...map].filter((x) => x === -1).length, ins = Math.max(0, h.length - [...map].filter((x) => x >= 0 || x <= -2).length);
       R += r.length; Esum += sub + del + ins;
@@ -887,8 +1137,9 @@ function check() {
 function thumb() {
   const plan = readJson(path.join(PLAN, "plan.json"));
   const UPS = arg("--ups"), font = arg("--font"), text = arg("--text");
+  // --src: a picture to use as is (e.g. the installed source-language thumbnail's clean picture)
   const b = plan.beats[cfg.thumbBeat ?? cfg.hook?.beat ?? 0];
-  const src = UPS && fs.existsSync(path.join(UPS, `up_${b.file}`)) ? path.join(UPS, `up_${b.file}`) : path.join(PLAN, b.file);
+  const src = arg("--src") ? path.resolve(arg("--src")) : UPS && fs.existsSync(path.join(UPS, `up_${b.file}`)) ? path.join(UPS, `up_${b.file}`) : path.join(PLAN, b.file);
   const TD = path.join(OUT, "thumb"); fs.mkdirSync(TD, { recursive: true });
   fs.writeFileSync(path.join(TD, "t.txt"), text);
   fs.copyFileSync(font, path.join(TD, "anton.ttf"));

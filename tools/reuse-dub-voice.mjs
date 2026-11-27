@@ -37,7 +37,10 @@ const vo = JSON.parse(dec(db.prepare("select config from integrations where name
 const EK = vo.elevenlabsApiKey;
 const MAP = JSON.parse(vo.elevenVoiceMap || "{}");
 const VS = JSON.parse(vo.elevenVoiceSettings || "{}");
-const scrub = (s) => String(s).split(EK).join("***");
+// Guest speakers the source film voiced on xAI stock voices ("xai:orion") stay on that same voice.
+let XK = "";
+try { XK = JSON.parse(dec(db.prepare("select config from integrations where name='llm'").get().config)).xaiApiKey || ""; } catch { /* no xAI key */ }
+const scrub = (s) => String(s).split(EK).join("***").split(XK || "\u0000").join("***");
 
 // Same routing as tts.ts: a performable cue sends the line to the expressive model.
 const EMOTION_TEST_RE =
@@ -84,6 +87,28 @@ async function worker() {
   for (;;) {
     const job = queue.shift();
     if (!job) return;
+    if (job.voice.startsWith("xai:")) {
+      // xAI TTS: same stock voice as the source film; no timestamps (the local side times the words)
+      const xv = job.voice.slice(4), text = job.text.replace(/\[[^\]]*\]\s*/g, "").trim();
+      const hash = crypto.createHash("sha1").update(JSON.stringify([text, job.voice, lang])).digest("hex");
+      const metaP = path.join(outDir, `${job.id}.json`);
+      try { const old = JSON.parse(fs.readFileSync(metaP, "utf8")); if (old.hash === hash && fs.existsSync(path.join(outDir, `${job.id}.mp3`))) { skipped++; continue; } } catch { /* new */ }
+      let ok = false;
+      for (let a = 0; a < 4 && !ok; a++) {
+        const r = await fetch("https://api.x.ai/v1/tts", { method: "POST", headers: { Authorization: `Bearer ${XK}`, "Content-Type": "application/json" }, body: JSON.stringify({ text, voice_id: xv, language: lang }) }).catch(() => null);
+        if (r && r.ok) {
+          const buf = Buffer.from(await r.arrayBuffer());
+          if (buf.length > 2000) { fs.writeFileSync(path.join(outDir, `${job.id}.mp3`), buf); ok = true; break; }
+        } else if (r) console.log(`  xai ${r.status} ${scrub(await r.text()).slice(0, 200)}`);
+        await new Promise((z) => setTimeout(z, 2500 * (a + 1)));
+      }
+      sent += text.length;
+      if (!ok) { console.log(`  ${job.id}: FAILED (xai ${xv})`); continue; }
+      fs.writeFileSync(metaP, JSON.stringify({ id: job.id, voice: job.voice, model: "xai-tts", hash, text, alignment: null }));
+      made++;
+      console.log(`  ${job.id} xai ${xv}`);
+      continue;
+    }
     const voiceId = MAP[job.voice] || (/^[A-Za-z0-9]{16,}$/.test(job.voice) ? job.voice : null);
     if (!voiceId) { console.log(`  ${job.id}: no ElevenLabs voice for "${job.voice}" — refusing (no fallback voices)`); continue; }
     const model = EMOTION_TEST_RE.test(job.text) ? TAGS_MODEL : PLAIN_MODEL;

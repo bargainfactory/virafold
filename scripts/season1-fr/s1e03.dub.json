@@ -1,0 +1,74 @@
+{
+  "clip": "sv-aa494acd-13d5-48e9-bc2e-263dd0dc344b",
+  "label": "S1E03",
+  "lang": "fr",
+  "script": "scripts/season1-fr/s1e03-la-premiere-promesse.txt",
+  "sourceScript": "scripts/season1/s1e03-the-first-promise.txt",
+  "source": "v5 master (2026-11-26), local master-work cache tools/master-work/sv-aa494acd-…: plan.json, out/up_* caption-free sources, enc/ stems + hook",
+  "voices": {
+    "NARRATOR": {
+      "voice": "Qrl71rx6Yg8RvyPYRGCQ",
+      "name": "Guillaume (ElevenLabs shared FR voice)",
+      "settings": {
+        "speed": 0.93
+      }
+    },
+    "NAOMI": {
+      "voice": "eve"
+    },
+    "ELI": {
+      "voice": "luna"
+    },
+    "PIP": {
+      "voice": "helix"
+    },
+    "VOICE": {
+      "voice": "atlas",
+      "fx": "god"
+    },
+    "ADAM": {
+      "voice": "xai:orion"
+    },
+    "EVE": {
+      "voice": "xai:aurora"
+    },
+    "THE SERPENT": {
+      "voice": "xai:sal"
+    }
+  },
+  "cuts": {},
+  "alternates": [
+    {
+      "id": "trompee",
+      "line": 34,
+      "from": "Le serpent m'a séduite",
+      "to": "Le serpent m'a trompée",
+      "use": false,
+      "why": "Gen 3:13 LSG says « m'a séduite »; « m'a trompée » is the plainer word for small children"
+    },
+    {
+      "id": "nus",
+      "line": 21,
+      "from": "La Bible dit qu'ils étaient nus, et qu'ils n'en avaient point honte.",
+      "to": "La Bible dit qu'ils n'avaient pas de vêtements, et qu'ils n'en avaient point honte.",
+      "use": false,
+      "why": "Gen 2:25 LSG says « nus »; softer wording if the owner prefers"
+    }
+  ],
+  "hook": {
+    "text": "[whispers] La lumière est restée allumée.",
+    "voice": "eve",
+    "reuseVideo": true
+  },
+  "cards": {
+    "brand": "La Lampe et le Fil",
+    "title": "Épisode 3 : La première promesse",
+    "end": "Suis la lumière.",
+    "cardBeat": 27,
+    "clipFrom": 9
+  },
+  "musicMode": "elastic",
+  "slowMax": 1.4,
+  "fillHoles": true,
+  "quietCap": 3.5
+}
