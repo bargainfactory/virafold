@@ -841,9 +841,13 @@ async function build() {
   let songNo = 0;
   const srcSong = new Map();
   for (const w of srcW.windows) if (w.cue === "jingle") srcSong.set(w, "jingle"); else if (w.cue === "song") srcSong.set(w, `song${++songNo}`);
+  // The opening theme ends where the SOURCE's opening theme ends, mapped through the cuts — not a fixed
+  // lead + 35 s. (A fixed hold let the theme run over the story when the opening was cut: S1E01 FR played
+  // the theme over the darkness before « Que la lumière soit » and lost the 2 s hush before God speaks.)
+  const openEndNew = Math.min(mapT(srcLead + 35), lead + 35);
   nw = srcW.windows.map((w) => ({ cue: w.cue, song: srcSong.get(w), carve: w.carve, src: w,
-    start: w.start === srcLead + 35 ? lead + 35 : w.start === 0 ? 0 : Math.abs(w.start - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.start),
-    end: Math.abs(w.end - srcTotal) < 1e-6 ? total : w.end === srcLead + 35 ? lead + 35 : Math.abs(w.end - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.end) }));
+    start: w.start === srcLead + 35 ? openEndNew : w.start === 0 ? 0 : Math.abs(w.start - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.start),
+    end: Math.abs(w.end - srcTotal) < 1e-6 ? total : w.end === srcLead + 35 ? openEndNew : Math.abs(w.end - (srcTotal - 30)) < 1e-6 ? total - 30 : mapT(w.end) }));
   // climax rests stay exactly 2 s before their (moved) climax line
   for (const w of nw) if (w.carve) { const at = mapT(w.src.end); w.end = at; w.start = at - 2; }
   // monotone, no slivers, merge equal neighbours
@@ -867,6 +871,14 @@ async function build() {
       let g = vol; if (i < fi) g *= i / fi; if (i > n - fo) g *= Math.max(0, (n - i) / fo);
       bed[(a + i) * 2] += src[q * 2] * g; bed[(a + i) * 2 + 1] += src[q * 2 + 1] * g;
     }
+  }
+  // musicLift [{ beat, db }]: the owner's lift of the score under one beat (stingers and motifs are added
+  // after, so they are not lifted). 0.5 s ramps at both ends.
+  for (const L of cfg.musicLift ?? []) {
+    const b = beats.find((x) => x.k === L.beat); if (!b) continue;
+    const a = Math.round((lead + b.start) * SR), e = Math.min(bed.length / 2, Math.round((lead + b.start + b.dur) * SR)), r = Math.round(0.5 * SR), G = 10 ** (L.db / 20);
+    for (let i = a; i < e; i++) { const t = Math.min(1, (i - a) / r, (e - i) / r), g = 1 + (G - 1) * t; bed[i * 2] *= g; bed[i * 2 + 1] *= g; }
+    report.push(`music lift ${L.db > 0 ? "+" : ""}${L.db} dB under beat ${L.beat} (${fmtT(lead + b.start)}–${fmtT(lead + b.start + b.dur)})`);
   }
   // the source bed, rebuilt the same way, to (a) validate and (b) lift the stingers out of the source score
   const srcBed = new Float32Array(E.data.length);
@@ -896,19 +908,23 @@ async function build() {
   // Each stinger is SPLICED in: the source score's own few seconds (stinger + the bed under it)
   // replace the new bed there, with equal-power crossfades at both ends. The opening (title-card
   // bloom) is the source's first 5.4 s verbatim: both films begin the same way.
-  const splice = (from, to, len, xin, xout) => {
+  // lift (dB, optional): the spliced source is raised by lift for its first 2.5 s (the burst) and eased
+  // back to its own level by the end of the splice, so a lifted build-up before it still lands.
+  const splice = (from, to, len, xin, xout, lift = 0) => {
     const a = Math.round(from * SR), b = Math.round(to * SR), n = Math.round(len * SR), xi = Math.max(1, Math.round(xin * SR)), xo = Math.round(xout * SR);
+    const G = 10 ** (lift / 20), h0 = Math.round(2.5 * SR);
     for (let i = 0; i < n && b + i < bed.length / 2; i++) {
       let g = 1; if (i < xi && to > 0.01) g = Math.sin((i / xi) * Math.PI / 2); if (i > n - xo) g = Math.sin(((n - i) / xo) * Math.PI / 2);
-      const h = Math.sqrt(Math.max(0, 1 - g * g));
-      for (let ch = 0; ch < 2; ch++) bed[(b + i) * 2 + ch] = bed[(b + i) * 2 + ch] * h + E.data[(a + i) * 2 + ch] * g;
+      const h = Math.sqrt(Math.max(0, 1 - g * g)), L = i < h0 ? G : G + (1 - G) * Math.min(1, (i - h0) / (n - xo - h0));
+      for (let ch = 0; ch < 2; ch++) bed[(b + i) * 2 + ch] = bed[(b + i) * 2 + ch] * h + E.data[(a + i) * 2 + ch] * g * L;
     }
   };
   for (const s of newSt) {
     const o = srcStByBeat.get(s.beat);
     if (!o) continue;
-    if (o.beat === null) splice(0, 0, 5.4, 0, 0.6); else splice(o.at - 0.15, s.at - 0.15, 5.0, 0.12, 0.6);
-    report.push(`stinger ${o.beat === null ? "opening" : `beat ${o.beat}`}: ${fmtT(o.at)} -> ${fmtT(s.at)}`);
+    const lift = o.beat === null ? 0 : (cfg.stingerLift?.[String(s.beat)] ?? 0);
+    if (o.beat === null) splice(0, 0, 5.4, 0, 0.6); else splice(o.at - 0.15, s.at - 0.15, 5.0, 0.12, 0.6, lift);
+    report.push(`stinger ${o.beat === null ? "opening" : `beat ${o.beat}`}: ${fmtT(o.at)} -> ${fmtT(s.at)}${lift ? ` (lifted ${lift} dB)` : ""}`);
   }
   // character motifs at each cast member's FIRST kept line (the renderer's rule)
   for (const who of ["naomi", "eli", "pip"]) {

@@ -62,5 +62,14 @@
   },
   "trimsWhy": {
     "1": "first five minutes: lamp room under 10 s (Naomi keeps \"Les petits ! Alors dites-moi — qui allume la lampe ?\")"
+  },
+  "musicLift": [
+    {
+      "beat": 7,
+      "db": 15
+    }
+  ],
+  "stingerLift": {
+    "8": 12
   }
 }
