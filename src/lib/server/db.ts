@@ -23,6 +23,9 @@ import { DEFAULT_PRICING, PRICING_VERSION, type PricingConfig } from "./pricing"
 
 let db: DatabaseSync | null = null;
 
+/** The model-call log is kept this long (boot + daily retention sweep). */
+export const MODEL_CALLS_KEEP_DAYS = 90;
+
 export function getDb(): DatabaseSync {
   if (db) return db;
 
@@ -439,6 +442,35 @@ export function getDb(): DatabaseSync {
     // Masters that finished before the column existed: their only timestamp
     // is the laptop's, so they keep the 10 minutes of slack the old rule gave.
     "UPDATE master_queue SET mastered_at = strftime('%Y-%m-%dT%H:%M:%fZ', updated_at, '+10 minutes') WHERE status = 'done' AND mastered_at IS NULL",
+    // Every routed AI call attempt (model-router.ts): which model served which
+    // task, whether it was a fallback, how long it took and what it cost —
+    // the production books could not count multi-image edits or attribute
+    // spend before this existed. One row per attempt; call_id groups them.
+    `CREATE TABLE IF NOT EXISTS model_calls (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      ts         INTEGER NOT NULL,
+      call_id    TEXT NOT NULL,
+      task       TEXT NOT NULL,
+      purpose    TEXT,
+      model      TEXT NOT NULL,
+      provider   TEXT NOT NULL,
+      served     TEXT,
+      ok         INTEGER NOT NULL,
+      status     TEXT NOT NULL,
+      http       INTEGER,
+      latency_ms INTEGER NOT NULL,
+      attempt    INTEGER NOT NULL,
+      fallback   INTEGER NOT NULL,
+      cost_usd   REAL NOT NULL DEFAULT 0,
+      cost_src   TEXT NOT NULL DEFAULT 'none',
+      units      TEXT,
+      note       TEXT
+    )`,
+    "CREATE INDEX IF NOT EXISTS idx_model_calls_ts ON model_calls(ts)",
+    "CREATE INDEX IF NOT EXISTS idx_model_calls_task ON model_calls(task, ts)",
+    // Retention at every boot (the daily sweep in maintenance.ts does the
+    // rest): the model-call log keeps 90 days.
+    `DELETE FROM model_calls WHERE ts < (CAST(strftime('%s', 'now') AS INTEGER) - ${MODEL_CALLS_KEEP_DAYS} * 86400) * 1000`,
   ]) {
     try {
       conn.exec(stmt);
@@ -2058,6 +2090,44 @@ export function insertEvent(event: string, path: string, meta: string | null): v
   getDb()
     .prepare("INSERT INTO analytics_events (event, path, ts, meta) VALUES (?, ?, ?, ?)")
     .run(event.slice(0, 64), path.slice(0, 256), Date.now(), meta ? meta.slice(0, 512) : null);
+}
+
+/** Drop model-call rows older than the retention window; returns how many. */
+export function pruneModelCalls(days = MODEL_CALLS_KEEP_DAYS): number {
+  const res = getDb()
+    .prepare("DELETE FROM model_calls WHERE ts < ?")
+    .run(Date.now() - days * 24 * 60 * 60 * 1000);
+  return Number(res.changes);
+}
+
+/** One routed AI call attempt (model-router.ts). Never throws to the caller's
+ *  path in practice — the router wraps it — but keeps every field bounded. */
+export function insertModelCall(r: import("./model-router").CallLogRow): void {
+  getDb()
+    .prepare(
+      `INSERT INTO model_calls (ts, call_id, task, purpose, model, provider, served, ok, status, http,
+         latency_ms, attempt, fallback, cost_usd, cost_src, units, note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      r.ts,
+      r.callId.slice(0, 40),
+      r.task,
+      r.purpose ? r.purpose.slice(0, 64) : null,
+      r.model.slice(0, 80),
+      r.provider,
+      r.served ? r.served.slice(0, 80) : null,
+      r.ok ? 1 : 0,
+      r.status,
+      r.http,
+      Math.max(0, Math.round(r.latencyMs)),
+      r.attempt,
+      r.fallback ? 1 : 0,
+      r.costUsd,
+      r.costSrc,
+      r.units ? r.units.slice(0, 200) : null,
+      r.note ? r.note.slice(0, 300) : null
+    );
 }
 
 /** AI-motion seconds billed to this account this calendar month (UTC). */

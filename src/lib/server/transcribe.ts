@@ -72,135 +72,133 @@ export async function transcribeMedia(
   const deepgramKey = resolveField("transcription", "deepgramApiKey");
   const xaiKey = resolveField("llm", "xaiApiKey");
   const openaiKey = resolveField("llm", "openaiApiKey");
+  // Which engine transcribes is model-router.ts's call (task stt); each
+  // engine's block below is unchanged and runs only when routed to.
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  type Exec = import("./model-router").Executor<TranscriptionResult>;
+  const heard = (r: TranscriptionResult) =>
+    ok(r, r.durationSec ? { units: { seconds: r.durationSec } } : {});
 
-  if (deepgramKey) {
-    try {
-      const resp = await fetch(
-        "https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true&diarize=true",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Token ${deepgramKey}`,
-            "Content-Type": mimeType || "application/octet-stream",
-          },
-          body: new Uint8Array(bytes),
-        }
-      );
-      if (resp.ok) {
-        const data = await resp.json();
-        const alt = data?.results?.channels?.[0]?.alternatives?.[0];
-        const text: string | undefined = alt?.transcript;
-        if (text && text.trim()) {
-          let words: TranscriptWord[] | null = null;
-          if (Array.isArray(alt?.words)) {
-            words = (alt.words as Record<string, unknown>[])
-              .slice(0, MAX_WORDS)
-              .map((w) => ({
-                w: String(w.punctuated_word ?? w.word ?? ""),
-                s: Number(w.start ?? 0),
-                e: Number(w.end ?? 0),
-                // Speaker index from diarization — unlocks interview features.
-                ...(typeof w.speaker === "number" ? { sp: w.speaker } : {}),
-              }))
-              .filter((w) => w.w);
-          }
-          const durationSec =
-            typeof data?.metadata?.duration === "number" ? data.metadata.duration : null;
-          return {
-            text: text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
-            provider: "deepgram:nova-2",
-            words: words?.length ? words : null,
-            durationSec,
-          };
-        }
+  const deepgram: Exec = async () => {
+    const resp = await fetch(
+      "https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true&diarize=true",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${deepgramKey}`,
+          "Content-Type": mimeType || "application/octet-stream",
+        },
+        body: new Uint8Array(bytes),
       }
-    } catch {
-      /* fall through to Whisper */
+    );
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    const alt = data?.results?.channels?.[0]?.alternatives?.[0];
+    const text: string | undefined = alt?.transcript;
+    if (!text || !text.trim()) return fail("bad_output", { note: "empty transcript" });
+    let words: TranscriptWord[] | null = null;
+    if (Array.isArray(alt?.words)) {
+      words = (alt.words as Record<string, unknown>[])
+        .slice(0, MAX_WORDS)
+        .map((w) => ({
+          w: String(w.punctuated_word ?? w.word ?? ""),
+          s: Number(w.start ?? 0),
+          e: Number(w.end ?? 0),
+          // Speaker index from diarization — unlocks interview features.
+          ...(typeof w.speaker === "number" ? { sp: w.speaker } : {}),
+        }))
+        .filter((w) => w.w);
     }
-  }
+    const durationSec =
+      typeof data?.metadata?.duration === "number" ? data.metadata.duration : null;
+    return heard({
+      text: text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
+      provider: "deepgram:nova-2",
+      words: words?.length ? words : null,
+      durationSec,
+    });
+  };
 
   // xAI STT: word-level timestamps + diarization on the key most accounts
   // already have; $0.10/hour batch, no small-file cap.
-  if (xaiKey) {
-    try {
-      const form = new FormData();
-      form.append(
-        "file",
-        new Blob([new Uint8Array(bytes)], { type: mimeType || "application/octet-stream" }),
-        fileName || "upload.mp4"
-      );
-      const resp = await fetch("https://api.x.ai/v1/stt", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${xaiKey}` },
-        body: form,
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        if (typeof data?.text === "string" && data.text.trim()) {
-          const words = parseXaiWords(data);
-          const durationSec =
-            typeof data?.duration === "number"
-              ? data.duration
-              : words?.length
-                ? words[words.length - 1].e
-                : null;
-          return {
-            text: data.text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
-            provider: "xai:stt" as TranscriptionResult["provider"],
-            words,
-            durationSec,
-          };
-        }
-      }
-    } catch {
-      /* fall through to Whisper */
-    }
-  }
+  const xai: Exec = async () => {
+    const form = new FormData();
+    form.append(
+      "file",
+      new Blob([new Uint8Array(bytes)], { type: mimeType || "application/octet-stream" }),
+      fileName || "upload.mp4"
+    );
+    const resp = await fetch("https://api.x.ai/v1/stt", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${xaiKey}` },
+      body: form,
+    });
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    if (typeof data?.text !== "string" || !data.text.trim()) return fail("bad_output", { note: "empty transcript" });
+    const words = parseXaiWords(data);
+    const durationSec =
+      typeof data?.duration === "number"
+        ? data.duration
+        : words?.length
+          ? words[words.length - 1].e
+          : null;
+    return heard({
+      text: data.text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
+      provider: "xai:stt" as TranscriptionResult["provider"],
+      words,
+      durationSec,
+    });
+  };
 
-  if (openaiKey && bytes.length <= WHISPER_MAX_BYTES) {
-    try {
-      const form = new FormData();
-      form.append(
-        "file",
-        new Blob([new Uint8Array(bytes)], { type: mimeType || "application/octet-stream" }),
-        fileName || "upload.mp4"
-      );
-      form.append("model", "whisper-1");
-      // verbose_json + word granularity → timestamps for caption burning.
-      form.append("response_format", "verbose_json");
-      form.append("timestamp_granularities[]", "word");
-      const resp = await fetch("https://api.openai.com/v1/audio/transcriptions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${openaiKey}` },
-        body: form,
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        if (typeof data?.text === "string" && data.text.trim()) {
-          let words: TranscriptWord[] | null = null;
-          if (Array.isArray(data?.words)) {
-            words = (data.words as Record<string, unknown>[])
-              .slice(0, MAX_WORDS)
-              .map((w) => ({
-                w: String(w.word ?? ""),
-                s: Number(w.start ?? 0),
-                e: Number(w.end ?? 0),
-              }))
-              .filter((w) => w.w);
-          }
-          const durationSec = typeof data?.duration === "number" ? data.duration : null;
-          return {
-            text: data.text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
-            provider: "openai:whisper-1",
-            words: words?.length ? words : null,
-            durationSec,
-          };
-        }
-      }
-    } catch {
-      /* no transcription */
+  const openai: Exec = async (m) => {
+    const form = new FormData();
+    form.append(
+      "file",
+      new Blob([new Uint8Array(bytes)], { type: mimeType || "application/octet-stream" }),
+      fileName || "upload.mp4"
+    );
+    form.append("model", m.model);
+    // verbose_json + word granularity → timestamps for caption burning.
+    form.append("response_format", "verbose_json");
+    form.append("timestamp_granularities[]", "word");
+    const resp = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${openaiKey}` },
+      body: form,
+    });
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    if (typeof data?.text !== "string" || !data.text.trim()) return fail("bad_output", { note: "empty transcript" });
+    let words: TranscriptWord[] | null = null;
+    if (Array.isArray(data?.words)) {
+      words = (data.words as Record<string, unknown>[])
+        .slice(0, MAX_WORDS)
+        .map((w) => ({
+          w: String(w.word ?? ""),
+          s: Number(w.start ?? 0),
+          e: Number(w.end ?? 0),
+        }))
+        .filter((w) => w.w);
     }
-  }
+    const durationSec = typeof data?.duration === "number" ? data.duration : null;
+    return heard({
+      text: data.text.trim().slice(0, MAX_TRANSCRIPT_CHARS),
+      provider: "openai:whisper-1",
+      words: words?.length ? words : null,
+      durationSec,
+    });
+  };
 
-  return null;
+  const res = await routeCall<TranscriptionResult>(
+    "stt",
+    {
+      ...(deepgramKey ? { deepgram } : {}),
+      ...(xaiKey ? { xai } : {}),
+      // Whisper's hard request cap (also the registry's maxBytes).
+      ...(openaiKey && bytes.length <= WHISPER_MAX_BYTES ? { openai } : {}),
+    },
+    { purpose: fileName ? fileName.slice(0, 48) : undefined, bytes: bytes.length }
+  );
+  return res.ok ? res.value : null;
 }

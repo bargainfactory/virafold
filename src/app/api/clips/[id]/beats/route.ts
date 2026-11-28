@@ -147,24 +147,33 @@ export async function POST(
       // out against this box under render load (image_download_interrupted on
       // every attempt), and inlining removes the fetch-back entirely.
       const dataUrl = `data:image/png;base64,${fs.readFileSync(src).toString("base64")}`;
+      const { routeCall, ok, fail, httpFail, xaiCost } = await import("@/lib/server/model-router");
       for (let a = 1; a <= 3 && !picture; a++) {
-        try {
-          const r = await fetch("https://api.x.ai/v1/images/edits", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt, image: { url: dataUrl } }),
-            signal: AbortSignal.timeout(120_000),
-          });
-          if (!r.ok) continue;
-          const url = ((await r.json()) as { data?: { url?: string }[] })?.data?.[0]?.url;
-          if (!url) continue;
-          const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-          if (!dl.ok) continue;
-          const buf = Buffer.from(await dl.arrayBuffer());
-          if (buf.length > 60_000) picture = buf;
-        } catch {
-          /* transient — retry */
-        }
+        // Each try is one routed call (model-call log + breaker).
+        const res = await routeCall<Buffer>(
+          "image.edit",
+          {
+            xai: async (m) => {
+              const r = await fetch("https://api.x.ai/v1/images/edits", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+                body: JSON.stringify({ ...(m.model ? { model: m.model } : {}), prompt, image: { url: dataUrl } }),
+                signal: AbortSignal.timeout(120_000),
+              });
+              if (!r.ok) return httpFail(r.status, await r.text().catch(() => ""), r.headers);
+              const data = (await r.json()) as { model?: string; data?: { url?: string }[] };
+              const url = data?.data?.[0]?.url;
+              if (!url) return fail("bad_output", { note: "no image url" });
+              const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+              if (!dl.ok) return fail("error", { http: dl.status, note: "download failed" });
+              const buf = Buffer.from(await dl.arrayBuffer());
+              if (buf.length <= 60_000) return fail("bad_output", { note: `${buf.length} bytes` });
+              return ok(buf, { servedModel: data?.model, costUsd: xaiCost(data), units: { images: 1 } });
+            },
+          },
+          { purpose: "cutting-room", images: 1, units: { images: 1 } }
+        );
+        if (res.ok) picture = res.value;
       }
       if (!picture) {
         return NextResponse.json({ error: "The repaint did not take — try rephrasing" }, { status: 502 });

@@ -133,22 +133,25 @@ export async function animateStill(opts: {
     }
   }
 
-  const runOnce = async (motion: string): Promise<AnimResult> => {
-    // Content-addressed cache: same still + same motion + same model + same
-    // duration + same references = same clip; regens re-bill nothing.
+  // Content-addressed cache: same still + same motion + same model + same
+  // duration + same references = same clip; regens re-bill nothing.
+  const cachePathOf = (motion: string, model: string) => {
     const h = crypto
       .createHash("sha256")
       .update(png)
       .update(motion)
-      .update(opts.model)
+      .update(model)
       .update(String(dur));
     for (const r of refs) h.update(r);
-    const hash = h.digest("hex").slice(0, 16);
+    return path.join(CACHE_DIR, `${h.digest("hex").slice(0, 16)}.mp4`);
+  };
+  const cachedClip = (p: string) => (fs.existsSync(p) && fs.statSync(p).size > 10_000 ? { file: p, billedSeconds: 0 } : null);
+
+  const runOnce = async (motion: string, model: string, why?: { http?: number; body?: string }): Promise<AnimResult> => {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
-    const cachedPath = path.join(CACHE_DIR, `${hash}.mp4`);
-    if (fs.existsSync(cachedPath) && fs.statSync(cachedPath).size > 10_000) {
-      return { file: cachedPath, billedSeconds: 0 };
-    }
+    const cachedPath = cachePathOf(motion, model);
+    const hit = cachedClip(cachedPath);
+    if (hit) return hit;
 
     // Publish the frame (and any reference portraits) at one-time token URLs.
     fs.mkdirSync(FRAMES_DIR, { recursive: true });
@@ -168,7 +171,7 @@ export async function animateStill(opts: {
         method: "POST",
         headers,
         body: JSON.stringify({
-          model: opts.model,
+          model,
           prompt: motion,
           image: { url: `${publicOriginStatic()}/api/frames/${token}` },
           ...(refTokens.length
@@ -181,6 +184,10 @@ export async function animateStill(opts: {
       if (!start.ok) {
         // Input-side moderation surfaces as an invalid_argument error body.
         const errBody = await start.text().catch(() => "");
+        if (why) {
+          why.http = start.status;
+          why.body = errBody.slice(0, 300);
+        }
         return MOD_RE.test(errBody) ? "blocked" : null;
       }
       const started = (await start.json()) as Record<string, unknown>;
@@ -228,7 +235,7 @@ export async function animateStill(opts: {
       insertEvent(
         opts.meter === false ? "anim_seconds_paid" : "anim_seconds",
         opts.email.toLowerCase(),
-        JSON.stringify({ s: dur, m: opts.model })
+        JSON.stringify({ s: dur, m: model })
       );
       return { file: cachedPath, billedSeconds: dur };
     } catch {
@@ -239,30 +246,67 @@ export async function animateStill(opts: {
     }
   };
 
-  // Premium beats try Google Omni Flash first when a Gemini key is connected
-  // (video integration): better physics and reference-sheet consistency. Any
-  // failure there — block, quota, drift — falls through to the xAI chain.
-  if (opts.model === ANIM_MODELS.premium) {
+  // Which model animates is model-router.ts's call (video.animate.premium /
+  // .lite). Premium beats try Google Omni Flash first when a Gemini key is
+  // connected (video integration): better physics and reference-sheet
+  // consistency. Any failure there — block, quota, drift — falls through to
+  // the xAI model; a rate-limited Omni cools and waits behind xAI a while.
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  type Clip = { file: string; billedSeconds: number };
+  const premium = opts.model === ANIM_MODELS.premium;
+  const task = premium ? "video.animate.premium" : "video.animate.lite";
+  const clipOk = (c: Clip) =>
+    ok(c, c.billedSeconds === 0 ? { costUsd: 0, note: "cache hit", cached: true } : { units: { seconds: c.billedSeconds } });
+  const viaXai = (motion: string) => async (m: { model: string }) => {
+    const why: { http?: number; body?: string } = {};
+    const r = await runOnce(motion, m.model, why);
+    if (r === "blocked") return fail("refused", { http: why.http, note: "moderation" });
+    if (!r) return why.http ? httpFail(why.http, why.body) : fail("error");
+    return clipOk(r);
+  };
+  const viaOmni = async (m: { model: string }) => {
     const { omniAnimateStill } = await import("./omni-video");
-    const g = await omniAnimateStill(opts).catch(() => null);
-    if (g) return g;
-  }
+    const info: { http?: number; body?: string } = {};
+    const g = await omniAnimateStill({ ...opts, omniModel: m.model }, info);
+    if (g) return clipOk(g);
+    return info.http ? httpFail(info.http, info.body) : fail("error");
+  };
+  const ctx = {
+    purpose: opts.meter === false ? "photo-video" : "animate",
+    seconds: dur,
+    units: { seconds: dur },
+    // A caller asking for some other xAI video model still gets it.
+    prefer: premium || opts.model === ANIM_MODELS.lite ? null : `xai:${opts.model}`,
+  };
+  const xaiBlocked = (r: { ok: boolean; failures?: { id: string; kind: string }[] }) =>
+    !r.ok && (r.failures ?? []).some((f) => f.id.startsWith("xai:") && f.kind === "refused");
 
-  let res = await runOnce(opts.motion);
-  if (res === "blocked") {
-    // The overflag log: the retry trigger now, evidence for xAI support later.
-    insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: opts.model, p: opts.motion.slice(0, 300) }));
-    const safe = await sanitizeMotion(opts.motion);
-    if (safe && safe.trim() !== opts.motion.trim()) {
-      console.error("[anim] moderation blocked a motion prompt — retrying once with a sanitized rewrite");
-      res = await runOnce(safe);
-    }
+  // Every candidate's cache is checked before anyone is paid: a shot made
+  // (and approved) on either model is reused, never re-animated.
+  const { omniCachedClip } = await import("./omni-video");
+  const cacheOf = (motion: string) => (m: { provider: string; model: string }) =>
+    m.provider === "google" ? omniCachedClip({ ...opts, motion, omniModel: m.model }) : cachedClip(cachePathOf(motion, m.model));
+
+  let routed = await routeCall<Clip>(
+    task,
+    premium ? { google: viaOmni, xai: viaXai(opts.motion) } : { xai: viaXai(opts.motion) },
+    ctx,
+    { cached: cacheOf(opts.motion) }
+  );
+  if (routed.ok) return routed.value;
+  if (!xaiBlocked(routed)) return null;
+  // The overflag log: the retry trigger now, evidence for xAI support later.
+  insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: opts.model, p: opts.motion.slice(0, 300) }));
+  const safe = await sanitizeMotion(opts.motion);
+  if (safe && safe.trim() !== opts.motion.trim()) {
+    console.error("[anim] moderation blocked a motion prompt — retrying once with a sanitized rewrite");
+    // The rewrite goes to xAI only, as before: Omni already had its turn.
+    routed = await routeCall<Clip>(task, { xai: viaXai(safe) }, ctx, { cached: cacheOf(safe) });
+    if (routed.ok) return routed.value;
+    if (!xaiBlocked(routed)) return null;
   }
-  if (res === "blocked") {
-    insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: opts.model, p: "RETRY_ALSO_BLOCKED" }));
-    return null;
-  }
-  return res;
+  insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: opts.model, p: "RETRY_ALSO_BLOCKED" }));
+  return null;
 }
 
 /**
@@ -290,20 +334,24 @@ export async function generateSpeakClip(opts: {
   } catch {
     return null;
   }
-  const model = ANIM_MODELS.premium;
-
-  const runOnce = async (prompt: string): Promise<AnimResult> => {
-    const hash = crypto
-      .createHash("sha256")
-      .update(png)
-      .update(prompt)
-      .update(opts.voiceId)
-      .update(model)
-      .update(String(dur))
-      .digest("hex")
-      .slice(0, 16);
+  // The speaking model is model-router.ts's call (video.lipsync); default
+  // ANIM_MODELS.premium, the one model that speaks a voice_id.
+  const speakPathOf = (prompt: string, model: string) =>
+    path.join(
+      CACHE_DIR,
+      `spk-${crypto
+        .createHash("sha256")
+        .update(png)
+        .update(prompt)
+        .update(opts.voiceId)
+        .update(model)
+        .update(String(dur))
+        .digest("hex")
+        .slice(0, 16)}.mp4`
+    );
+  const runOnce = async (prompt: string, model: string, why?: { http?: number; body?: string }): Promise<AnimResult> => {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
-    const cachedPath = path.join(CACHE_DIR, `spk-${hash}.mp4`);
+    const cachedPath = speakPathOf(prompt, model);
     if (fs.existsSync(cachedPath) && fs.statSync(cachedPath).size > 10_000) {
       return { file: cachedPath, billedSeconds: 0 };
     }
@@ -327,6 +375,10 @@ export async function generateSpeakClip(opts: {
       });
       if (!start.ok) {
         const errBody = await start.text().catch(() => "");
+        if (why) {
+          why.http = start.status;
+          why.body = errBody.slice(0, 300);
+        }
         return MOD_RE.test(errBody) ? "blocked" : null;
       }
       const started = (await start.json()) as Record<string, unknown>;
@@ -373,20 +425,38 @@ export async function generateSpeakClip(opts: {
     }
   };
 
-  let res = await runOnce(opts.prompt);
-  if (res === "blocked") {
-    insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: model, speak: 1, p: opts.prompt.slice(0, 300) }));
-    // sanitizeMotion keeps quoted dialogue verbatim, so the spoken line and
-    // its lipsync are unchanged — only the scene description gets neutralized.
-    const safe = await sanitizeMotion(opts.prompt);
-    if (safe && safe.trim() !== opts.prompt.trim()) {
-      console.error("[anim] moderation blocked a speak clip — retrying once with a sanitized rewrite");
-      res = await runOnce(safe);
-    }
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  type Clip = { file: string; billedSeconds: number };
+  const speak = (prompt: string) => async (m: { model: string }) => {
+    const why: { http?: number; body?: string } = {};
+    const r = await runOnce(prompt, m.model, why);
+    if (r === "blocked") return fail("refused", { http: why.http, note: "moderation" });
+    if (!r) return why.http ? httpFail(why.http, why.body) : fail("error");
+    return ok(r, r.billedSeconds === 0 ? { costUsd: 0, note: "cache hit", cached: true } : { units: { seconds: r.billedSeconds } });
+  };
+  const ctx = { purpose: `lipsync:${opts.voiceId}`, seconds: dur, units: { seconds: dur } };
+  const model = ANIM_MODELS.premium; // the event-log label, as before
+  const blocked = (r: { ok: boolean; failures?: { kind: string }[] }) =>
+    !r.ok && (r.failures ?? []).some((f) => f.kind === "refused");
+
+  // A clip already made for this line is reused before anything is paid.
+  const spoken = (prompt: string) => (m: { model: string }) => {
+    const p = speakPathOf(prompt, m.model);
+    return fs.existsSync(p) && fs.statSync(p).size > 10_000 ? { file: p, billedSeconds: 0 } : null;
+  };
+  let res = await routeCall<Clip>("video.lipsync", { xai: speak(opts.prompt) }, ctx, { cached: spoken(opts.prompt) });
+  if (res.ok) return res.value;
+  if (!blocked(res)) return null;
+  insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: model, speak: 1, p: opts.prompt.slice(0, 300) }));
+  // sanitizeMotion keeps quoted dialogue verbatim, so the spoken line and
+  // its lipsync are unchanged — only the scene description gets neutralized.
+  const safe = await sanitizeMotion(opts.prompt);
+  if (safe && safe.trim() !== opts.prompt.trim()) {
+    console.error("[anim] moderation blocked a speak clip — retrying once with a sanitized rewrite");
+    res = await routeCall<Clip>("video.lipsync", { xai: speak(safe) }, ctx, { cached: spoken(safe) });
+    if (res.ok) return res.value;
+    if (!blocked(res)) return null;
   }
-  if (res === "blocked") {
-    insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: model, speak: 1, p: "RETRY_ALSO_BLOCKED" }));
-    return null;
-  }
-  return res;
+  insertEvent("anim_blocked", opts.email.toLowerCase(), JSON.stringify({ m: model, speak: 1, p: "RETRY_ALSO_BLOCKED" }));
+  return null;
 }

@@ -52,6 +52,8 @@ async function translateStrings(strings: string[], localeCode: Locale): Promise<
   const result = await llmComplete(system, JSON.stringify({ strings }), TRANSLATE_SCHEMA, {
     tier: "standard",
     maxTokens: 12000,
+    task: "llm.translate",
+    purpose: `translate:${localeCode}`,
   });
   if (!result) return null;
   try {

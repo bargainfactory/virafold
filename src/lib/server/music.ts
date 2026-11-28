@@ -910,19 +910,28 @@ const EL_JINGLE_PROMPT =
   "INSTRUMENTAL ONLY, no vocals, no singing. Consistent energy start to finish so it loops cleanly.";
 
 async function elCompose(key: string, prompt: string, ms: number): Promise<Buffer | null> {
-  try {
-    const r = await fetch("https://api.elevenlabs.io/v1/music", {
-      method: "POST",
-      headers: { "xi-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, music_length_ms: ms }),
-      signal: AbortSignal.timeout(180_000),
-    });
-    if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) return null;
-    const buf = Buffer.from(await r.arrayBuffer());
-    return buf.length > 50_000 ? buf : null;
-  } catch {
-    return null;
-  }
+  // Routed (model-router.ts task music.cue): logged and priced; the model
+  // field is sent only when the owner pins one.
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  const res = await routeCall<Buffer>(
+    "music.cue",
+    {
+      elevenlabs: async (m) => {
+        const r = await fetch("https://api.elevenlabs.io/v1/music", {
+          method: "POST",
+          headers: { "xi-api-key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, music_length_ms: ms, ...(m.model ? { model_id: m.model } : {}) }),
+          signal: AbortSignal.timeout(180_000),
+        });
+        if (!r.ok) return httpFail(r.status, (await r.text().catch(() => "")).split(key).join("[key]"), r.headers);
+        if (!(r.headers.get("content-type") || "").includes("audio")) return fail("bad_output", { note: "not audio" });
+        const buf = Buffer.from(await r.arrayBuffer());
+        return buf.length > 50_000 ? ok(buf, { units: { seconds: ms / 1000 } }) : fail("bad_output", { note: `${buf.length} bytes` });
+      },
+    },
+    { purpose: "song", seconds: ms / 1000, units: { seconds: ms / 1000 } }
+  );
+  return res.ok ? res.value : null;
 }
 
 /**
@@ -1087,27 +1096,44 @@ export function scoreSections(
 }
 
 async function elComposePlan(key: string, body: Record<string, unknown>): Promise<Buffer | null> {
-  try {
-    const r = await fetch("https://api.elevenlabs.io/v1/music", {
-      method: "POST",
-      headers: { "xi-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(600_000),
-    });
-    if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) {
-      // S1E03 (build 34) lost its whole composed score to one refused
-      // movement and nothing recorded why: say it.
-      const why = (await r.text().catch(() => "")).split(key).join("[key]").replace(/\s+/g, " ").slice(0, 400);
-      console.warn(`[score] composition refused (${r.status}): ${why}`);
-      return null;
-    }
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (buf.length <= 50_000) console.warn(`[score] composition came back too small (${buf.length} bytes)`);
-    return buf.length > 50_000 ? buf : null;
-  } catch (e) {
-    console.warn(`[score] composition failed: ${String(e instanceof Error ? e.message : e).slice(0, 200)}`);
-    return null;
-  }
+  // Routed (model-router.ts task music.score): the routed model fills
+  // model_id (default music_v1, the score's own model since build 34).
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  const plan = body.composition_plan as { sections?: { duration_ms?: number }[] } | undefined;
+  const seconds = (plan?.sections ?? []).reduce((t, s) => t + (s.duration_ms ?? 0), 0) / 1000;
+  const res = await routeCall<Buffer>(
+    "music.score",
+    {
+      elevenlabs: async (m) => {
+        try {
+          const r = await fetch("https://api.elevenlabs.io/v1/music", {
+            method: "POST",
+            headers: { "xi-api-key": key, "Content-Type": "application/json" },
+            body: JSON.stringify({ ...body, ...(m.model ? { model_id: m.model } : {}) }),
+            signal: AbortSignal.timeout(600_000),
+          });
+          if (!r.ok || !(r.headers.get("content-type") || "").includes("audio")) {
+            // S1E03 (build 34) lost its whole composed score to one refused
+            // movement and nothing recorded why: say it.
+            const why = (await r.text().catch(() => "")).split(key).join("[key]").replace(/\s+/g, " ").slice(0, 400);
+            console.warn(`[score] composition refused (${r.status}): ${why}`);
+            return r.ok ? fail("bad_output", { note: "not audio" }) : httpFail(r.status, why, r.headers);
+          }
+          const buf = Buffer.from(await r.arrayBuffer());
+          if (buf.length <= 50_000) {
+            console.warn(`[score] composition came back too small (${buf.length} bytes)`);
+            return fail("bad_output", { note: `${buf.length} bytes` });
+          }
+          return ok(buf, { units: { seconds } });
+        } catch (e) {
+          console.warn(`[score] composition failed: ${String(e instanceof Error ? e.message : e).slice(0, 200)}`);
+          throw e;
+        }
+      },
+    },
+    { purpose: "score", units: { seconds } }
+  );
+  return res.ok ? res.value : null;
 }
 
 /**

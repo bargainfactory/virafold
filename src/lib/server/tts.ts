@@ -154,8 +154,18 @@ export async function synthesizeSpeech(
 ): Promise<{ bytes: Buffer; provider: string } | null> {
   const input = applyPronunciations(deAcronym(text.trim())).slice(0, MAX_TTS_CHARS);
   if (!input) return null;
+  // Which engine speaks is model-router.ts's call (tts / tts.expressive);
+  // each engine's block below is unchanged and runs only when routed to.
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  type Speech = { bytes: Buffer; provider: string };
+  type Exec = import("./model-router").Executor<Speech>;
+  type Failed = import("./model-router").Outcome<Speech>;
+  const executors: { elevenlabs?: Exec; xai?: Exec; openai?: Exec } = {};
 
   const elevenKey = resolveField("voiceover", "elevenlabsApiKey");
+  const elInput = normalizeCues(input);
+  // Lines carrying a performable cue route to the expressive model.
+  const tagged = EMOTION_TEST_RE.test(elInput);
   if (elevenKey) {
     // Per-character casting survives the provider: the voiceover integration's
     // elevenVoiceMap (JSON) maps the engine's voice names to ElevenLabs voice
@@ -195,89 +205,97 @@ export async function synthesizeSpeech(
       /* no per-voice settings configured */
     }
     if (elVoice) {
-      const elInput = normalizeCues(input);
-      // A mapped character voice must NOT silently fall through to xAI: the
-      // engine's names (luna/helix) are female xAI voices, so one 429 mid-film
-      // used to flip a boy's line into a woman's voice with no trace. Retry
-      // transient failures with backoff, and log loudly if we still fall back.
-      let lastErr = "";
-      for (let attempt = 0; attempt < 6; attempt++) {
-        try {
-          const resp = await fetch(
-            `https://api.elevenlabs.io/v1/text-to-speech/${elVoice}?output_format=mp3_44100_128`,
-            {
-              method: "POST",
-              headers: { "xi-api-key": elevenKey, "Content-Type": "application/json" },
-              // Operator-configurable model (voiceover integration's
-              // elevenModel field, e.g. "eleven_v4" — probed working
-              // 2026-10-28). The default stays multilingual_v2 so a model
-              // change is a deliberate act at a season boundary, never a
-              // silent mid-season voice shift.
-              body: JSON.stringify({
-                text: elInput,
-                model_id: EMOTION_TEST_RE.test(elInput)
-                  ? resolveField("voiceover", "elevenTagsModel") || "eleven_v3"
-                  : resolveField("voiceover", "elevenModel") || "eleven_multilingual_v2",
-                // Per-character delivery: the voiceover integration's
-                // elevenVoiceSettings field (JSON) maps engine voice names to
-                // ElevenLabs voice_settings — e.g. {"luna":{"stability":0.3,
-                // "style":0.85}} gives Eli his wide-eyed wonder-and-
-                // enthusiasm read. Editable live, no deploy.
-                ...(voiceSettings ? { voice_settings: voiceSettings } : {}),
-              }),
+      const voice = elVoice;
+      executors.elevenlabs = async (m) => {
+        // A mapped character voice must NOT silently fall through to xAI: the
+        // engine's names (luna/helix) are female xAI voices, so one 429 mid-film
+        // used to flip a boy's line into a woman's voice with no trace. Retry
+        // transient failures with backoff, and log loudly if we still fall back.
+        let lastErr = "";
+        let last: Failed | null = null;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          try {
+            const resp = await fetch(
+              `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`,
+              {
+                method: "POST",
+                headers: { "xi-api-key": elevenKey, "Content-Type": "application/json" },
+                // The model is the router's (tts / tts.expressive). The
+                // voiceover integration's elevenModel / elevenTagsModel fields
+                // still win (e.g. "eleven_v4" — probed working 2026-10-28),
+                // and the default stays multilingual_v2 so a model change is a
+                // deliberate act at a season boundary, never a silent
+                // mid-season voice shift.
+                body: JSON.stringify({
+                  text: elInput,
+                  model_id: m.model,
+                  // Per-character delivery: the voiceover integration's
+                  // elevenVoiceSettings field (JSON) maps engine voice names to
+                  // ElevenLabs voice_settings — e.g. {"luna":{"stability":0.3,
+                  // "style":0.85}} gives Eli his wide-eyed wonder-and-
+                  // enthusiasm read. Editable live, no deploy.
+                  ...(voiceSettings ? { voice_settings: voiceSettings } : {}),
+                }),
+              }
+            );
+            if (resp.ok) {
+              return ok(
+                { bytes: Buffer.from(await resp.arrayBuffer()), provider: "elevenlabs:multilingual-v2" },
+                { units: { chars: elInput.length }, ...(attempt ? { note: `after ${attempt + 1} tries` } : {}) }
+              );
             }
-          );
-          if (resp.ok) {
-            return {
-              bytes: Buffer.from(await resp.arrayBuffer()),
-              provider: "elevenlabs:multilingual-v2",
-            };
-          }
-          lastErr = `HTTP ${resp.status}`;
-          // A dead quota poisons EVERY subsequent line: unless the caller is
-          // told, the whole film silently ships on fallback voices (E03's
-          // "altered" voice of God was exactly this). The render loop reads
-          // the report after its call and halts cleanly instead.
-          if (resp.status === 401) {
-            let quota: boolean;
-            try {
-              quota = /quota_exceeded/.test(await resp.text());
-            } catch {
-              // The reason could not be read (the connection dropped
-              // mid-body). A 401 never succeeds on retry, and a halted film
-              // can be re-queued while a film in the wrong voices cannot be
-              // unshipped: assume the quota.
-              quota = true;
+            lastErr = `HTTP ${resp.status}`;
+            let body = "";
+            // A dead quota poisons EVERY subsequent line: unless the caller is
+            // told, the whole film silently ships on fallback voices (E03's
+            // "altered" voice of God was exactly this). The render loop reads
+            // the report after its call and halts cleanly instead.
+            if (resp.status === 401) {
+              let quota: boolean;
+              try {
+                body = await resp.text();
+                quota = /quota_exceeded/.test(body);
+              } catch {
+                // The reason could not be read (the connection dropped
+                // mid-body). A 401 never succeeds on retry, and a halted film
+                // can be re-queued while a film in the wrong voices cannot be
+                // unshipped: assume the quota.
+                quota = true;
+                body = "quota_exceeded (assumed)";
+              }
+              if (quota && report) report.elQuotaRefused = true;
             }
-            if (quota && report) report.elQuotaRefused = true;
+            last = httpFail(resp.status, body, resp.headers);
+            // Only transient statuses earn a retry; a 401/404 never will succeed.
+            if (![429, 500, 502, 503, 504].includes(resp.status)) break;
+          } catch (e) {
+            lastErr = String(e instanceof Error ? e.message : e).slice(0, 120);
           }
-          // Only transient statuses earn a retry; a 401/404 never will succeed.
-          if (![429, 500, 502, 503, 504].includes(resp.status)) break;
-        } catch (e) {
-          lastErr = String(e instanceof Error ? e.message : e).slice(0, 120);
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
         }
-        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
-      }
-      console.error(
-        `[tts] ElevenLabs failed for voice "${customVoiceId ?? "default"}" after retries (${lastErr}) — falling back to xAI. Character voices may sound wrong in this render.`
-      );
-      // Gender-safe landing: the engine's legacy tag names (luna/helix) are
-      // FEMALE xAI voices, but they're mapped to boy voices on ElevenLabs —
-      // a raw fallback once flipped Eli's line into a woman's voice mid-film.
-      // One rare fallback line may sound different, but never the wrong sex.
-      const GENDER_SAFE: Record<string, string> = { luna: "kepler", helix: "cosmo", eve: "aurora" };
-      if (customVoiceId && GENDER_SAFE[customVoiceId]) customVoiceId = GENDER_SAFE[customVoiceId];
+        console.error(
+          `[tts] ElevenLabs failed for voice "${customVoiceId ?? "default"}" after retries (${lastErr}) — falling back to xAI. Character voices may sound wrong in this render.`
+        );
+        // Gender-safe landing: the engine's legacy tag names (luna/helix) are
+        // FEMALE xAI voices, but they're mapped to boy voices on ElevenLabs —
+        // a raw fallback once flipped Eli's line into a woman's voice mid-film.
+        // One rare fallback line may sound different, but never the wrong sex.
+        const GENDER_SAFE: Record<string, string> = { luna: "kepler", helix: "cosmo", eve: "aurora" };
+        if (customVoiceId && GENDER_SAFE[customVoiceId]) customVoiceId = GENDER_SAFE[customVoiceId];
+        return last ?? fail("error", { note: lastErr });
+      };
     }
   }
 
   // xAI TTS: Grok voices at $15/1M chars on the key already connected.
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (xaiKey) {
-    try {
+    executors.xai = async () => {
       // The creator's cloned voice wins; then the operator's pick; then eve.
       // A misconfigured voice name (a model name pasted into the voice field
       // once took every render down) falls back to eve instead of failing.
       const picked = customVoiceId || resolveField("voiceover", "xaiVoiceId") || "eve";
+      let last: Failed | null = null;
       for (const voice of picked === "eve" ? ["eve"] : [picked, "eve"]) {
         const resp = await fetch("https://api.x.ai/v1/tts", {
           method: "POST",
@@ -288,35 +306,43 @@ export async function synthesizeSpeech(
           body: JSON.stringify({ text: stripEmotionTags(input), voice_id: voice, language }),
         });
         if (resp.ok) {
-          return {
-            bytes: Buffer.from(await resp.arrayBuffer()),
-            provider: `xai:tts:${voice}`,
-          };
+          return ok(
+            { bytes: Buffer.from(await resp.arrayBuffer()), provider: `xai:tts:${voice}` },
+            { units: { chars: input.length }, servedModel: `tts:${voice}` }
+          );
         }
+        last = httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
       }
-    } catch {
-      /* fall through to OpenAI */
-    }
+      return last ?? fail("error");
+    };
   }
 
   const openaiKey = resolveField("llm", "openaiApiKey");
   if (openaiKey) {
-    try {
+    executors.openai = async (m) => {
       const resp = await fetch("https://api.openai.com/v1/audio/speech", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${openaiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ model: "tts-1", voice: "onyx", input: stripEmotionTags(input) }),
+        body: JSON.stringify({ model: m.model, voice: "onyx", input: stripEmotionTags(input) }),
       });
-      if (resp.ok) {
-        return { bytes: Buffer.from(await resp.arrayBuffer()), provider: "openai:tts-1" };
-      }
-    } catch {
-      /* no TTS available */
-    }
+      if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+      return ok(
+        { bytes: Buffer.from(await resp.arrayBuffer()), provider: "openai:tts-1" },
+        { units: { chars: input.length } }
+      );
+    };
   }
 
-  return null;
+  const elField = resolveField("voiceover", tagged ? "elevenTagsModel" : "elevenModel");
+  const res = await routeCall<Speech>(tagged ? "tts.expressive" : "tts", executors, {
+    purpose: `voice:${customVoiceId ?? "narrator"}`,
+    language,
+    units: { chars: input.length },
+    // The integration's model fields stay the operator's override.
+    prefer: elField ? `elevenlabs:${elField}` : null,
+  });
+  return res.ok ? res.value : null;
 }

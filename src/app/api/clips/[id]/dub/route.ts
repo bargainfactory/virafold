@@ -91,7 +91,7 @@ async function translateScript(script: string, language: string): Promise<string
         `Translate each line of spoken video dialogue into natural, conversational ${language} — written for the EAR, not the page. Keep every personal name, place name, number, and Bible reference. Never merge, split, add, or drop lines. Return JSON {"lines": [...]} with exactly ${batch.length} strings in the same order.`,
         JSON.stringify(batch.map((b) => b.s.text)),
         DUB_SCHEMA as unknown as Record<string, unknown>,
-        { tier: "standard", maxTokens: 4000 }
+        { tier: "standard", maxTokens: 4000, task: "llm.translate", purpose: "dub" }
       ).catch(() => null);
       if (!res) continue;
       try {

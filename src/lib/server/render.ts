@@ -2593,7 +2593,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const { editImage } = await import("./images");
               const sheet3d = await editImage(
                 castSheetPng,
-                "Re-render this exact character line-up as premium 3D computer-animated family feature film character models: the very same characters side by side in the same order and layout — the same faces, ages, skin tones, hair, clothes and colours, and the same small lamb — now fully modelled and rendered in 3D with soft subsurface-scattered skin, finely detailed hair, wool and woven cloth, appealing rounded design and soft studio lighting. Nobody added, nobody removed, nothing about anyone changed. Absolutely no text, letters or labels."
+                "Re-render this exact character line-up as premium 3D computer-animated family feature film character models: the very same characters side by side in the same order and layout — the same faces, ages, skin tones, hair, clothes and colours, and the same small lamb — now fully modelled and rendered in 3D with soft subsurface-scattered skin, finely detailed hair, wool and woven cloth, appealing rounded design and soft studio lighting. Nobody added, nobody removed, nothing about anyone changed. Absolutely no text, letters or labels.",
+                { task: "image.sheet", purpose: "sheet-3d:cast" }
               ).catch(() => null);
               if (sheet3d) {
                 castSheetPng = sheet3d;

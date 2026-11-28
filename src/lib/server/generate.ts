@@ -392,6 +392,9 @@ const REGEN_SCHEMA = {
  * cache_control block (repeat calls pay ~10% input cost), others get it
  * prepended. Every successful call logs tier/engine/token telemetry.
  * Any failure falls through the provider chain; null → deterministic engine.
+ * The chain itself — which model per tier, fallbacks, cool-downs, the
+ * model-call log — is model-router.ts (tasks llm.flagship/standard/fast/
+ * translate); the "routing" integration's tier fields still go first.
  */
 export type LlmTier = "flagship" | "standard" | "fast";
 
@@ -400,6 +403,10 @@ export interface LlmOpts {
   maxTokens?: number;
   /** Large reusable context (e.g. a transcript) — provider-cached where supported. */
   context?: string;
+  /** Router task when it is not the tier's own (translations). */
+  task?: "llm.translate";
+  /** Label for the model-call log; defaults to a short `context` label. */
+  purpose?: string;
 }
 
 /**
@@ -421,17 +428,18 @@ function strictSchema(s: unknown): unknown {
   return s;
 }
 
-const TIER_DEFAULTS: Record<LlmTier, { route: string; maxTokens: number }> = {
-  flagship: { route: "anthropic:claude-opus-5", maxTokens: 32000 },
-  standard: { route: "xai:grok-4.7", maxTokens: 8192 },
-  fast: { route: "openai:gpt-4o-mini", maxTokens: 2048 },
+// Which model serves each tier — and in what fallback order — now lives in
+// model-router.ts (ROUTES llm.*); only the per-tier output budget stays here.
+const TIER_DEFAULTS: Record<LlmTier, { maxTokens: number }> = {
+  flagship: { maxTokens: 32000 },
+  standard: { maxTokens: 8192 },
+  fast: { maxTokens: 2048 },
 };
 
-function parseRoute(s: string): { provider: string; model: string } | null {
-  const i = s.indexOf(":");
-  if (i < 1) return null;
-  return { provider: s.slice(0, i).trim().toLowerCase(), model: s.slice(i + 1).trim() };
-}
+// Models that accept Anthropic's server-side refusal fallback: a declined
+// request is re-run on Anthropic's default fallback model inside the same
+// call, before our own router moves on to another provider.
+const SERVER_FALLBACK_RE = /^claude-(opus-5(-5)?|sonnet-5-5|fable-5-[12])$/;
 
 export async function llmComplete(
   system: string,
@@ -447,27 +455,15 @@ export async function llmComplete(
     anthropic: resolveField("llm", "anthropicApiKey"),
     xai: resolveField("llm", "xaiApiKey"),
     openai: resolveField("llm", "openaiApiKey"),
+    // The Gemini key (video integration) doubles as the last-resort LLM.
+    google: resolveField("video", "googleApiKey"),
     customUrl: resolveField("customllm", "baseUrl"),
     customModel: resolveField("customllm", "model"),
     customKey: resolveField("customllm", "apiKey"),
   };
   const maxTokens = opts.maxTokens ?? TIER_DEFAULTS[tier].maxTokens;
-
-  // Routed model first, then the default chain (one attempt per provider).
-  const routed = parseRoute(
-    resolveField("routing", `${tier}Model`) || TIER_DEFAULTS[tier].route
-  );
-  const attempts: { provider: string; model: string }[] = [];
-  const push = (a: { provider: string; model: string } | null) => {
-    if (a && !attempts.some((x) => x.provider === a.provider)) attempts.push(a);
-  };
-  push(routed);
-  push({ provider: "anthropic", model: "claude-opus-5" });
-  push({ provider: "xai", model: "grok-4.7" });
-  push({ provider: "openai", model: "gpt-4o" });
-  if (creds.customUrl && creds.customModel) {
-    push({ provider: "custom", model: creds.customModel });
-  }
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  type LlmOut = { text: string; engine: string };
 
   const record = async (engine: string, inTok: number, outTok: number) => {
     try {
@@ -478,94 +474,138 @@ export async function llmComplete(
     }
   };
 
-  for (const a of attempts) {
+  const anthropic = async (m: { model: string }) => {
+    const { default: Anthropic } = await import("@anthropic-ai/sdk");
+    const client = new Anthropic({ apiKey: creds.anthropic });
+    // Context block carries cache_control so repeated calls on the same
+    // transcript hit the provider cache. Stream so adaptive thinking +
+    // structured output share the budget without an HTTP timeout.
+    const content = opts.context
+      ? ([
+          {
+            type: "text",
+            text: opts.context,
+            cache_control: { type: "ephemeral" },
+          },
+          { type: "text", text: prompt },
+        ] as never)
+      : prompt;
+    const serverFallback = SERVER_FALLBACK_RE.test(m.model);
+    const body = {
+      model: m.model,
+      max_tokens: maxTokens,
+      ...(tier === "flagship" ? { thinking: { type: "adaptive" } } : {}),
+      system,
+      output_config: {
+        format: { type: "json_schema", schema: strictSchema(schema) },
+        // Opus 5.5 defaults to medium effort; Opus 5 (what these prompts
+        // were written on) defaulted to high — keep the depth they got.
+        ...(m.model === "claude-opus-5-5" ? { effort: "high" } : {}),
+      },
+      messages: [{ role: "user", content }],
+      ...(serverFallback ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" } : {}),
+    };
     try {
-      if (a.provider === "anthropic") {
-        if (!creds.anthropic) continue;
-        const { default: Anthropic } = await import("@anthropic-ai/sdk");
-        const client = new Anthropic({ apiKey: creds.anthropic });
-        // Context block carries cache_control so repeated calls on the same
-        // transcript hit the provider cache. Stream so adaptive thinking +
-        // structured output share the budget without an HTTP timeout.
-        const content = opts.context
-          ? ([
-              {
-                type: "text",
-                text: opts.context,
-                cache_control: { type: "ephemeral" },
-              },
-              { type: "text", text: prompt },
-            ] as never)
-          : prompt;
-        const stream = client.messages.stream({
-          model: a.model,
-          max_tokens: maxTokens,
-          ...(tier === "flagship" ? { thinking: { type: "adaptive" } } : {}),
-          system,
-          output_config: { format: { type: "json_schema", schema: strictSchema(schema) } },
-          messages: [{ role: "user", content }],
-        } as never);
-        const res = await stream.finalMessage();
-        const text = res.content
-          .filter((b) => b.type === "text")
-          .map((b) => (b as { text: string }).text)
-          .join("");
-        if (text) {
-          const engine = `anthropic:${a.model}`;
-          const u = res.usage as unknown as { input_tokens?: number; output_tokens?: number };
-          await record(engine, u?.input_tokens ?? 0, u?.output_tokens ?? 0);
-          return { text, engine };
-        }
-        continue;
+      const stream = serverFallback
+        ? client.beta.messages.stream(body as never)
+        : client.messages.stream(body as never);
+      const res = (await stream.finalMessage()) as unknown as {
+        model?: string;
+        stop_reason?: string;
+        stop_details?: { category?: string | null } | null;
+        content: { type: string; text?: string }[];
+        usage?: { input_tokens?: number; output_tokens?: number };
+      };
+      if (res.stop_reason === "refusal") {
+        return fail("refused", { note: `refusal${res.stop_details?.category ? ` (${res.stop_details.category})` : ""}` });
       }
-
-      // xAI / OpenAI / custom all speak the OpenAI chat-completions protocol.
-      const base =
-        a.provider === "xai"
-          ? "https://api.x.ai/v1"
-          : a.provider === "openai"
-            ? "https://api.openai.com/v1"
-            : (creds.customUrl ?? "").replace(/\/+$/, "");
-      const key =
-        a.provider === "xai"
-          ? creds.xai
-          : a.provider === "openai"
-            ? creds.openai
-            : creds.customKey || "none";
-      if (!base || !key) continue;
-
-      const user = opts.context ? `${opts.context}\n\n${prompt}` : prompt;
-      const resp = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: a.model,
-          response_format: { type: "json_object" },
-          max_tokens: maxTokens,
-          messages: [
-            { role: "system", content: system + " Respond with a single JSON object." },
-            { role: "user", content: user },
-          ],
-        }),
-      });
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      const text = data?.choices?.[0]?.message?.content;
-      if (text) {
-        const engine = `${a.provider}:${a.model}`;
-        await record(
-          engine,
-          data?.usage?.prompt_tokens ?? 0,
-          data?.usage?.completion_tokens ?? 0
-        );
-        return { text, engine };
-      }
-    } catch {
-      /* fall through to the next provider */
+      const text = res.content
+        .filter((b) => b.type === "text")
+        .map((b) => b.text ?? "")
+        .join("");
+      if (!text) return fail("bad_output", { note: `empty (${res.stop_reason ?? "?"})` });
+      // The model that answered: with the server-side refusal fallback it can
+      // differ from the one asked (telemetry and the caller see the truth).
+      const engine = `anthropic:${res.model || m.model}`;
+      const inTok = res.usage?.input_tokens ?? 0;
+      const outTok = res.usage?.output_tokens ?? 0;
+      await record(engine, inTok, outTok);
+      return ok<LlmOut>({ text, engine }, { servedModel: res.model, units: { inTok, outTok } });
+    } catch (e) {
+      // Typed SDK errors, most specific first (the router cools a provider
+      // whose key is refused and a model that is rate-limited).
+      if (e instanceof Anthropic.RateLimitError) return fail("rate_limited", { http: 429, note: e.message });
+      if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
+        return fail("auth", { http: e.status, note: e.message });
+      if (e instanceof Anthropic.APIConnectionTimeoutError) return fail("timeout", { note: e.message });
+      if (e instanceof Anthropic.APIError && typeof e.status === "number") return httpFail(e.status, e.message);
+      throw e;
     }
-  }
+  };
 
-  return null;
+  // xAI / OpenAI / Gemini / custom all speak the OpenAI chat-completions protocol.
+  const chat = (provider: "xai" | "openai" | "google" | "custom") => async (m: { model: string }) => {
+    const base =
+      provider === "xai"
+        ? "https://api.x.ai/v1"
+        : provider === "openai"
+          ? "https://api.openai.com/v1"
+          : provider === "google"
+            ? "https://generativelanguage.googleapis.com/v1beta/openai"
+            : (creds.customUrl ?? "").replace(/\/+$/, "");
+    const key =
+      provider === "xai"
+        ? creds.xai
+        : provider === "openai"
+          ? creds.openai
+          : provider === "google"
+            ? creds.google
+            : creds.customKey || "none";
+    const model = provider === "custom" ? m.model || creds.customModel || "" : m.model;
+    if (!base || !key || !model) return fail("auth", { note: "not configured" });
+
+    const user = opts.context ? `${opts.context}\n\n${prompt}` : prompt;
+    const resp = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        response_format: { type: "json_object" },
+        max_tokens: maxTokens,
+        messages: [
+          { role: "system", content: system + " Respond with a single JSON object." },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    const text = data?.choices?.[0]?.message?.content;
+    if (!text) return fail("bad_output", { note: `no content (${data?.choices?.[0]?.finish_reason ?? "?"})` });
+    const engine = `${provider}:${model}`;
+    const inTok = data?.usage?.prompt_tokens ?? 0;
+    const outTok = data?.usage?.completion_tokens ?? 0;
+    await record(engine, inTok, outTok);
+    return ok<LlmOut>(
+      { text: String(text), engine },
+      { servedModel: data?.model, units: { inTok, outTok }, costUsd: xaiCost(data) }
+    );
+  };
+
+  // A short `context` is a call-site label ("scene-plan"), not content.
+  const label = opts.purpose ?? (opts.context && opts.context.length <= 40 && !/\s/.test(opts.context) ? opts.context : undefined);
+  const res = await routeCall<LlmOut>(
+    opts.task ?? `llm.${tier}`,
+    { anthropic, xai: chat("xai"), openai: chat("openai"), google: chat("google"), custom: chat("custom") },
+    {
+      purpose: label,
+      // The operator's tier override in the "routing" integration still
+      // goes first (it replaces that provider's built-in model).
+      prefer: resolveField("routing", `${tier}Model`) || null,
+      units: { inTok: Math.round((system.length + prompt.length + (opts.context?.length ?? 0)) / 4), outTok: Math.min(maxTokens, 1500) },
+    }
+  );
+  return res.ok ? res.value : null;
 }
 
 /**

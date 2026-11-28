@@ -39,19 +39,28 @@ const SFX_SCHEMA = {
 };
 
 async function elSound(key: string, text: string, seconds: number): Promise<Buffer | null> {
-  try {
-    const r = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
-      method: "POST",
-      headers: { "xi-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({ text, duration_seconds: Math.min(10, Math.max(1, seconds)), prompt_influence: 0.35 }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    if (!r.ok) return null;
-    const buf = Buffer.from(await r.arrayBuffer());
-    return buf.length > 2_000 ? buf : null;
-  } catch {
-    return null;
-  }
+  // Routed (model-router.ts task sfx): logged and priced; model_id is sent
+  // only when the owner pins one (the endpoint default serves otherwise).
+  const { routeCall, ok, fail, httpFail } = await import("./model-router");
+  const dur = Math.min(10, Math.max(1, seconds));
+  const res = await routeCall<Buffer>(
+    "sfx",
+    {
+      elevenlabs: async (m) => {
+        const r = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
+          method: "POST",
+          headers: { "xi-api-key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ text, duration_seconds: dur, prompt_influence: 0.35, ...(m.model ? { model_id: m.model } : {}) }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!r.ok) return httpFail(r.status, (await r.text().catch(() => "")).split(key).join("[key]"), r.headers);
+        const buf = Buffer.from(await r.arrayBuffer());
+        return buf.length > 2_000 ? ok(buf, { units: { seconds: dur } }) : fail("bad_output", { note: `${buf.length} bytes` });
+      },
+    },
+    { purpose: "foley", seconds: dur, units: { seconds: dur } }
+  );
+  return res.ok ? res.value : null;
 }
 
 function cached(key: string, desc: string, seconds: number): Promise<string | null> {

@@ -24,6 +24,7 @@ import {
   clearProjectStorage,
   listAllStoragePaths,
   listRenderedClips,
+  pruneModelCalls,
   purgeOldGenImages,
 } from "./db";
 
@@ -89,6 +90,13 @@ export function runRetentionSweep(): { removed: number } {
     } catch (e) {
       console.error("[retention] photo purge failed", e);
     }
+  }
+
+  // 0b. The model-call log (model-router.ts) keeps 90 days of rows.
+  try {
+    pruneModelCalls();
+  } catch (e) {
+    console.error("[retention] model-call prune failed", e);
   }
 
   // 1. Expired renders — row survives, file goes, status reverts.

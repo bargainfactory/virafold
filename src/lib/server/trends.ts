@@ -52,30 +52,47 @@ export async function runTrendRadar(email: string): Promise<boolean> {
   try {
     // Agent Tools API: server-side web_search on /v1/responses (the old
     // chat-completions search_parameters returns 410 Gone).
-    const resp = await fetch("https://api.x.ai/v1/responses", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "grok-4.7",
-        tools: [{ type: "web_search" }],
-        input: [
-          {
-            role: "system",
-            content:
-              'You are a trend scout for content creators. Using CURRENT web and X search results only, find 3 topics or hook patterns trending THIS WEEK relevant to the creator\'s audience. For each: "topic" (what is trending), "why" (one sentence, cite what you saw), "hook" (a ready-to-use video title riding the trend, 6-14 words). Respond ONLY with a JSON object: {"trends":[{"topic","why","hook"}]}. If you cannot find genuinely current signals, return {"trends":[]}.',
-          },
-          {
-            role: "user",
-            content: `Creator's audience/niche: ${niche.slice(0, 300)}`,
-          },
-        ],
-      }),
-    });
-    if (!resp.ok) {
-      insertEvent("trend_radar_fail", email, String(resp.status));
+    // Routed (model-router.ts task llm.search): logged and priced.
+    const { routeCall, ok, httpFail, xaiCost } = await import("./model-router");
+    let failStatus = "";
+    const routed = await routeCall<unknown>(
+      "llm.search",
+      {
+        xai: async (m) => {
+          const resp = await fetch("https://api.x.ai/v1/responses", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: m.model,
+              tools: [{ type: "web_search" }],
+              input: [
+                {
+                  role: "system",
+                  content:
+                    'You are a trend scout for content creators. Using CURRENT web and X search results only, find 3 topics or hook patterns trending THIS WEEK relevant to the creator\'s audience. For each: "topic" (what is trending), "why" (one sentence, cite what you saw), "hook" (a ready-to-use video title riding the trend, 6-14 words). Respond ONLY with a JSON object: {"trends":[{"topic","why","hook"}]}. If you cannot find genuinely current signals, return {"trends":[]}.',
+                },
+                {
+                  role: "user",
+                  content: `Creator's audience/niche: ${niche.slice(0, 300)}`,
+                },
+              ],
+            }),
+          });
+          if (!resp.ok) {
+            failStatus = String(resp.status);
+            return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+          }
+          const body = await resp.json();
+          return ok(body as unknown, { servedModel: body?.model, costUsd: xaiCost(body) });
+        },
+      },
+      { purpose: "trend-radar" }
+    );
+    if (!routed.ok) {
+      if (failStatus) insertEvent("trend_radar_fail", email, failStatus);
       return false;
     }
-    const data = await resp.json();
+    const data = routed.value;
     const text = extractResponsesText(data);
     const parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as {
       trends?: Trend[];

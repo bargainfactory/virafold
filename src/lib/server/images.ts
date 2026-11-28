@@ -21,35 +21,42 @@ const RENDERS_DIR = path.join(process.cwd(), "data", "renders");
 export async function describeImage(image: Buffer, instruction: string): Promise<string | null> {
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (!xaiKey) return null;
-  try {
-    const resp = await fetch("https://api.x.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "grok-4.7",
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: instruction },
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  const res = await routeCall<string>(
+    "vision.describe",
+    {
+      xai: async (m) => {
+        const resp = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: m.model,
+            messages: [
               {
-                type: "image_url",
-                image_url: { url: `data:image/png;base64,${image.toString("base64")}` },
+                role: "user",
+                content: [
+                  { type: "text", text: instruction },
+                  {
+                    type: "image_url",
+                    image_url: { url: `data:image/png;base64,${image.toString("base64")}` },
+                  },
+                ],
               },
             ],
-          },
-        ],
-        max_tokens: 200,
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const text = String(data?.choices?.[0]?.message?.content ?? "").trim();
-    return text.length > 10 ? text.slice(0, 400) : null;
-  } catch {
-    return null;
-  }
+            max_tokens: 200,
+          }),
+          signal: AbortSignal.timeout(45_000),
+        });
+        if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+        const data = await resp.json();
+        const text = String(data?.choices?.[0]?.message?.content ?? "").trim();
+        if (text.length <= 10) return fail("bad_output");
+        return ok(text.slice(0, 400), { servedModel: data?.model, costUsd: xaiCost(data) });
+      },
+    },
+    { purpose: "describe", images: 1 }
+  );
+  return res.ok ? res.value : null;
 }
 
 /**
@@ -66,13 +73,20 @@ export async function describeImage(image: Buffer, instruction: string): Promise
 export async function editImage(
   image: Buffer | Buffer[],
   rawPrompt: string,
-  opts?: { aspectRatio?: "16:9" | "9:16" }
+  opts?: {
+    aspectRatio?: "16:9" | "9:16";
+    /** Router task when it is not a plain edit: "image.sheet" = 2D→3D
+     *  sheet conversion. Several images are always "image.edit.multi". */
+    task?: "image.sheet";
+    purpose?: string;
+  }
 ): Promise<Buffer | null> {
   const prompt = (await import("./look")).applyLook(rawPrompt);
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (!xaiKey) return null;
   const { FRAMES_DIR } = await import("./video-gen");
   const { publicOriginStatic } = await import("./base-url");
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
   const crypto = await import("node:crypto");
   fs.mkdirSync(FRAMES_DIR, { recursive: true });
   const sources = (Array.isArray(image) ? image : [image]).slice(0, 5);
@@ -82,28 +96,38 @@ export async function editImage(
   sources.forEach((buf, k) => fs.writeFileSync(framePaths[k], buf));
   const urlOf = (t: string) => `${publicOriginStatic()}/api/frames/${t}`;
   try {
-    const resp = await fetch("https://api.x.ai/v1/images/edits", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        prompt,
-        ...(sources.length > 1
-          ? { images: tokens.map((t) => ({ url: urlOf(t) })) }
-          : { image: { url: urlOf(tokens[0]) } }),
-        ...(opts?.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}),
-      }),
-      signal: AbortSignal.timeout(90_000),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    const url = data?.data?.[0]?.url;
-    if (!url) return null;
-    const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-    if (!dl.ok) return null;
-    const buf = Buffer.from(await dl.arrayBuffer());
-    return buf.length > 5_000 ? buf : null;
-  } catch {
-    return null;
+    const res = await routeCall<Buffer>(
+      sources.length > 1 ? "image.edit.multi" : (opts?.task ?? "image.edit"),
+      {
+        xai: async (m) => {
+          const resp = await fetch("https://api.x.ai/v1/images/edits", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              // The endpoint default serves unless config pins a model.
+              ...(m.model ? { model: m.model } : {}),
+              prompt,
+              ...(sources.length > 1
+                ? { images: tokens.map((t) => ({ url: urlOf(t) })) }
+                : { image: { url: urlOf(tokens[0]) } }),
+              ...(opts?.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}),
+            }),
+            signal: AbortSignal.timeout(90_000),
+          });
+          if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+          const data = await resp.json();
+          const url = data?.data?.[0]?.url;
+          if (!url) return fail("bad_output", { note: "no image url" });
+          const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+          if (!dl.ok) return fail("error", { http: dl.status, note: "download failed" });
+          const buf = Buffer.from(await dl.arrayBuffer());
+          if (buf.length <= 5_000) return fail("bad_output", { note: `${buf.length} bytes` });
+          return ok(buf, { servedModel: data?.model, costUsd: xaiCost(data), units: { images: 1 } });
+        },
+      },
+      { purpose: opts?.purpose, images: sources.length, units: { images: 1 } }
+    );
+    return res.ok ? res.value : null;
   } finally {
     for (const p of framePaths) fs.rmSync(p, { force: true });
   }
@@ -121,53 +145,50 @@ export async function generateBackground(
   forceProvider?: "openai"
 ): Promise<Buffer | null> {
   const prompt = (await import("./look")).applyLook(rawPrompt);
-  const xaiKey = forceProvider === "openai" ? null : resolveField("llm", "xaiApiKey");
-  if (xaiKey) {
-    try {
-      const resp = await fetch("https://api.x.ai/v1/images/generations", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${xaiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ model: "grok-imagine-image-2.0", prompt, response_format: "b64_json" }),
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const b64 = data?.data?.[0]?.b64_json;
-        if (b64) return Buffer.from(b64, "base64");
-      }
-    } catch {
-      /* fall through */
-    }
-  }
-
-  const openaiKey = resolveField("llm", "openaiApiKey");
-  if (openaiKey) {
-    try {
-      const resp = await fetch("https://api.openai.com/v1/images/generations", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${openaiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "dall-e-3",
-          prompt,
-          size: "1792x1024",
-          response_format: "b64_json",
-        }),
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const b64 = data?.data?.[0]?.b64_json;
-        if (b64) return Buffer.from(b64, "base64");
-      }
-    } catch {
-      /* no provider */
-    }
-  }
-  return null;
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  type Exec = import("./model-router").Executor<Buffer>;
+  const xai: Exec = async (m) => {
+    const resp = await fetch("https://api.x.ai/v1/images/generations", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resolveField("llm", "xaiApiKey")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ model: m.model, prompt, response_format: "b64_json" }),
+    });
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    const b64 = data?.data?.[0]?.b64_json;
+    if (!b64) return fail("bad_output", { note: "no image" });
+    return ok(Buffer.from(b64, "base64"), { servedModel: data?.model, costUsd: xaiCost(data) });
+  };
+  const openai: Exec = async (m) => {
+    const resp = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resolveField("llm", "openaiApiKey")}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: m.model,
+        prompt,
+        size: "1792x1024",
+        response_format: "b64_json",
+      }),
+    });
+    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+    const data = await resp.json();
+    const b64 = data?.data?.[0]?.b64_json;
+    if (!b64) return fail("bad_output", { note: "no image" });
+    return ok(Buffer.from(b64, "base64"));
+  };
+  // forceProvider "openai" = the escape hatch: only the other model may answer.
+  const res = await routeCall<Buffer>(
+    "image.generate",
+    forceProvider === "openai" ? { openai } : { xai, openai },
+    { purpose: forceProvider === "openai" ? "force-openai" : undefined, units: { images: 1 } }
+  );
+  return res.ok ? res.value : null;
 }
 
 function run(args: string[], cwd: string): Promise<{ code: number; err: string }> {
@@ -209,35 +230,46 @@ export async function visionJson(
 ): Promise<Record<string, unknown> | null> {
   const xaiKey = resolveField("llm", "xaiApiKey");
   if (!xaiKey || images.length === 0) return null;
-  try {
-    const resp = await fetch("https://api.x.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "grok-4.7",
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: instruction },
-              ...images.slice(0, 4).map((img) => ({
-                type: "image_url",
-                image_url: { url: `data:image/png;base64,${img.toString("base64")}` },
-              })),
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  const res = await routeCall<Record<string, unknown>>(
+    "vision.judge",
+    {
+      xai: async (m) => {
+        const resp = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${xaiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: m.model,
+            response_format: { type: "json_object" },
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: instruction },
+                  ...images.slice(0, 4).map((img) => ({
+                    type: "image_url",
+                    image_url: { url: `data:image/png;base64,${img.toString("base64")}` },
+                  })),
+                ],
+              },
             ],
-          },
-        ],
-        max_tokens: 400,
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    return JSON.parse(String(data?.choices?.[0]?.message?.content ?? "")) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+            max_tokens: 400,
+          }),
+          signal: AbortSignal.timeout(60_000),
+        });
+        if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+        const data = await resp.json();
+        try {
+          const parsed = JSON.parse(String(data?.choices?.[0]?.message?.content ?? "")) as Record<string, unknown>;
+          return ok(parsed, { servedModel: data?.model, costUsd: xaiCost(data) });
+        } catch {
+          return fail("bad_output", { note: "unparsable verdict" });
+        }
+      },
+    },
+    { purpose: "judge", images: Math.min(4, images.length) }
+  );
+  return res.ok ? res.value : null;
 }
 
 /**

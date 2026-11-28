@@ -157,46 +157,76 @@ const jpegPart = (file: string) => ({
 
 async function xaiEdit(key: string, prompt: string, pngFile: string): Promise<Buffer | null> {
   const image = `data:image/png;base64,${fs.readFileSync(pngFile).toString("base64")}`;
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
   for (let a = 1; a <= 3; a++) {
-    try {
-      const r = await fetch("https://api.x.ai/v1/images/edits", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, image: { url: image } }),
-        signal: AbortSignal.timeout(150_000),
-      });
-      if (!r.ok) { await new Promise((s) => setTimeout(s, 4_000 * a)); continue; }
-      const url = ((await r.json()) as { data?: { url?: string }[] })?.data?.[0]?.url;
-      if (!url) continue;
-      const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-      const buf = Buffer.from(await dl.arrayBuffer());
-      if (buf.length > 30_000) return buf;
-    } catch {
-      /* transient — retry */
-    }
+    // Each try is one routed call: logged, priced, and the breaker sees it.
+    let waitAfter = false;
+    const res = await routeCall<Buffer>(
+      "image.edit",
+      {
+        xai: async (m) => {
+          const r = await fetch("https://api.x.ai/v1/images/edits", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ ...(m.model ? { model: m.model } : {}), prompt, image: { url: image } }),
+            signal: AbortSignal.timeout(150_000),
+          });
+          if (!r.ok) {
+            waitAfter = true;
+            return httpFail(r.status, await r.text().catch(() => ""), r.headers);
+          }
+          const data = (await r.json()) as { model?: string; data?: { url?: string }[] };
+          const url = data?.data?.[0]?.url;
+          if (!url) return fail("bad_output", { note: "no image url" });
+          const dl = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+          const buf = Buffer.from(await dl.arrayBuffer());
+          if (buf.length <= 30_000) return fail("bad_output", { note: `${buf.length} bytes` });
+          return ok(buf, { servedModel: data?.model, costUsd: xaiCost(data), units: { images: 1 } });
+        },
+      },
+      { purpose: "photo-video", images: 1, units: { images: 1 } }
+    );
+    if (res.ok) return res.value;
+    if (waitAfter) await new Promise((s) => setTimeout(s, 4_000 * a));
   }
   return null;
 }
 
 async function grokJson(key: string, content: unknown[], maxTokens = 400): Promise<Record<string, unknown> | null> {
-  try {
-    const resp = await fetch("https://api.x.ai/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "grok-4",
-        messages: [{ role: "user", content }],
-        response_format: { type: "json_object" },
-        max_tokens: maxTokens,
-      }),
-      signal: AbortSignal.timeout(120_000),
-    });
-    if (!resp.ok) return null;
-    const j = (await resp.json()) as { choices?: { message?: { content?: string } }[] };
-    return JSON.parse(j.choices?.[0]?.message?.content ?? "") as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  const res = await routeCall<Record<string, unknown>>(
+    "vision.fidelity",
+    {
+      xai: async (m) => {
+        const resp = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: m.model,
+            messages: [{ role: "user", content }],
+            response_format: { type: "json_object" },
+            max_tokens: maxTokens,
+          }),
+          signal: AbortSignal.timeout(120_000),
+        });
+        if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+        const j = (await resp.json()) as { model?: string; choices?: { message?: { content?: string } }[] };
+        try {
+          return ok(JSON.parse(j.choices?.[0]?.message?.content ?? "") as Record<string, unknown>, {
+            servedModel: j.model,
+            costUsd: xaiCost(j),
+          });
+        } catch {
+          return fail("bad_output", { note: "unparsable verdict" });
+        }
+      },
+    },
+    {
+      purpose: "photo-video-judge",
+      images: content.filter((c) => (c as { type?: string })?.type === "image_url").length,
+    }
+  );
+  return res.ok ? res.value : null;
 }
 
 const clampScore = (v: unknown) => {

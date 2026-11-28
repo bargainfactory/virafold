@@ -22,18 +22,22 @@ import crypto from "node:crypto";
 import { resolveField } from "./integrations";
 import { insertEvent } from "./db";
 
-const MODEL = "gemini-omni-1.1-flash";
+const DEFAULT_MODEL = "gemini-omni-1.1-flash";
 const CACHE_DIR = path.join(process.cwd(), "data", "renders", "vidcache");
 
-export async function omniAnimateStill(opts: {
+type OmniOpts = {
   email: string;
   pngPath: string;
   motion: string;
   durationSec: number;
   refPaths?: string[];
-}): Promise<{ file: string; billedSeconds: number } | null> {
-  const key = resolveField("video", "googleApiKey");
-  if (!key) return null;
+  /** The routed Omni model (model-router.ts); default 1.1. */
+  omniModel?: string;
+};
+
+/** The inputs one Omni clip is made (and cached) from. */
+function omniInputs(opts: OmniOpts): { png: Buffer; refs: Buffer[]; MODEL: string; dur: number; hash: string } | null {
+  const MODEL = opts.omniModel || DEFAULT_MODEL;
   const dur = Math.min(10, Math.max(3, Math.ceil(opts.durationSec)));
 
   let png: Buffer;
@@ -59,6 +63,30 @@ export async function omniAnimateStill(opts: {
   const h = crypto.createHash("sha256").update(png).update(opts.motion).update(MODEL).update(String(dur));
   for (const r of refs) h.update(r);
   const hash = h.digest("hex").slice(0, 16);
+  return { png, refs, MODEL, dur, hash };
+}
+
+/** The clip Omni already made from exactly these inputs, if any — the
+ *  router checks it before paying any model for the beat. */
+export function omniCachedClip(opts: OmniOpts): { file: string; billedSeconds: number } | null {
+  const inp = omniInputs(opts);
+  if (!inp) return null;
+  const cachedPath = path.join(CACHE_DIR, `omni-${inp.hash}.mp4`);
+  return fs.existsSync(cachedPath) && fs.statSync(cachedPath).size > 10_000
+    ? { file: cachedPath, billedSeconds: 0 }
+    : null;
+}
+
+export async function omniAnimateStill(
+  opts: OmniOpts,
+  /** Filled in for the router: the HTTP status of a refused request. */
+  info?: { http?: number; body?: string }
+): Promise<{ file: string; billedSeconds: number } | null> {
+  const key = resolveField("video", "googleApiKey");
+  if (!key) return null;
+  const inp = omniInputs(opts);
+  if (!inp) return null;
+  const { png, refs, MODEL, dur, hash } = inp;
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   const cachedPath = path.join(CACHE_DIR, `omni-${hash}.mp4`);
   if (fs.existsSync(cachedPath) && fs.statSync(cachedPath).size > 10_000) {
@@ -102,6 +130,10 @@ export async function omniAnimateStill(opts: {
       // Block, quota, or API drift — log it (the overflag/billing dossier)
       // and let the xAI chain take the beat.
       const errBody = await resp.text().catch(() => "");
+      if (info) {
+        info.http = resp.status;
+        info.body = errBody.slice(0, 300);
+      }
       insertEvent(
         "anim_blocked",
         opts.email.toLowerCase(),

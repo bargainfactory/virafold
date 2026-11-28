@@ -155,23 +155,37 @@ export async function inspectStills(
       for (const c of content) if (c.type === "text" && typeof c.text === "string") c.text = applyLook(c.text);
     }
     try {
-      const resp = await fetch("https://api.x.ai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "grok-4",
-          messages: [{ role: "user", content }],
-          response_format: { type: "json_object" },
-          max_tokens: 1000,
-        }),
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!resp.ok) return; // QA is best-effort — a down inspector never blocks a render
-      const j = (await resp.json()) as { choices?: { message?: { content?: string } }[] };
-      const text = j.choices?.[0]?.message?.content ?? "";
-      const parsed = JSON.parse(text) as {
-        results?: { index?: number; verdict?: string; rule?: string; reason?: string }[];
-      };
+      type Verdicts = { results?: { index?: number; verdict?: string; rule?: string; reason?: string }[] };
+      const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+      const routed = await routeCall<Verdicts>(
+        "vision.picture-qa",
+        {
+          xai: async (m) => {
+            const resp = await fetch("https://api.x.ai/v1/chat/completions", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+              body: JSON.stringify({
+                model: m.model,
+                messages: [{ role: "user", content }],
+                response_format: { type: "json_object" },
+                max_tokens: 1000,
+              }),
+              signal: AbortSignal.timeout(90_000),
+            });
+            if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
+            const j = (await resp.json()) as { model?: string; choices?: { message?: { content?: string } }[] };
+            try {
+              const v = JSON.parse(j.choices?.[0]?.message?.content ?? "") as Verdicts;
+              return ok(v, { servedModel: j.model, costUsd: xaiCost(j) });
+            } catch {
+              return fail("bad_output", { note: "unparsable verdicts" });
+            }
+          },
+        },
+        { purpose: ref ? `qa-ref:${ref.name}` : "qa", images: content.filter((c) => c.type === "image_url").length }
+      );
+      if (!routed.ok) return; // QA is best-effort — a down inspector never blocks a render
+      const parsed = routed.value;
       for (const r of parsed.results ?? []) {
         if (typeof r.index !== "number" || !sent.includes(r.index)) continue;
         if (r.verdict === "pass" || r.verdict === "fail") judged.add(r.index);

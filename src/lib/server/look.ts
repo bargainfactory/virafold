@@ -102,7 +102,7 @@ export async function sheetForLook(
     kind === "character"
       ? `Re-render this exact character reference sheet as a premium 3D computer-animated family feature film character model sheet: the very same character in every panel — the same face, age, skin tone, hair, beard, build, clothes and colours, the same views in the same layout on the same plain light background — now as a fully modelled and rendered 3D character with soft subsurface-scattered skin, finely detailed hair and woven cloth, appealing rounded design and soft studio lighting. ${skin} Change nothing else about who the character is or what they wear. Absolutely no text, letters or labels.`
       : "Re-render this exact place as a premium 3D computer-animated family feature film set: the very same place, layout, objects, colours, time of day and camera view, now fully modelled and rendered in 3D with physically based materials, cinematic global illumination and gentle depth of field. No people, no animals, nothing added or removed, absolutely no text or letters.";
-  const out = await editImage(buf, prompt).catch(() => null);
+  const out = await editImage(buf, prompt, { task: "image.sheet", purpose: `sheet-3d:${kind}` }).catch(() => null);
   if (!out) return buf;
   try {
     fs.writeFileSync(p3, out);
