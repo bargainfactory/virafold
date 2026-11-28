@@ -243,7 +243,10 @@ const CUES: Record<string, Cue> = {
     ],
   },
 
-  // Trouble — original, D minor ostinato, low strings only.
+  // Trouble — original, D minor ostinato with a worried flute sigh. Pitched
+  // in the tenor register (cello D4/Bb3/A3, pad on D3) so it still reads on a
+  // phone or TV speaker under the narrator: an octave lower, at velocities
+  // 50-62 over a D2 pad, it measured -36.5 LUFS above 250 Hz and vanished.
   tension: {
     bpm: 92,
     tracks: [
@@ -252,14 +255,15 @@ const CUES: Record<string, Cue> = {
         notes: ([] as NoteEv[]).concat(
           ...Array.from({ length: 8 }, (_, bar) => {
             const s = bar * 4;
-            const step = bar % 2 === 0 ? "D3" : bar % 4 === 1 ? "Bb2" : "A2";
+            const step = bar % 2 === 0 ? "D4" : bar % 4 === 1 ? "Bb3" : "A3";
             return [
-              [s, 1, n(step), 62], [s + 1, 1, n(step), 50], [s + 2, 1, n(step), 58], [s + 3, 1, n(step), 50],
+              [s, 1, n(step), 84], [s + 1, 1, n(step), 66], [s + 2, 1, n(step), 76], [s + 3, 1, n(step), 66],
             ] as NoteEv[];
           })
         ),
       },
-      { prog: STRINGS, ch: 2, notes: pad([[0, 16, "D2", true], [16, 16, "D2", true]], 30) },
+      { prog: FLUTE, ch: 0, notes: mel([[4, 3, "A4"], [7, 1, "Bb4"], [8, 4, "A4"], [20, 3, "F4"], [23, 1, "E4"], [24, 6, "D4"]], 60) },
+      { prog: STRINGS, ch: 2, notes: pad([[0, 16, "D3", true], [16, 16, "D3", true]], 42) },
     ],
   },
 
@@ -500,7 +504,9 @@ export const EL_CUE_PROMPTS: Record<string, { ms: number; prompt: string }> = {
   shepherd: { ms: 60_000, prompt: "A calm pastoral storytelling bed: a slow lyre pattern with a few long wooden-flute notes, open hillside at dusk, unhurried, major key, very sparse." + EL_STYLE },
   joy: { ms: 60_000, prompt: "A bright dancing celebration: quick plucked oud and lyre, a skipping wooden flute tune, light frame drum and hand claps, village feast, major key, moderate tempo." + EL_STYLE },
   night: { ms: 60_000, prompt: "A hushed night-time bed: very slow single harp notes with long silences between them and one soft low flute, still and safe, starlit, almost a lullaby." + EL_STYLE },
-  tension: { ms: 60_000, prompt: "Gentle suspense for young children: a low sustained drone, a slow soft frame-drum pulse like a heartbeat, a few uneasy plucked oud notes in a minor key. Worried, never frightening, no loud hits." + EL_STYLE },
+  // Mid-range on purpose: the first tension cue (a "low sustained drone") came
+  // back 95% below 150 Hz and could not be heard on a phone under the narrator.
+  tension: { ms: 60_000, prompt: "Tiptoeing suspense for a children's story: a muted plucked oud and a small harp trade a slow, hesitant four-note figure in the middle register, each phrase ending on a worried half-step sigh; a soft frame drum heartbeat, a light finger tap on the skin, two beats then a pause; now and then a breathy wooden flute plays one long questioning note. Clear and light, mid-range, almost no sub-bass, no drone. Worried, never frightening, no loud hits." + EL_STYLE },
   wonder: { ms: 60_000, prompt: "Awe and wonder: shimmering harp glissandi and high lyre harmonics, a slow rising wooden-flute phrase, wide open and luminous, major key." + EL_STYLE },
   sorrow: { ms: 60_000, prompt: "Tender sadness: a slow solo wooden flute lament over two soft lyre chords, minor key, lots of space, comforting rather than bleak." + EL_STYLE },
   majesty: { ms: 60_000, prompt: "Quiet majesty: stately slow lyre chords, a noble flute melody, deep frame drum on every fourth beat, reverent, a king's hall at night, major key." + EL_STYLE },
