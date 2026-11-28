@@ -193,6 +193,97 @@ export function plainCastName(name: string): string {
     .trim();
 }
 
+/** The writer's `# CAST — NAME: …` / `# GROUP — NAME: …` lines, in script order. */
+export function scriptCastLines(script: string): { name: string; design: string; group: boolean }[] {
+  const out: { name: string; design: string; group: boolean }[] = [];
+  const seen = new Set<string>();
+  for (const m of script.matchAll(/^#[ \t]*(CAST|GROUP)[ \t]*[—–-]+[ \t]*([^:\r\n]{2,60}):[ \t]*(.+?)[ \t]*\r?$/gim)) {
+    const name = plainCastName(m[2]).toUpperCase();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    // A CAST profile reads "Physical — … Personality — …": the painter needs the physical part.
+    const body = m[3].trim();
+    const physical = /Physical\s*[—–-]+\s*([\s\S]*?)(?:\s+Personality\s*[—–-]+|$)/i.exec(body)?.[1] ?? body;
+    out.push({ name, design: physical.trim().replace(/\s+/g, " ").slice(0, 600), group: m[1].toUpperCase() === "GROUP" });
+  }
+  return out;
+}
+
+// The LLM writes ages in WORDS ("a teenager of about fifteen"), so a
+// digits-only parse returned null for nearly every registered design — which
+// collapsed the era gate and let E38's 85-year-old Daniel reuse the E36
+// teenager's face sheet. Words count. (One rule for the renderer's registry
+// lookup and the script-cast fallback.)
+const WORD_NUM: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
+  eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
+  fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+  nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100,
+};
+/** The age a design states ("of about 33", "eighty years old", "aged about fifteen"), or null. */
+export function ageOfDesign(d: string): number | null {
+  const dig = d.match(/(?:about|of about|aged?)\s+(\d{1,3})/i) ?? d.match(/\b(\d{1,3})[\s-]*years?[\s-]*old/i);
+  if (dig) return Number(dig[1]);
+  const w = d.toLowerCase().match(/(?:about|aged?)\s+([a-z]+(?:[-\s][a-z]+){0,2})/);
+  if (!w) return null;
+  let n = 0;
+  let any = false;
+  for (const p of w[1].replace(/\s+/g, "-").split("-")) {
+    const v = WORD_NUM[p];
+    if (v === undefined) break; // ignore non-number tail ("fifty warm…")
+    any = true;
+    n = v === 100 ? (n || 1) * 100 : n + v;
+  }
+  return any && n > 0 && n < 150 ? n : null;
+}
+/** The registry's rule: the same person at the same age, give or take ten years (an unknown age matches). */
+export function sameAge(a: number | null, b: number | null): boolean {
+  return a === null || b === null || Math.abs(a - b) <= 10;
+}
+
+/**
+ * The story cast without the LLM (build 44): when every provider fails the
+ * cast pass, the film is still cast from the writer's own `# CAST` / `# GROUP`
+ * lines — S1E05's re-render lost its cast to a timed-out call and painted
+ * all 118 pictures with no sheet and no cast in any prompt.
+ *  - A character registered at the CAST line's age (±10 years, the renderer's
+ *    own rule — boy Isaac never gets grown Isaac's sheet) keeps the
+ *    registry's design and aliases: the registered look is authoritative.
+ *  - Anyone else is designed from their CAST line — and only when `beats`
+ *    name them in at least `minBeats` pictures (default 2): each one costs a
+ *    fresh paid turnaround sheet. (The renderer never registers them: a
+ *    fallback cast writes no registry row.)
+ *  - JESUS is cast only where He speaks: in an Old Testament film He appears
+ *    in the lamp's vignettes, never by a name-match.
+ */
+export function castFromScript(
+  script: string,
+  registry: readonly { charname: string; design: string; aliases?: string[] }[],
+  o: { beats?: readonly string[]; minBeats?: number } = {}
+): { name: string; design: string; aliases: string[]; registered: boolean }[] {
+  const speaksJesus = /^[ \t]*JESUS\b[^:\r\n]{0,30}:/im.test(script);
+  const minBeats = o.minBeats ?? 2;
+  const out: { name: string; design: string; aliases: string[]; registered: boolean }[] = [];
+  for (const c of scriptCastLines(script)) {
+    if (c.name === "JESUS" && !speaksJesus) continue;
+    const age = ageOfDesign(c.design);
+    const hit = registry.find((r) => r.charname === c.name && sameAge(age, ageOfDesign(r.design)));
+    if (hit) {
+      out.push({ name: c.name, design: hit.design, aliases: [...(hit.aliases ?? [])], registered: true });
+      continue;
+    }
+    if (!c.design) continue;
+    if (o.beats) {
+      const term = c.name.replace(/^THE\s+/, "");
+      const seen = o.beats.filter((t) => wordIn(t, term)).length;
+      if (seen < minBeats) continue;
+    }
+    out.push({ name: c.name, design: c.design, aliases: [], registered: false });
+  }
+  return out;
+}
+
 export interface StoryForm {
   /** The character's name, upper-cased, as the cast list has it. */
   name: string;

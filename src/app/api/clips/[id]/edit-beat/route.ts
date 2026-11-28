@@ -131,11 +131,15 @@ export async function POST(
         // The film just got shorter — rebuild the score so its closing theme
         // still lands on the ending instead of being trimmed mid-phrase.
         if (plan.music) {
-          const { buildScore } = await import("@/lib/server/music");
-          // A series film keeps its first five minutes free of music holes.
-          const fill = plan.wide === true && plan.hook ? { fillHolesUntil: (plan.lead ?? 0) + 300 } : undefined;
-          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, undefined, fill).catch(() => null);
-          if (score) plan.music = score;
+          const { buildScore, SCORE_RULES } = await import("@/lib/server/music");
+          // A series film stays free of music holes (the whole film, build
+          // 44), and every film keeps music under its answer pauses.
+          const fillHoles = plan.wide === true && !!plan.hook;
+          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, undefined, { fillHoles, words: plan.words }).catch(() => null);
+          if (score) {
+            plan.music = score;
+            plan.scoreV = SCORE_RULES;
+          }
         }
         // Same for the ambience layer — its windows are baked to beat timings.
         if (plan.ambience) {
@@ -210,7 +214,10 @@ export async function POST(
       if (refAbs) {
         img = await editImage(
           fs.readFileSync(refAbs),
-          `${refined}. Keep the overall art style, palette, and composition of the image the same. No text, no watermark.`
+          `${refined}. Keep the overall art style, palette, and composition of the image the same. No text, no watermark.`,
+          // The film's shape, always (build 44: an edit without one can come
+          // back with black bars painted in).
+          { aspectRatio: plan.wide ? "16:9" : "9:16" }
         );
       }
       if (!img) img = await generateBackground(`${basePrompt} ${refined}.`);
@@ -226,6 +233,11 @@ export async function POST(
     // Swap the beat's visual.
     const newName = `edit${index}_${Date.now() % 100000}.png`;
     fs.writeFileSync(path.join(dir, newName), img);
+    // Painted bars never reach the film (build 44): extended, else cropped.
+    {
+      const { mendLetterbox } = await import("@/lib/server/render");
+      await mendLetterbox(path.join(dir, newName), plan.wide === true, `edit #${index}`).catch(() => null);
+    }
     const before = { file: b.file, kind: b.kind, prompt: b.prompt };
     b.file = newName;
     b.kind = "image"; // edited visuals render as stills with the Ken Burns move

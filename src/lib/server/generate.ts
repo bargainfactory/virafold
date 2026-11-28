@@ -441,6 +441,9 @@ const TIER_DEFAULTS: Record<LlmTier, { maxTokens: number }> = {
 // call, before our own router moves on to another provider.
 const SERVER_FALLBACK_RE = /^claude-(opus-5(-5)?|sonnet-5-5|fable-5-[12])$/;
 
+/** One chat-completions request's deadline (build 44): above the slowest replies that succeed today (259 s). */
+export const LLM_CALL_TIMEOUT_MS = 300_000;
+
 export async function llmComplete(
   system: string,
   prompt: string,
@@ -462,7 +465,7 @@ export async function llmComplete(
     customKey: resolveField("customllm", "apiKey"),
   };
   const maxTokens = opts.maxTokens ?? TIER_DEFAULTS[tier].maxTokens;
-  const { routeCall, ok, fail, httpFail, xaiCost } = await import("./model-router");
+  const { routeCall, ok, fail, httpFail, xaiCost, thrownFail } = await import("./model-router");
   type LlmOut = { text: string; engine: string };
 
   const record = async (engine: string, inTok: number, outTok: number) => {
@@ -565,21 +568,48 @@ export async function llmComplete(
     if (!base || !key || !model) return fail("auth", { note: "not configured" });
 
     const user = opts.context ? `${opts.context}\n\n${prompt}` : prompt;
-    const resp = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        response_format: { type: "json_object" },
-        max_tokens: maxTokens,
-        messages: [
-          { role: "system", content: system + " Respond with a single JSON object." },
-          { role: "user", content: user },
-        ],
-      }),
-    });
-    if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
-    const data = await resp.json();
+    // One deadline of our own, and no hidden one (build 44): global fetch's
+    // undici killed every reply slower than its 300 s headers timeout — S1E05's
+    // re-render lost its whole story cast that way and painted with no sheets
+    // (successful cast calls take 55–259 s). http-post.ts has no hidden timer:
+    // LLM_CALL_TIMEOUT_MS is the only limit. A socket that fails before any
+    // response is sent once more (it reached no model); a deadline that passes
+    // is NOT retried — the provider may be generating and billing — and goes
+    // to the router as a timeout, logged in model_calls and counted by the
+    // breaker as before.
+    const { postJson } = await import("./http-post");
+    let reply: Awaited<ReturnType<typeof postJson>>;
+    try {
+      reply = await postJson(
+        `${base}/chat/completions`,
+        { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        JSON.stringify({
+          model,
+          response_format: { type: "json_object" },
+          max_tokens: maxTokens,
+          messages: [
+            { role: "system", content: system + " Respond with a single JSON object." },
+            { role: "user", content: user },
+          ],
+        }),
+        { deadlineMs: LLM_CALL_TIMEOUT_MS }
+      );
+    } catch (e) {
+      const o = thrownFail(e);
+      if (!o.ok && o.kind === "timeout") return fail("timeout", { note: `no reply within ${LLM_CALL_TIMEOUT_MS / 1000} s — aborted, not retried` });
+      throw e;
+    }
+    const retriedNote = reply.retried ? "sent twice: the first socket failed before any reply" : undefined;
+    if (reply.status < 200 || reply.status >= 300) {
+      const f = httpFail<LlmOut>(reply.status, reply.text, reply.headers);
+      return retriedNote && !f.ok ? { ...f, note: `${f.note ?? ""} | ${retriedNote}` } : f;
+    }
+    let data: { model?: string; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+    try {
+      data = JSON.parse(reply.text);
+    } catch {
+      return fail("bad_output", { note: `unparsable reply (${reply.text.length} bytes)` });
+    }
     const text = data?.choices?.[0]?.message?.content;
     if (!text) return fail("bad_output", { note: `no content (${data?.choices?.[0]?.finish_reason ?? "?"})` });
     const engine = `${provider}:${model}`;
@@ -588,7 +618,7 @@ export async function llmComplete(
     await record(engine, inTok, outTok);
     return ok<LlmOut>(
       { text: String(text), engine },
-      { servedModel: data?.model, units: { inTok, outTok }, costUsd: xaiCost(data) }
+      { servedModel: data?.model, units: { inTok, outTok }, costUsd: xaiCost(data), ...(retriedNote ? { note: retriedNote } : {}) }
     );
   };
 

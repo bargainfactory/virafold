@@ -96,6 +96,14 @@ export interface GalleryEntry {
 
 const GALLERY_ROOT = path.join(process.cwd(), "data", "renders", "gallery");
 
+// Build 44: a picture with painted letterbox bars is never kept. The check
+// lives in letterbox.ts (ffmpeg); render.ts installs it here, so this file
+// keeps node: imports only for the tools that import it under plain Node.
+let barred: (png: string) => boolean = () => false;
+export function setGalleryLetterboxCheck(fn: (png: string) => boolean): void {
+  barred = fn;
+}
+
 /** One folder per owner — a picture never crosses accounts. */
 export function galleryDirFor(email: string, root: string = GALLERY_ROOT): string {
   const owner = crypto.createHash("sha1").update(email.trim().toLowerCase()).digest("hex").slice(0, 16);
@@ -128,7 +136,9 @@ export function galleryGet(email: string, key: string, root?: string): { png: st
 
 /**
  * Keep a picture. An "ahead" picture never replaces a "keep" one: the frame
- * of the episode itself outranks an early painting of it.
+ * of the episode itself outranks an early painting of it. A picture with
+ * black bars painted into it is never kept (build 44): every later film that
+ * RECALLs or KEEPs the key would inherit the bars.
  */
 export function galleryPut(
   email: string,
@@ -138,6 +148,10 @@ export function galleryPut(
 ): boolean {
   const key = normalizeKey(entry.key);
   if (!key) return false;
+  if (barred(srcPng)) {
+    console.warn(`[gallery] ${key}: the picture has painted letterbox bars — not kept`);
+    return false;
+  }
   const existing = galleryGet(email, key, root);
   if (existing?.entry?.kind === "keep" && entry.kind === "ahead") return false;
   const p = galleryPaths(email, key, root);

@@ -28,6 +28,10 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+// The renderer's own score rules (Node strips music.ts's types on import): one definition of a
+// call-and-response line, of the dip across its answer pause and of the music-hole filler, so a
+// dub's score behaves exactly like a rendered film's (build 44: music under the answer pauses).
+import { isPauseLine, PAUSE_DIP_DB, SCORE_RULES, dipPcm, pcmLevels, planHoleFills, applyHoleFills, writtenHush } from "../src/lib/server/music.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
@@ -208,7 +212,6 @@ function prep() {
   m2.forEach((j, x) => { if (j >= 0) wordsOf[aLine[x]].push(wIdx[j]); });
 
   const mode = (arr) => { const c = new Map(); for (const v of arr) c.set(v, (c.get(v) ?? 0) + 1); let best = null, bc = -1; for (const [v, n] of c) if (n > bc) { best = v; bc = n; } return best; };
-  const INTERACT_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
   const FRAME = new Set(["NAOMI", "ELI", "PIP"]);
   // caption tint per speaker = the source film's own (majority of its words' sp), narrator untinted
   const spVotes = new Map();
@@ -221,11 +224,13 @@ function prep() {
     // aligner left the first line of each sung run without its karaoke flag)
     const song = (ws.length ? ws.filter((w) => w.k).length > ws.length / 2 : false) || !!plan.beats[beat ?? 0]?.song;
     const enText = captionOf(en[i].body);
-    const gap = INTERACT_RE.test(en[i].body) ? 2.5 : !song && FRAME.has(en[i].speaker) && /[!?]["']?$/.test(en[i].body.trim()) ? 0.7 : 0.3;
+    // a call-and-response line (its own spoken words, music.ts isPauseLine) holds 2.5 s for the answer
+    const pause = isPauseLine(en[i].body);
+    const gap = pause ? 2.5 : !song && FRAME.has(en[i].speaker) && /[!?]["']?$/.test(en[i].body.trim()) ? 0.7 : 0.3;
     const v = cfg.voices[l.speaker] ?? (l.tag ? { voice: `xai:${l.tag}` } : null);
     if (!v) throw new Error(`line ${i}: no voice for ${l.speaker}`);
     return {
-      i, speaker: l.speaker, beat, song, gap, cut: cfg.cuts?.[String(i)] ?? null,
+      i, speaker: l.speaker, beat, song, gap, pause, cut: cfg.cuts?.[String(i)] ?? null,
       voice: v.voice, settings: v.settings ?? null, fx: v.fx ?? null,
       sp: cfg.speakerTints?.[l.speaker] ?? spOf(l.speaker),
       tts: ttsText(l.body), words: captionWords(l.body), en: enText,
@@ -401,19 +406,24 @@ const NIGHT_RE = /\b(night|sleep|asleep|lamp down|bed(time)?|quiet|still|hush|mo
 const TRAVEL_RE = /\b(road|journey|set out|sailed|traveled|walked (all|for|down)|miles|path wound|caravan|marched)\b/i;
 const STORM_MOOD_RE = /\b(storm|thunder|tempest|gale|howl(ing|ed)?|waves? (rose|broke|towered)|wall of (black )?water|sky collapsed)\b/i;
 const moodFor = (t) => STORM_MOOD_RE.test(t) ? "storm" : TENSION_RE.test(t) ? "tension" : SORROW_RE.test(t) ? "sorrow" : JOY_RE.test(t) ? "joy" : MAJESTY_RE.test(t) ? "majesty" : WONDER_RE.test(t) ? "wonder" : NIGHT_RE.test(t) ? "night" : TRAVEL_RE.test(t) ? "travel" : "shepherd";
-const SCORE_INTERACT_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
+// The rule a build-43-or-older score was MADE with: a scene whose text (directions included) held a
+// call fell silent, and short neighbours merged into the silence. Used only to read such a source
+// score back (scoreWindows legacy); every new score plays on under the calls (music.ts, build 44).
+const LEGACY_QUIET_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
 const CLIMAX_RE = /\bpeace\.?,? be still\b|let there be light|your faith has made you|today,? salvation|and he answered me|it is very good|rise,? and go your way|the battle is the lord'?s|god himself will provide|the lord has made room|i am with you wherever you go/i;
 const SFX_TRIGGERS = [
   ["thunder", /\b(thunder|lightning|crack(ed)? across the sky)\b/i], ["splash", /\b(splash(ed)?|overboard|into the (sea|waves|water)|plunged)\b/i],
   ["coins", /\b(coins?|denari(us|i)|silver pieces|pieces of silver|gold pieces|clink(ed)?)\b/i], ["knock", /\b(knock(ed)?|pounded on|hammer-blow|hammered|thudded)\b/i],
   ["whoosh", /\b(sling (sang|whirled)|whirled|whoosh(ed)?|swooped|rushed past)\b/i], ["sparkle", /\b(let there be light|light broke|shone|glowed to life|healed|rainbow|miracle)\b/i],
 ];
-function scoreWindows(B, lead, total) {
+// legacy = the source score was built by build 43 or older (plan.scoreV absent): its call-and-response
+// windows were silence. Otherwise no window is "quiet" but the pre-climax rests (carve).
+function scoreWindows(B, lead, total, legacy = false) {
   const raw = []; let jingleDone = false, inSong = false;
   for (const b of B) {
     let cue;
     if (b.song) { cue = !jingleDone && lead + b.start < 120 ? "jingle" : "song"; inSong = true; }
-    else { if (inSong) jingleDone = true; inSong = false; cue = SCORE_INTERACT_RE.test(b.text) ? "quiet" : moodFor(b.text); }
+    else { if (inSong) jingleDone = true; inSong = false; cue = legacy && LEGACY_QUIET_RE.test(b.text) ? "quiet" : moodFor(b.text); }
     const start = lead + b.start, end = start + b.dur, prev = raw[raw.length - 1];
     if (prev && (prev.cue === cue || (end - start < 6 && cue !== "quiet"))) prev.end = end; else raw.push({ cue, start, end });
   }
@@ -436,6 +446,26 @@ function scoreWindows(B, lead, total) {
   const stingers = [{ at: 0.4, beat: null, vol: 0.75 }]; let last = -999;
   for (const b of B) { if (b.song) continue; const at = lead + b.start; if ((SFX_TRIGGERS[5][1].test(b.text) || climaxAts.includes(at)) && at - last >= 20) { last = at; stingers.push({ at, beat: b.k, vol: 0.9 }); if (stingers.length >= 6) break; } }
   return { windows: carved, climaxAts, stingers };
+}
+// The answer pauses of the new film (film time): from the end of each call's last word to the next
+// line, at most `cap` s — the renderer's 2.5 s hold. The music plays on there, dipped PAUSE_DIP_DB.
+function answerPauseWindows(kept, lead, total, cap = 3.5) {
+  const out = [];
+  kept.forEach((l, j) => {
+    if (!(l.pause ?? l.gap >= 2.5)) return;
+    const lastE = l.tw?.length ? Math.min(l.dur, l.tw[l.tw.length - 1].e) : l.dur;
+    const a = lead + l.start + lastE, nx = kept[j + 1];
+    const b = Math.min(nx ? lead + nx.start : total, a + cap);
+    if (b - a > 0.3) out.push({ start: a, end: b, line: l.i });
+  });
+  return out;
+}
+// The source film's written hushes (its composed movements' # SCORE sections), in source film time.
+function sourceSections(dir) {
+  try {
+    return fs.readdirSync(path.join(dir, "songs")).filter((f) => /^scored_\d+\.json$/.test(f))
+      .flatMap((f) => JSON.parse(fs.readFileSync(path.join(dir, "songs", f), "utf8")).sections ?? []);
+  } catch { return []; }
 }
 function ambWindows(B, lead, total) {
   const SEA_RE = /\b(sea|waves?|boat|shore|harbor|sail|deep dark sea|fish)\b/i, STORMY_RE = /\b(storm|thunder|tempest|howl|gale)\b/i, RAIN_RE = /\b(rain(ed|ing|drops)?|drizzle|downpour|drummed on the (great )?roof)\b/i;
@@ -715,34 +745,23 @@ async function build() {
       const src = readWav(path.join(PLAN, file));
       const { out, notes } = elasticFit(src.data, segs, total);
       if (name === "score" && cfg.fillHoles) {
-        // A long silence the source score has by accident (build 34's window merge swallowed the closing
-        // gathering into a "quiet" rest) is filled with the music just before it, looped and faded;
-        // then only the call-and-response pauses are made quiet again, at most quietCap seconds each.
-        const fr = Math.round(0.25 * SR), nF = Math.floor(out.length / 2 / fr), db = [];
-        for (let q = 0; q < nF; q++) { let s = 0; for (let i = q * fr; i < (q + 1) * fr; i++) s += out[i * 2] ** 2 + out[i * 2 + 1] ** 2; db.push(10 * Math.log10(s / (2 * fr) + 1e-12)); }
-        let q = Math.ceil((lead + 1) * 4);
-        while (q < nF - Math.ceil((tail + 1) * 4)) {
-          if (db[q] >= -55) { q++; continue; }
-          let r = q; while (r < nF && db[r] < -55) r++;
-          if ((r - q) / 4 > 4) {
-            const h0 = q * fr, h1 = Math.min(nF * fr, r * fr), L = Math.round(10 * SR), from = Math.max(0, h0 - L - Math.round(0.3 * SR)), xf = Math.round(1.0 * SR);
-            const unit = out.slice(from * 2, (from + L) * 2), fade = Math.round(1.5 * SR);
-            for (let i = h0 - Math.round(0.3 * SR), k = 0; i < h1 + Math.round(0.3 * SR); i++, k++) {
-              const ph = k % (L - xf), g = Math.min(1, k / fade, (h1 + Math.round(0.3 * SR) - i) / fade);
-              for (let ch = 0; ch < 2; ch++) { let v = unit[ph * 2 + ch]; if (ph < xf && k >= L - xf) { const c = ph / xf; v = v * c + unit[(ph + L - xf) * 2 + ch] * (1 - c); } out[i * 2 + ch] += v * g; }
-            }
-            log(`   score: a ${((r - q) / 4).toFixed(1)} s silence at ${fmtT(q / 4)} filled with the music before it`);
-          }
-          q = r;
-        }
-        const INTERACT_RE = /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
-        const en = parseScript(fs.readFileSync(path.join(REPO, cfg.sourceScript), "utf8")).slice(cfg.sourceSkip ?? 0);
-        for (const l of kept) {
-          if (!INTERACT_RE.test(en[l.i]?.body ?? "")) continue;
-          const nx = kept.find((x) => x.i > l.i), a = lead + l.start + l.dur - 0.6, b2 = Math.min(nx ? lead + nx.start : total, a + (cfg.quietCap ?? 3.5)), f = Math.round(0.3 * SR);
-          for (let i = Math.round(a * SR) - f; i < Math.round(b2 * SR) + f; i++) { const g = Math.max(0, Math.min(1, Math.max((Math.round(a * SR) - i) / f, (i - Math.round(b2 * SR)) / f))); out[i * 2] *= g; out[i * 2 + 1] *= g; }
-          log(`   score: quiet ${fmtT(a)}–${fmtT(b2)} for the answer to line ${l.i}`);
-        }
+        // A silence the source score has by accident (build 34's window merge swallowed the closing
+        // gathering into a "quiet" rest; build 43 silenced every call-and-response scene; composed
+        // movements that die before the next one starts) is filled by the renderer's own rule
+        // (music.ts planHoleFills): 1.5 s or more, 30 dB under the score's median, outside the
+        // pre-climax rests and the written hushes, covered by the full-level music just before it
+        // (else after it) with equal-power cross-fades.
+        const rests = scoreWindows(beats.map((b) => ({ ...b })), lead, total).windows.filter((w) => w.carve).map((w) => ({ start: w.start - 1.6, end: w.end + 1.0 }));
+        const hush = writtenHush(sourceSections(PLAN).map((s) => ({ ...s, start: mapT(s.start), end: mapT(s.end) })));
+        const fp = planHoleFills(pcmLevels(out, SR, 2, 0.5), 0.5, { asked: [...rests, ...hush], spans: [{ start: 0, end: total }], total });
+        applyHoleFills(out, SR, 2, fp.fills);
+        for (const f of fp.fills) log(`   score: a ${(f.end - f.start).toFixed(1)} s silence at ${fmtT(f.start)} filled with the music ${f.from < f.start ? "before" : "after"} it`);
+        for (const s of fp.skipped) log(`   score: ${fmtT(s.start)}–${fmtT(s.end)} left quiet (${s.why})`);
+      }
+      if (name === "score") {
+        // The answer pauses: the music plays on under the child's answer, dipped (never silenced).
+        const dips = dipPcm(out, SR, 2, answerPauseWindows(kept, lead, total, cfg.quietCap ?? 3.5), PAUSE_DIP_DB);
+        if (dips.length) log(`   score: music under ${dips.length} answer pause(s), dipped ${PAUSE_DIP_DB} dB`);
       }
       if (name === "score" && cfg.leadMusic === "silent-fadein") {
         // the opening brings its own music (S2E01 v5.x): the score is silent under it and fades in across the cut
@@ -758,7 +777,8 @@ async function build() {
   log("5/8 score…");
   const E = readWav(path.join(PLAN, plan.music));
   const Em = mono(E.data, 2);
-  const srcW = scoreWindows(srcB, srcLead, srcTotal);
+  // read the source score by the rule that made it
+  const srcW = scoreWindows(srcB, srcLead, srcTotal, !((plan.scoreV ?? 0) >= SCORE_RULES));
   const motifs = (plan.motifs ?? []).map((m) => ({ who: m.who, at: srcLead + m.at }));
   const overlayIv = [...srcW.stingers.map((s) => [s.at - 0.05, s.at + 5]), ...motifs.map((m) => [m.at - 0.05, m.at + 12])];
   const MUSIC = arg("--music") ? path.resolve(arg("--music")) : path.join(path.dirname(PLAN), "music");
@@ -854,10 +874,22 @@ async function build() {
   let cur = 0; const nn = [];
   for (const w of nw) { const s = Math.max(cur, w.start), e = Math.max(s, w.end); if (e - s < 3 && !w.carve && w.cue !== "quiet" && nn.length && nn[nn.length - 1].cue !== "quiet") { nn[nn.length - 1].end = e; cur = e; continue; } const p = nn[nn.length - 1]; if (p && p.cue === w.cue && p.song === w.song && !w.carve && !p.carve) { p.end = e; } else nn.push({ ...w, start: s, end: e }); cur = e; }
   nn[0].start = 0; for (let i = 1; i < nn.length; i++) nn[i].start = nn[i - 1].end; nn[nn.length - 1].end = total;
-  // call-and-response rests: at most quietCap seconds, at the END of their window (the answer pause)
-  const cap = cfg.quietCap ?? 3.5;
-  for (let i = 1; i < nn.length; i++) { const w = nn[i]; if (w.cue === "quiet" && !w.carve && w.end - w.start > cap) { const cut2 = w.end - cap; nn[i - 1].end = cut2; w.start = cut2; report.push(`quiet window at ${fmtT(cut2)} capped to ${cap} s (answer pause)`); } }
-  nw = nn;
+  // Call-and-response scenes (build 44): the music plays on under them. A legacy source's silent
+  // window is played by the cue before it (else the one after it); the dip across each answer pause
+  // comes once the bed is built. Only the pre-climax rests (carve) stay silent.
+  const played = [];
+  for (let i = 0; i < nn.length; i++) {
+    const w = nn[i], p = played[played.length - 1];
+    if (w.cue === "quiet" && !w.carve) {
+      if (p && !p.carve) { p.end = w.end; report.push(`call-and-response window ${fmtT(w.start)}–${fmtT(w.end)} scored (${p.cue} plays on)`); continue; }
+      const nx = nn.slice(i + 1).find((x) => x.cue !== "quiet");
+      played.push({ ...w, cue: nx?.cue ?? "theme", song: nx?.song });
+      continue;
+    }
+    if (p && !p.carve && !w.carve && p.cue === w.cue && p.song === w.song) { p.end = w.end; continue; }
+    played.push(w);
+  }
+  nw = played;
   const bed = new Float32Array(Math.round(total * SR) * 2);
   for (const w of nw) {
     const a = Math.round(w.start * SR), n = Math.round(w.end * SR) - a;
@@ -879,6 +911,11 @@ async function build() {
     const a = Math.round((lead + b.start) * SR), e = Math.min(bed.length / 2, Math.round((lead + b.start + b.dur) * SR)), r = Math.round(0.5 * SR), G = 10 ** (L.db / 20);
     for (let i = a; i < e; i++) { const t = Math.min(1, (i - a) / r, (e - i) / r), g = 1 + (G - 1) * t; bed[i * 2] *= g; bed[i * 2 + 1] *= g; }
     report.push(`music lift ${L.db > 0 ? "+" : ""}${L.db} dB under beat ${L.beat} (${fmtT(lead + b.start)}–${fmtT(lead + b.start + b.dur)})`);
+  }
+  // the answer pauses: music under the child's answer, dipped (the renderer's rule, music.ts)
+  {
+    const dips = dipPcm(bed, SR, 2, answerPauseWindows(kept, lead, total, cfg.quietCap ?? 3.5), PAUSE_DIP_DB);
+    if (dips.length) report.push(`music under ${dips.length} answer pause(s), dipped ${PAUSE_DIP_DB} dB: ${dips.map((d) => `${fmtT(d.start)}–${fmtT(d.end)}`).join(", ")}`);
   }
   // the source bed, rebuilt the same way, to (a) validate and (b) lift the stingers out of the source score
   const srcBed = new Float32Array(E.data.length);

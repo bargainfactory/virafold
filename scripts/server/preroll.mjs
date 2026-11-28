@@ -36,6 +36,12 @@ const APP = process.env.VF_APP || "/home/echoforge/app";
 const RENDERS = process.env.VF_RENDERS || `${APP}/data/renders`;
 const DIR = `${RENDERS}/plan-${id}`;
 const O = await import(pathToFileURL(path.join(APP, "src", "lib", "server", "opening.ts")).href);
+// The renderer's letterbox rule (build 44): a hero with painted bars is never the thumbnail or the
+// cold open's title shot. (Older app trees have no letterbox.ts; the rule is then simply off.)
+try {
+  const L = await import(pathToFileURL(path.join(APP, "src", "lib", "server", "letterbox.ts")).href);
+  if (O.setLetterboxCheck) O.setLetterboxCheck(L.isLetterboxed);
+} catch { /* pre-44 app tree */ }
 const WIN = process.platform === "win32";
 const FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
 const faceOr = (n) => { const p = `${APP}/data/fonts/${n}`; return fs.existsSync(p) && !WIN ? p : FONT; };

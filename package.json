@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:router": "node --test scripts/model-router.test.mjs"
+    "test:router": "node --test scripts/model-router.test.mjs",
+    "test:score": "node --test scripts/score-pauses.test.mjs",
+    "test:stills": "node --test scripts/stills-guards.test.mjs",
+    "test:http": "node --test scripts/http-post.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

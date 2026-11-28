@@ -37,13 +37,18 @@ import {
   oneEntryPerFigure,
   parseForms,
   plainCastName,
+  ageOfDesign,
+  castFromScript,
   referenceBrief,
+  sameAge,
+  scriptCastLines,
   stagedByDirection,
   withoutFormNotes,
   wordIn,
   type StoryForm,
 } from "./story-forms";
-import { galleryGet, galleryPut, pictureCueOf, stripCue, type PictureCue } from "./picture-cues";
+import { galleryGet, galleryPut, pictureCueOf, setGalleryLetterboxCheck, stripCue, type PictureCue } from "./picture-cues";
+import { isLetterboxed } from "./letterbox";
 import type { LipLine } from "./lip-sync";
 import {
   BLOOM_RE,
@@ -56,17 +61,26 @@ import {
   channelThumbArgs,
   fitClipTiming,
   heroRanking,
+  emptyMotionOf,
   hookBeatOf,
+  isEmptyPicture,
   isEndCardBeat,
   isSeriesPlan,
   markSecondFramings,
   openTitle,
+  positiveClauses,
   reframeFilter,
+  setLetterboxCheck,
   stillHookArgs,
   thumbTextSize,
   thumbWordsOf,
   type ColdOpen,
 } from "./opening";
+
+// Painted letterbox bars (build 44, letterbox.ts): no hero of a thumbnail or
+// cold open, and no gallery picture, may carry them.
+setLetterboxCheck(isLetterboxed);
+setGalleryLetterboxCheck(isLetterboxed);
 
 export const CAPTION_STYLES = ["bold", "neon", "clean"] as const;
 export type CaptionStyle = (typeof CAPTION_STYLES)[number];
@@ -879,6 +893,11 @@ export interface FilmPlan {
   camera?: string;
   /** Mood-mapped score track in the plan dir, mixed under the narration. */
   music?: string;
+  /** The score rules `music` was built with (music.ts SCORE_RULES): 44 = it
+   *  plays under the answer pauses. Absent: built by build 43 or older, whose
+   *  score fell silent over every call-and-response scene (the dubbing tool
+   *  reads a source score by the rule that made it). */
+  scoreV?: number;
   /** Synthesized ambience/foley track (fireside crackle, wind, waves) in the
    *  plan dir, mixed very low under everything. */
   ambience?: string;
@@ -1362,6 +1381,7 @@ export async function makeColdOpen(
 ): Promise<{ hook: string; hookDur: number; coldOpen: ColdOpen } | null> {
   try {
     const R = planResOf(plan);
+    await warmBars(planDir, plan, true);
     const heroI = heroRanking(planDir, { ...plan, hook: "hook.mp4" }, true)[0]?.b.i ?? null;
     return await buildColdOpen(planDir, plan, {
       title,
@@ -1401,6 +1421,7 @@ export async function makeHook(
     if (!line) return null;
     let hero: { file: string } | undefined;
     if (opts.title) {
+      await warmBars(planDir, plan, false);
       const best = heroRanking(planDir, { ...plan, hook: "hook.mp4" }, true)[0];
       hero = best ? { file: best.still } : undefined;
     } else {
@@ -1470,6 +1491,59 @@ export async function makeHook(
     return { hook: "hook.mp4", hookAudio: "hook_audio.m4a", hookDur, ...(title ? { titled: true } : {}) };
   } catch {
     return null;
+  }
+}
+
+/**
+ * Take painted letterbox bars out of one still, in place (letterbox.ts): an
+ * extension of the scene into the bands through the model router (image.edit,
+ * the film's shape), else a centre crop that the vision judge says cuts no
+ * head, else the still is flagged. Logs what it did; never throws.
+ */
+export async function mendLetterbox(
+  abs: string,
+  wide: boolean,
+  label: string
+): Promise<import("./letterbox").LetterboxResult | null> {
+  try {
+    const { fixLetterbox } = await import("./letterbox");
+    const { editImage, visionJson } = await import("./images");
+    const r = await fixLetterbox(abs, {
+      edit: (png, prompt) => editImage(png, prompt, { aspectRatio: wide ? "16:9" : "9:16", purpose: "letterbox-extend" }),
+      headsCut: async (marked) => {
+        const j = await visionJson(
+          [marked],
+          'This is a picture from a children\'s film. Everything tinted RED — the strips at its left and right edges and any band at its top or bottom — will be cut away. Look at every person and every animal in the picture: does any head or face lie wholly or partly inside the red, so that cutting it away would cut off part of a head or a face? Answer only JSON: {"cut": true} or {"cut": false}.'
+        ).catch(() => null);
+        return typeof j?.cut === "boolean" ? j.cut : null;
+      },
+      log: (m) => console.log(`[letterbox] ${label}: ${m}`),
+    });
+    if (r.status !== "clean") console[r.status === "flagged" ? "warn" : "log"](`[letterbox] ${label}: ${r.note}`);
+    return r;
+  } catch (e) {
+    console.warn(`[letterbox] ${label}: skipped (${String(e instanceof Error ? e.message : e).slice(0, 120)})`);
+    return null;
+  }
+}
+
+/**
+ * Look at a film's story stills (and, for a cold open, its moving shots) for
+ * painted bars OFF the event loop, a few at a time, so the synchronous hero
+ * and cold-open checks in opening.ts only read the answers (build 44).
+ */
+async function warmBars(planDir: string, plan: FilmPlan, clips: boolean): Promise<void> {
+  try {
+    const { warmLetterboxCache } = await import("./letterbox");
+    const files = plan.beats
+      .filter((b) => b.frame !== true)
+      .flatMap((b) => [
+        path.join(planDir, `beat${b.i}.png`),
+        ...(/\.(png|jpe?g)$/i.test(b.file) || (clips && /\.mp4$/i.test(b.file)) ? [path.join(planDir, b.file)] : []),
+      ]);
+    await warmLetterboxCache(files);
+  } catch {
+    /* the checks then decode as they go */
   }
 }
 
@@ -2039,6 +2113,25 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             console.error(`[voice] DIVINE EFFECT FAILED on line ${i} — God's line ships unprocessed. Investigate ffmpeg filter.`);
           }
         }
+        // A parrot's line (speaker THE PARROT, owner 2026-11-28): the stock
+        // voice pitched up half an octave, thinned and given a fast rasp, so
+        // it squawks. Tempo is compensated, so the line's length is unchanged.
+        if (/\bparrots?\b/i.test(line.speaker) && !speakVid) {
+          const fx = `line${i}_parrot.mp3`;
+          const r = await run(
+            "ffmpeg",
+            ["-y", "-i", f, "-af",
+             "aresample=44100,asetrate=44100*1.5,aresample=44100,atempo=0.6667,highpass=f=500,treble=g=6:f=3000,tremolo=f=32:d=0.55,volume=1.6,alimiter=limit=0.95",
+             "-c:a", "libmp3lame", "-q:a", "3", fx],
+            jobDir
+          );
+          if (r.code === 0) {
+            fs.copyFileSync(path.join(jobDir, fx), path.join(jobDir, f));
+            console.log(`[voice] parrot effect applied to line ${i}`);
+          } else {
+            console.error(`[voice] PARROT EFFECT FAILED on line ${i} — the line ships in the plain voice.`);
+          }
+        }
         // The stitch concatenates DECODED audio, so the line's slot is its
         // decoded length — the container duration runs ~40ms long per MP3.
         const d =
@@ -2064,11 +2157,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // Comic and interactive timing: a flat 0.3s gap between every line reads
       // robotic. Call-and-response lines hold 2.5s so kids can actually shout
       // the answer; punchy cast exclamations get a 0.7s beat for the laugh to
-      // land. Song lines keep the tight musical gap.
-      const INTERACT_RE =
-        /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
+      // land. Song lines keep the tight musical gap. A call is a line whose
+      // own spoken words ask for the answer (music.ts isPauseLine — the same
+      // rule the score uses to find the pause and keep music under it).
+      const { isPauseLine } = await import("./music");
       for (const s of segs) {
-        s.gap = INTERACT_RE.test(s.line.text)
+        s.gap = isPauseLine(s.line.text)
           ? 2.5
           : !s.song && isFrameLine(s.line) && /[!?]["']?$/.test(s.line.text.trim())
             ? 0.7
@@ -2436,6 +2530,49 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // lifted from the gallery, and beats painted now that the gallery keeps.
     const galleryHits = new Map<number, PictureCue>();
     const galleryNew = new Map<number, PictureCue>();
+    // Image indexes the renderer cast a story character into (build 44: an
+    // empty picture is decided from who is in it, opening.ts isEmptyPicture).
+    const castedBeats = new Set<number>();
+    // Image indexes whose painted bars could not be mended: never filed into
+    // the gallery, and the log asks for a human.
+    const letterboxFlagged = new Set<number>();
+    // Painted letterbox bars (build 44): every still is checked as it is
+    // made. A painted one is re-rolled once (`reroll`, the same request), and
+    // only if that comes back barred too is it mended (extended, else
+    // cropped — mendLetterbox). Returns what happened to the still.
+    const guardBars = async (
+      file: string,
+      idx: number,
+      reroll: (() => Promise<Buffer | null>) | null,
+      why: string
+    ): Promise<string> => {
+      try {
+        const { letterboxOfAsync } = await import("./letterbox");
+        const abs = path.join(jobDir, file);
+        const bars = await letterboxOfAsync(abs);
+        if (!bars?.letterboxed) return "clean";
+        console.warn(`[letterbox] #${idx} (${why}): bars painted in, ${bars.top}px top / ${bars.bottom}px bottom`);
+        if (reroll) {
+          const again = await reroll().catch(() => null);
+          if (again) {
+            const tmp = `${abs}.reroll.png`;
+            fs.writeFileSync(tmp, again);
+            const b2 = await letterboxOfAsync(tmp);
+            if (b2 && !b2.letterboxed) {
+              fs.renameSync(tmp, abs);
+              console.log(`[letterbox] #${idx}: re-rolled without bars`);
+              return "rerolled";
+            }
+            fs.rmSync(tmp, { force: true });
+          }
+        }
+        const r = await mendLetterbox(abs, wide, `#${idx}`);
+        if (!r || r.status === "flagged") letterboxFlagged.add(idx);
+        return r?.status ?? "flagged";
+      } catch {
+        return "unchecked";
+      }
+    };
     // Stock providers used — credited in the publish description per their
     // API terms (Pixabay asks that the source be shown).
     const brollProviders = new Set<string>();
@@ -2505,6 +2642,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         kinds.length = 0;
       }
     }
+    // A render that must not go on (a script whose declared cast cannot be
+    // cast): thrown out of the painting pass instead of falling back to it.
+    let fatal: Error | null = null;
     if (images.length === 0 && beats.length >= 3) {
       try {
         const {
@@ -2624,9 +2764,31 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // The cast and prop passes read the default looks only: a character's
         // alternate forms (`# FORM` notes) are applied per beat further down.
         const scriptForCast = withoutFormNotes(clip.script ?? "");
-        const storyCast = dialogueBeats
+        const llmCast = dialogueBeats
           ? await storyCastFor(clip.title, scriptForCast).catch(() => null)
           : null;
+        // Never a film without its cast (build 44): when the LLM pass comes
+        // back empty — S1E05's re-render: every provider failed, the cast was
+        // silently skipped, no sheet anchored any of 118 pictures — the cast
+        // is read from the writer's own # CAST / # GROUP lines, looked up in
+        // the registry. The registry, the recall bench and the forms below
+        // run either way.
+        const castRegistry = dialogueBeats ? (await import("./db")).getStoryCastRegistry(clip.userEmail) : [];
+        const declaredCast = dialogueBeats ? scriptCastLines(scriptForCast) : [];
+        const storyCast: Awaited<ReturnType<typeof storyCastFor>> = dialogueBeats
+          ? llmCast?.length
+            ? llmCast
+            : castFromScript(scriptForCast, castRegistry, { beats: beats.map((b) => b.text) })
+          : null;
+        if (dialogueBeats && !llmCast?.length && storyCast?.length) {
+          console.warn(`[cast] ${clip.id}: the cast pass returned nothing — cast from the script's # CAST lines instead: ${storyCast.map((c) => c.name).join(", ")}`);
+        }
+        if (declaredCast.length && !storyCast?.length) {
+          fatal = new Error(
+            `The script declares ${declaredCast.length} cast (${declaredCast.map((c) => c.name).join(", ")}) in # CAST / # GROUP lines, but none of them could be cast — stopping before any picture is painted, so the film is not made without its characters.`
+          );
+          throw fatal;
+        }
         // 360° profiles for the tale's own characters: one multi-view
         // turnaround per design, generated once and used as the img2img
         // identity anchor for every story beat the character carries alone —
@@ -2634,43 +2796,20 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         const story360: (Buffer | null)[] = [];
         // Alternate forms of the tale's characters, each with its own sheet.
         const storyForms: (StoryForm & { sheet: Buffer | null; glows: boolean; waistUp: boolean })[] = [];
-        if (storyCast?.length) {
+        if (storyCast) {
           // The series bible: a character's FIRST appearance registers their
           // design and 360° sheet; every later episode reuses that exact
           // sheet, so Abraham in episode 15 is pixel-for-pixel the Abraham of
           // episode 13. Life stages get separate era entries (age/15 bucket),
           // so boy Isaac and grown Isaac never collide.
-          const { getStoryCastRegistry, upsertStoryCharacter } = await import("./db");
+          const { upsertStoryCharacter } = await import("./db");
           const regDir = path.join(RENDERS_DIR, "storycast");
           fs.mkdirSync(regDir, { recursive: true });
-          // The LLM writes ages in WORDS ("a teenager of about fifteen"), so a
-          // digits-only parse returned null for nearly every registered design
-          // — which collapsed the era gate and let E38's 85-year-old Daniel
-          // reuse the E36 teenager's face sheet. Words count now.
-          const WORD_NUM: Record<string, number> = {
-            one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
-            eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13,
-            fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
-            nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
-            sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100,
-          };
-          const ageOf = (d: string) => {
-            const dig =
-              d.match(/(?:about|of about|aged?)\s+(\d{1,3})/i) ?? d.match(/\b(\d{1,3})[\s-]*years?[\s-]*old/i);
-            if (dig) return Number(dig[1]);
-            const w = d.toLowerCase().match(/(?:about|aged?)\s+([a-z]+(?:[-\s][a-z]+){0,2})/);
-            if (!w) return null;
-            let n = 0, any = false;
-            for (const p of w[1].replace(/\s+/g, "-").split("-")) {
-              const v = WORD_NUM[p];
-              if (v === undefined) break; // ignore non-number tail ("fifty warm…")
-              any = true;
-              n = v === 100 ? (n || 1) * 100 : n + v;
-            }
-            return any && n > 0 && n < 150 ? n : null;
-          };
+          // Ages in words count (story-forms.ts ageOfDesign — the same rule the
+          // script-cast fallback matches the registry by).
+          const ageOf = ageOfDesign;
           const eraOf = (a: number | null) => (a === null ? -1 : Math.round(a / 15));
-          const registry = getStoryCastRegistry(clip.userEmail);
+          const registry = castRegistry;
           const inFilm = new Set<string>();
           for (let c = 0; c < storyCast.length; c++) {
             // A cast pass may decorate a name ("ADAM (the first man)"): the
@@ -2693,8 +2832,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             const age = ageOf(storyCast[c].design);
             let hit = registry.find((r) => {
               if (r.charname !== key || !r.sheetPath || !fs.existsSync(r.sheetPath)) return false;
-              const prevAge = ageOf(r.design);
-              return age === null || prevAge === null || Math.abs(age - prevAge) <= 10;
+              return sameAge(age, ageOf(r.design));
             });
             // God listed under another of His names ("THE LORD GOD") is the
             // registered THE LORD — never a new character to design, draw a
@@ -2722,8 +2860,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
               const regPath = path.join(regDir, `${slug}-${eraOf(age)}-${Math.random().toString(36).slice(2, 8)}.png`);
               try {
-                fs.writeFileSync(regPath, sheet);
-                if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
+                // A cast read from the script's # CAST lines when the cast pass
+                // failed (build 44) is never registered: its design is the
+                // writer's line, unchecked, with no aliases.
+                if (llmCast?.length) fs.writeFileSync(regPath, sheet);
+                if (llmCast?.length && (await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                   charname: key,
                   era: eraOf(age),
                   design: storyCast[c].design,
@@ -2839,6 +2980,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             /* forms are best-effort */
           }
           storyCastNames = storyCast.map((c) => c.name);
+          console.log(
+            `[cast] ${clip.id}: ${storyCast.length} story cast (${llmCast?.length ? "cast pass" : "script # CAST lines"}${storyForms.length ? `, ${storyForms.length} form(s)` : ""}), ${story360.filter(Boolean).length} sheet(s): ${storyCast.map((c, k) => `${c.name}${story360[k] ? "" : " (no sheet)"}`).join(", ") || "none"}`
+          );
         }
         // Location plates: `# PLACE — NAME: description` production notes
         // register an establishing shot ONCE (per user, cross-episode, in the
@@ -2946,6 +3090,31 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             const kept = galleryGet(clip.userEmail, cue.key);
             if (kept) {
               fs.copyFileSync(kept.png, path.join(jobDir, name));
+              // A kept picture filed before build 44 may carry painted bars:
+              // take them out here, and file the mended picture back so the
+              // next film does not have to. (guardBars mends only a barred
+              // picture; the gallery's original stays beside it as
+              // `<key>.letterboxed.png`.)
+              const mended = await guardBars(name, i, null, "gallery");
+              if (mended === "extended" || mended === "cropped") {
+                try {
+                  const backup = kept.png.replace(/\.png$/i, ".letterboxed.png");
+                  if (!fs.existsSync(backup)) fs.copyFileSync(kept.png, backup);
+                  galleryPut(
+                    clip.userEmail,
+                    {
+                      key: cue.key,
+                      kind: kept.entry?.kind ?? (cue.kind === "ahead" ? "ahead" : "keep"),
+                      direction: kept.entry?.direction ?? cue.direction,
+                      clipId: kept.entry?.clipId ?? clip.id,
+                      beat: kept.entry?.beat ?? i,
+                    },
+                    path.join(jobDir, name)
+                  );
+                } catch {
+                  /* the film has its mended copy either way */
+                }
+              }
               images.push(name);
               kinds.push("arch");
               beatPrompts.push("");
@@ -3096,6 +3265,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   return speaks || hasWord(lower, c.name) || aliases.some((a) => hasWord(lower, a));
                 })
               );
+              // Who is in the picture decides whether it is an EMPTY one
+              // (opening.ts isEmptyPicture): the animation pass's motion
+              // prompt and its clip check read this.
+              if (present.length) castedBeats.add(i);
               if (present.length) {
                 // A character wears an alternate form only where this beat's
                 // direction names that form's key; otherwise the default.
@@ -3313,9 +3486,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             }
             if (anchored) {
               const { editImage } = await import("./images");
+              // Every edit names the film's shape (build 44): an edit without
+              // one keeps its source's shape, and S1E05's single-plate edits
+              // came back with black bars painted in (multi-reference edits,
+              // which always passed 16:9, never did).
               const out = await editImage(
                 castSheetPng!,
-                `${beatPrompt} Compose this as a NEW scene using EXACTLY the characters from the reference image — same faces, same outfits, same designs. Include only the characters this moment calls for, in a natural composition — never the reference's side-by-side lineup. FULL-BLEED cinematic frame filling the entire image edge to edge — NOT a storybook page, no page borders, no margins, no caption area, and ABSOLUTELY NO text, letters, or words anywhere; if any text or page layout would appear, replace it with plain scenery instead.`
+                `${beatPrompt} Compose this as a NEW scene using EXACTLY the characters from the reference image — same faces, same outfits, same designs. Include only the characters this moment calls for, in a natural composition — never the reference's side-by-side lineup. FULL-BLEED cinematic frame filling the entire image edge to edge — NOT a storybook page, no page borders, no margins, no caption area, and ABSOLUTELY NO text, letters, or words anywhere; if any text or page layout would appear, replace it with plain scenery instead.`,
+                { aspectRatio: wide ? "16:9" : "9:16" }
               );
               if (out) return out;
             } else if (storyAnchor) {
@@ -3341,7 +3519,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               }
               const out = await editImage(
                 anchorBuf,
-                `${beatPrompt} Compose this as a NEW scene using EXACTLY the character from the reference sheet — same face, same hair, same outfit, same proportions — in a natural composition for this moment, never the reference's side-by-side views. FULL-BLEED cinematic frame filling the entire image edge to edge, ABSOLUTELY NO text, letters, or words anywhere.`
+                `${beatPrompt} Compose this as a NEW scene using EXACTLY the character from the reference sheet — same face, same hair, same outfit, same proportions — in a natural composition for this moment, never the reference's side-by-side views. FULL-BLEED cinematic frame filling the entire image edge to edge, ABSOLUTELY NO text, letters, or words anywhere.`,
+                { aspectRatio: wide ? "16:9" : "9:16" }
               );
               if (out) return out;
             } else if (placeAnchor) {
@@ -3349,7 +3528,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               const { editImage } = await import("./images");
               const out = await editImage(
                 placeAnchor,
-                `${beatPrompt} Keep EXACTLY this location — same architecture, same landscape shapes, same palette — recomposed for this moment. FULL-BLEED cinematic frame edge to edge, ABSOLUTELY NO text, letters, or words anywhere.`
+                `${beatPrompt} Keep EXACTLY this location — same architecture, same landscape shapes, same palette — recomposed for this moment. FULL-BLEED cinematic frame edge to edge, ABSOLUTELY NO text, letters, or words anywhere.`,
+                { aspectRatio: wide ? "16:9" : "9:16" }
               );
               if (out) return out;
             }
@@ -3369,6 +3549,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const prev = images[images.length - 1];
           if (bg) {
             fs.writeFileSync(path.join(jobDir, name), bg);
+            // Before QA, animation and the gallery ever see it.
+            await guardBars(name, i, genOnce, "painted");
           } else if (prev && prev.endsWith(".png")) {
             fs.copyFileSync(path.join(jobDir, prev), path.join(jobDir, name));
           } else {
@@ -3394,6 +3576,33 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             );
           }
         }
+
+        // A picture with NOBODY in it (build 44, opening.ts isEmptyPicture):
+        // decided from who the renderer cast into it and what its direction
+        // says IS there — S1E05's flood, door and dove pictures were not
+        // written with "no people", were animated as character performances
+        // and grew people. Used ONLY for the animation prompt and the check of
+        // the clip afterwards: it never fails or repaints a still (the QA
+        // gate's no-people rule keeps the writer's explicit wording), and it
+        // leans hard towards "someone is there" — every cast and GROUP name,
+        // alias, pronoun, occupation or capital name counts.
+        const castNames = [
+          ...(storyCast ?? []).flatMap((c) => [c.name, ...c.aliases.filter((a) => a.length > 2)]),
+          ...declaredCast.map((c) => c.name),
+        ];
+        const placeNames = placeDefs.map((p) => p.name);
+        const emptyOf = (i: number): boolean => {
+          if (!dialogueBeats) return false;
+          const text = scenes[i]?.text ?? "";
+          return isEmptyPicture(text, {
+            frame: (beats[i] as { frame?: boolean }).frame === true,
+            castPresent: castedBeats.has(i),
+            names: castNames,
+            places: placeNames,
+            endCard: i === scenes.length - 1 && /end card|final image|like and follow/i.test(text),
+            signOff: /follow (for|the next)/i.test(text) && i >= scenes.length - 2,
+          });
+        };
 
         // The QA gate (best-effort): every painted still inspected by a
         // vision model against the production contract BEFORE animation —
@@ -3459,6 +3668,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
               ).catch(() => null);
               if (retry) {
                 fs.writeFileSync(path.join(jobDir, images[fl.i]), retry);
+                await guardBars(images[fl.i], fl.i, null, "repaint");
                 repainted.add(fl.i);
               }
             }
@@ -3517,6 +3727,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         try {
           for (const [gi, gcue] of galleryNew) {
             if (gcue.kind === "show" || gcue.kind === "hold" || kinds[gi] !== "image" || !images[gi]) continue;
+            // Never a letterboxed still (galleryPut refuses one too).
+            if (letterboxFlagged.has(gi)) {
+              console.warn(`[cues] KEEP ${gcue.key}: frame #${gi} still has painted bars — not filed in the gallery`);
+              continue;
+            }
             galleryPut(
               clip.userEmail,
               { key: gcue.key, kind: gcue.kind === "ahead" ? "ahead" : "keep", direction: gcue.direction, clipId: clip.id, beat: gi },
@@ -3550,6 +3765,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // (BLOOM_RE and DOLLY_RE live in opening.ts: the cold open picks
           // these premium shots first.)
           let bloomsUsed = 0;
+          // Empty pictures sent to the animator, with the still each moves from (the backstop below).
+          const emptyAnimated = new Map<number, string>();
           for (let i = 0; i < scenes.length && tasks.length < maxJobs; i++) {
             if (kinds[i] !== "image") continue;
             // S1E03 re-render (2026-11-26): with every guard in the prompt the
@@ -3568,6 +3785,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // as committed in ab404ab both patterns held literal backspace bytes where
                 // "\b" was meant, so neither ever matched: builds 40-41 animated every
                 // empty and bare-form picture after all.
+                // (Build 44's structural "empty" rule only chooses the motion
+                // prompt and the clip check below; holding a picture still
+                // stays with the writer's own words.)
                 EMPTY_PICTURE.test(dir0) ||
                 /\b(unfallen|fig-leaf)\b/i.test(dir0);
               if (stillOnly && !(beats[i] as { lip?: LipLine }).lip) continue;
@@ -3616,16 +3836,30 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             // Build 34's first animated feature (S1E03): every picture directed
             // "No people" came back with an invented woman walking in, because
             // the performance prompt asks for "the character's feeling" and the
-            // model supplies a character. An empty picture gets a prompt about
-            // the place alone; every other story picture is told that nobody
+            // model supplies a character. Build 44 (S1E05's re-render: a crying
+            // woman, a girl, women in the water, a golden figure out of the
+            // closing door): an EMPTY picture (emptyOf) gets a POSITIVE-ONLY
+            // prompt — what its direction says is there, minus every denial,
+            // and what moves in it (opening.ts emptyMotionOf) — with no word
+            // about people at all: no mouth guard, no keep guard, no "figure of
+            // light" sentence. Naming what must not appear is what made the
+            // animator add it. Every other story picture is told that nobody
             // enters and nothing about anyone's covering or skin is redrawn
-            // (the same film had cloth wraps added and skin lightened).
-            const emptyPicture = dialogueBeats && EMPTY_PICTURE.test(beatDir);
-            const keepGuard = dialogueBeats
-              ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear. A figure or face made of light stays pure featureless light: no eyes, nose, mouth or human features ever form in it."
+            // (the same S1E03 had cloth wraps added and skin lightened); the
+            // light-figure sentence rides only where a figure of light is in it.
+            const emptyPicture = dialogueBeats && emptyOf(idx);
+            const lightFigure = qaGlow.has(idx) || qaStaged.has(idx);
+            const keepGuard = dialogueBeats && !emptyPicture
+              ? " Nobody enters the picture and nobody leaves it: the number of people and animals stays exactly as in the image from the first frame to the last. Every face, skin tone, hairstyle, garment and covering stays exactly as painted; nothing is added, removed, uncovered or redrawn, and no wings, lanterns or other new things appear." +
+                (lightFigure ? " A figure or face made of light stays pure featureless light: no eyes, nose, mouth or human features ever form in it." : "")
               : "";
-            const emptyMotion =
-              "There are no people in this picture and none may appear. Only the place itself is alive: light shifting softly, leaves, grass, water, dust or flame moving gently. One camera move only: a slow, gentle push-in. Keep the exact same art style, lighting and framing. No person, figure, face, hand or silhouette appears at any point; no new objects, no text.";
+            const emptyMotion = emptyPicture
+              ? emptyMotionOf(scenes[idx].text) ??
+                "Gentle natural motion of the place itself: light shifting softly, the air alive. One camera move only: a slow, gentle push-in. Keep the exact same art style, lighting and framing; nothing new appears in the picture; no text."
+              : "";
+            // The dolly and the bloom describe an empty picture by its positive words too.
+            const moveSubject = emptyPicture ? positiveClauses(beatDir) || promptTextOf(scenes[idx].text).slice(0, 120) : subject;
+            if (emptyPicture) emptyAnimated.set(idx, images[idx]);
             const lipLine = dialogueBeats ? (beats[idx] as { lip?: LipLine }).lip : undefined;
             const ordinary = () =>
               animateStill({
@@ -3633,9 +3867,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 pngPath: path.join(jobDir, images[idx]),
                 motion:
                   (dolly
-                    ? `A dramatic dolly zoom on ${subject}: the camera slowly pulls back while the lens zooms in, the background stretching and receding behind the unmoving subject — a feeling of awe and unease. One move only. Keep the exact art style, characters, lighting and framing; add no new elements, no text.`
+                    ? `A dramatic dolly zoom on ${moveSubject}: the camera slowly pulls back while the lens zooms in, the background stretching and receding behind the unmoving subject — a feeling of awe and unease. One move only. Keep the exact art style, ${emptyPicture ? "" : "characters, "}lighting and framing; add no new elements, no text.`
                     : bloom
-                      ? `The scene paints itself into existence: ${subject} — colors and forms blooming outward from the brightest point like living brushstrokes on wet paper, light spreading first and shapes emerging from the glow, one continuous flowering reveal across the whole shot. Keep the exact art style and final composition of the image; the camera holds nearly still; add no new elements, no text.`
+                      ? `The scene paints itself into existence: ${moveSubject} — colors and forms blooming outward from the brightest point like living brushstrokes on wet paper, light spreading first and shapes emerging from the glow, one continuous flowering reveal across the whole shot. Keep the exact art style and final composition of the image; the camera holds nearly still; add no new elements, no text.`
                       : emptyPicture
                         ? emptyMotion
                         : styleDef
@@ -3693,8 +3927,44 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             prog("animating", Math.min(w + 5, tasks.length), tasks.length);
             await Promise.all(tasks.slice(w, w + 5).map((f) => f()));
           }
+          // The backstop (build 44): every clip of an EMPTY picture is looked
+          // at — three frames at 512 px, one vision.judge call (about a cent;
+          // ~$0.20 for S1E05's empty pictures, ~$1 if every clip were checked)
+          // — and one that grew a person, a face or a hand goes back to its
+          // eased still. Best-effort: no verdict keeps the clip.
+          const checks = [...emptyAnimated].filter(([idx]) => kinds[idx] === "anim" && !lipBeats.has(idx));
+          if (checks.length) {
+            const { visionJson } = await import("./images");
+            let reverted = 0;
+            const one = async ([idx, still]: [number, string]) => {
+              const clipAbs = path.join(jobDir, images[idx]);
+              const d = (await probeDuration(clipAbs)) ?? beats[idx].dur;
+              const frames: Buffer[] = [];
+              for (const [k, f] of [0.2, 0.5, 0.85].entries()) {
+                const out = `qa/empty_${idx}_${k}.png`;
+                fs.mkdirSync(path.join(jobDir, "qa"), { recursive: true });
+                const r = await run("ffmpeg", ["-y", "-v", "error", "-ss", (d * f).toFixed(2), "-i", images[idx], "-frames:v", "1", "-vf", "scale=512:-2", out], jobDir).catch(() => ({ code: 1, err: "" }));
+                if (r.code === 0 && fs.existsSync(path.join(jobDir, out))) frames.push(fs.readFileSync(path.join(jobDir, out)));
+              }
+              if (!frames.length) return;
+              const j = await visionJson(
+                frames,
+                'These are three frames from ONE short clip of an animated children\'s film. The picture was painted with no people in it. Look carefully at every frame: does ANY person appear — a human figure of any size, a face, a hand, a silhouette, a ghostly, glowing or golden human shape, even small or far away? Animals and birds do not count. Answer only JSON: {"person": true} or {"person": false}.'
+              ).catch(() => null);
+              if (j?.person === true && fs.existsSync(path.join(jobDir, still))) {
+                images[idx] = still;
+                kinds[idx] = "image";
+                premiumMotion.delete(idx);
+                reverted++;
+                console.warn(`[anim] #${idx}: the animator put a person into an empty picture — the eased still plays instead`);
+              }
+            };
+            for (let w = 0; w < checks.length; w += 4) await Promise.all(checks.slice(w, w + 4).map(one));
+            console.log(`[anim] empty-picture check: ${checks.length} clip(s) looked at, ${reverted} reverted to the still`);
+          }
         }
-      } catch {
+      } catch (e) {
+        if (fatal && e === fatal) throw fatal;
         images.length = 0;
       }
     }
@@ -3789,7 +4059,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         }
       }
       prog("scoring");
-      const { buildScore, buildAmbience, ensureFilmSongs, parseScorePlan } = await import("./music");
+      const { buildScore, buildAmbience, ensureFilmSongs, parseScorePlan, SCORE_RULES } = await import("./music");
       if (speakerMotifs.length) plan.motifs = speakerMotifs;
       // Real music in the song slot: the shared signature jingle plus an
       // instrumental composed per song run (ElevenLabs Music), landing in
@@ -3797,13 +4067,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // the synthesized cues remain the fallback.
       await ensureFilmSongs(jobDir, planBeats, plan.lead ?? 0).catch(() => {});
       // A script with `# SCORE —` notes gets its own through-composed score.
-      // A series film's score has no dead air under the cold open and the
-      // first five minutes: an unasked-for hole is filled from its own movement.
+      // A series film's score has no dead air the script did not ask for,
+      // anywhere in the film (build 44; build 42 covered five minutes): an
+      // unasked-for hole is filled from its own movement. Every film keeps
+      // its music under the answer pauses, dipped a little (the words say
+      // where each pause falls).
       const score = await buildScore(
         jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, parseScorePlan(clip.script ?? ""),
-        seriesFilm ? { fillHolesUntil: (plan.lead ?? 0) + 300 } : undefined
+        { fillHoles: seriesFilm, words }
       ).catch(() => null);
-      if (score) plan.music = score;
+      if (score) {
+        plan.music = score;
+        plan.scoreV = SCORE_RULES;
+      }
       // SFX/ambience layer: synthesized soundscapes (fireside crackle under
       // the frame, wind on journeys, waves at sea) windowed over the film.
       const amb = await buildAmbience(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0).catch(() => null);
@@ -4425,6 +4701,7 @@ export async function composeEpisodeThumb(
   // from (S2E01 had no other "still" and fell back to a frame grab of the
   // lamp room) — under 2-3 words in Anton red, the name first.
   if (isSeriesPlan(plan)) {
+    await warmBars(planDir, plan, false);
     const ranked = heroRanking(planDir, plan, true);
     if (!ranked.length) return null;
     const hero = ranked[((Math.floor(pick) % ranked.length) + ranked.length) % ranked.length];

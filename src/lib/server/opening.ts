@@ -106,6 +106,163 @@ export const BLOOM_RE =
  */
 export const EMPTY_PICTURE =
   /\bno people\b|\b(?:nobody|no one|no person|no figures?) anywhere\b|\b(?:nobody|no one|no person|no figures?) (?:is |are )?in (?:the|this) (?:picture|scene|frame|shot)\s*(?:[.;!]|$)/i;
+
+// ---- Pictures with nobody in them (build 44) -----------------------------------
+//
+// Used ONLY to choose the animation prompt of a picture and to have its clip
+// checked for invented people afterwards — never to fail or repaint a still
+// (the QA gate's no-people rule keeps the explicit EMPTY_PICTURE wording). So
+// the rule leans hard towards "someone is there": any sign of a person, and
+// the picture is not empty.
+
+// Body parts count as a person — except "the face of the deep", "the foot of the ramp", "forty feet high".
+const BODY =
+  "(?:faces?|heads?|arms?|hands?|eyes?|mouths?|lips?|fingers?|knuckles?|shoulders?|foreheads?|brows?|cheeks?|beards?|knees?|toes?|hair)(?!\\s+of\\b)|feet(?!\\s+(?:of|high|tall|long|wide|deep|across|away)\\b)";
+const PERSON_NOUN = new RegExp(
+  "\\b(?:" +
+    [
+      "people|persons?|human|humans|man|men|woman|women|boys?|girls?|child(?:ren)?|kids?|bab(?:y|ies)|infants?|toddlers?|grown-ups?|adults?",
+      "elders?|youths?|lads?|maidens?|lad(?:y|ies)|gentlem[ae]n|family|families|household|crowds?|multitudes?|throngs?|hosts?|arm(?:y|ies)",
+      "guests?|townspeople|townsfolk|folk|villagers?|neighbou?rs|strangers?|onlookers?|bystanders?|passers-by|figures?|silhouettes?",
+      "someone|somebody|anyone|anybody|everyone|everybody|father|mother|parents?|sons?|daughters?|wife|wives|husbands?|brothers?|sisters?",
+      "uncles?|aunts?|cousins?|grand(?:father|mother|parent|child|son|daughter)s?|grandchildren|bride|groom|kings?|queens?|princes?|princess(?:es)?",
+      "lords?|nobles?|officials?|officers?|chiefs?|captains?|commanders?|generals?|governors?|rulers?|shepherds?|soldiers?|guards?|sentr(?:y|ies)",
+      "warriors?|archers?|spearm[ae]n|horsem[ae]n|riders?|charioteers?|chariots?|priests?|prophets?|apostles?|disciples?|pharisees?|scribes?|levites?",
+      "servants?|slaves?|maids?|stewards?|overseers?|taskmasters?|forem[ae]n|herdsm[ae]n|herders?|fisherm[ae]n|fishers?|hunters?|farmers?|sailors?",
+      "merchants?|traders?|sellers?|buyers?|travell?ers?|wanderers?|pilgrims?|nomads?|messengers?|heralds?|smiths?|masons?|carpenters?|potters?",
+      "weavers?|builders?|workers?|labou?rers?|bakers?|cooks?|leaders?|teachers?|preachers?|singers?|dancers?|musicians?|players?|mourners?",
+      "followers?|believers?|worshipp?ers?|prisoners?|captives?|robbers?|thie(?:f|ves)|invaders?|raiders?|settlers?|bearers?|porters?|drivers?",
+      "keepers?|gatekeepers?|innkeepers?|shopkeepers?|collectors?|owners?|members?|customers?|clients?|coach(?:es)?|staff|team|students?|pupils?",
+      "doctors?|nurses?|patients?|angels?|cherub(?:im|s)?|seraph(?:im|s)?|giants?|enem(?:y|ies)|widows?|orphans?|lepers?|beggars?|twins?|couples?",
+      "tribes?|israelites|hebrews|egyptians|philistines|romans|crew|congregation|assembly|choir|company|party",
+      // what someone wears or holds — and an inhabited camp — puts them in the picture too
+      "robes?|cloaks?|mantles?|tunics?|turbans?|veils?|garments?|sandals?|carried|carrying|held(?! breath)|holding|cupped|handful|clutch(?:ed|ing)",
+      // …and so does a place people fill: a camp, a town, its streets, a ship at sea, a marching column
+      "camp|cookfires?|campfires?|towns?|city|cities|villages?|market(?:place)?s?|streets?|rooftops|courtyards?|ships?|procession|caravans?|head of the column",
+      "he|she|him|his|her|hers|himself|herself|they|them|their|theirs|themselves|we|us|our|i|me|my|you|your",
+      BODY,
+    ].join("|") +
+    ")\\b",
+  "i"
+);
+// Capital words that are emphasis or framing, not a person.
+const CAPS_OK = new Set(
+  "ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE FORTY HUNDRED THOUSAND NOT NO ONLY EXACTLY ALL EVERY NEVER ALONE EMPTY STILL SAME HUGE TINY BIG SMALL FULL CLOSED OPEN WIDE CLOSE DETAIL MEDIUM SHOW HOLD KEEP AHEAD RECALL"
+    .split(" ")
+);
+
+/** A direction without cue words, keys and place labels ("SHOW: THE ARK: wide: …" → "wide: …"), Music:/Motion: clauses and the script's place names. */
+function pictureWords(dir: string, places: readonly string[]): string {
+  let t = dir
+    .replace(/\b(?:Music|Motion):\s*[^.;\]]*/gi, " ")
+    .replace(/\b(?:SHOW|HOLD|(?:KEEP|AHEAD|RECALL)\s+[^\s:]+)\s*:/g, " ")
+    .replace(/\b(?:KEEP|AHEAD|RECALL)\s+[a-z0-9][a-z0-9/_-]{2,63}\b/gi, " ")
+    .replace(/\b[A-Z][A-Z'’ -]{2,40}:/g, " ");
+  for (const p of places) if (p.trim().length > 2) t = t.split(p.trim()).join(" ");
+  return t;
+}
+
+/** The direction without the phrases that keep someone OUT ("No Noah in this scene", "with no sandals", "not a living thing", "no hand"). */
+export function withoutNegatedPhrases(text: string): string {
+  return text.replace(
+    /\b(?:no one|nobody|not (?:a|one|any)|not|none of|none|no|never|without(?: any)?|nothing|neither|nor|unseen|invisible)\b(?:[ \t]+(?!(?:in|on|at|is|are|was|were|be|and|but|or|with|as|to|from|of|for|by|anywhere|here|there|alone|else|yet|in sight|at all)\b)[\w'’-]+){0,3}/gi,
+    " "
+  );
+}
+
+/** Does this picture text name a person (a person word, an occupation, a pronoun, a cast or GROUP name, a capital name)? */
+export function namesAPerson(text: string, names: readonly string[] = [], places: readonly string[] = []): boolean {
+  const t = withoutNegatedPhrases(pictureWords(text, places));
+  if (PERSON_NOUN.test(t)) return true;
+  // An ALL-CAPS name (THE GUARDS, NOAH) or a Capitalised word inside a sentence (Oholiab).
+  for (const m of t.matchAll(/\b[A-Z][A-Z'’-]{1,}\b/g)) if (!CAPS_OK.has(m[0])) return true;
+  if (/[^.;:!?—–\s"“(][ \t]+[A-Z][a-z'’]{2,}\b/.test(t)) return true;
+  const low = ` ${t.toLowerCase()} `;
+  return names.some((n) => {
+    const x = n.trim().toLowerCase().replace(/^the\s+/, "");
+    return x.length > 2 && new RegExp(`(^|[^a-z])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(low);
+  });
+}
+
+/** The clauses of a direction that say what IS in the picture (for a motion prompt: no denial in it at all). */
+export function positiveClauses(text: string): string {
+  return text
+    .split(/[.;:!?—–]|,\s/)
+    .filter((c) => c.trim() && !/\b(?:no|not|nobody|never|none|without|nothing|nor|neither)\b|n't\b/i.test(c))
+    .join(". ");
+}
+
+/**
+ * Build 44: is this a picture with NOBODY in it? S1E05's re-render animated
+ * 16 people-free pictures (the flood, the door, the dove) with the character-
+ * performance prompt — they were not written with "no people" — and they
+ * came back with a crying woman, a girl, women in the water and a golden
+ * figure walking out of the door. A picture is empty only when it has a
+ * [[direction]] (never from spoken words), the renderer cast nobody into it,
+ * and what its direction says IS there names no one: no person word or
+ * occupation ("herders", "leaders", "the multitude"), no pronoun, no body
+ * part, no cast or GROUP name, no ALL-CAPS or capitalised name — only the
+ * phrase that keeps someone out ("with no sandals", "No Noah in this
+ * scene") is set aside. The sign-off and the end card are empty; a lamp-room
+ * picture never is.
+ */
+export function isEmptyPicture(
+  text: string,
+  o: {
+    frame?: boolean;
+    castPresent?: boolean;
+    names?: readonly string[];
+    places?: readonly string[];
+    endCard?: boolean;
+    signOff?: boolean;
+  } = {}
+): boolean {
+  if (o.frame) return false;
+  if (o.endCard || o.signOff) return true;
+  if (o.castPresent) return false;
+  const dir = directionsOf(text);
+  if (!dir.replace(/\b(?:Music|Motion):\s*[^.;\]]*/gi, "").trim()) return false;
+  return !namesAPerson(dir, o.names ?? [], o.places ?? []);
+}
+
+// What can move in a picture with nobody in it, and how it moves.
+const MOVERS: [RegExp, string][] = [
+  [
+    /\b(?:animals?|beasts?|creatures?|elephants?|camels?|lion(?:s|ess(?:es)?)?|tortoises?|snails?|giraffes?|horses?|donkeys?|sheep|lambs?|goats?|oxen|cows?|cattle|bears?|penguins?|deer|rabbits?|hares?|mice|foxes|wolves|dogs?|cats?|monkeys?|apes?|zebras?|hippos?|rhinos?|ducks?|geese|hens?|chickens?|peacocks?|owls?|frogs?|beetles?|ants?|butterfl(?:y|ies)|bees?|fish(?:es)?|whales?|dolphins?|snakes?|serpents?)\b/i,
+    "the animals moving calmly, just as described",
+  ],
+  [/\b(?:flood(?:waters?)?|waters?|waves?|sea|river|stream|spray|foam)\b/i, "the water rolling and rippling"],
+  [/\brain(?:drops?|ing)?\b|\bdownpour\b/i, "the rain falling"],
+  [/\b(?:door|gate)\b[^.]*?\b(?:swing\w*|clos(?:es|ing)|shut(?:s|ting)|open(?:s|ing))\b|\b(?:swing\w*|clos(?:es|ing)|shut(?:s|ting))\b[^.]*?\b(?:door|gate)\b/i, "the door swinging slowly"],
+  [/\b(?:fire|flames?|embers?|sparks?|torch(?:es)?)\b/i, "the flames flickering"],
+  [/\b(?:smoke|mist|fog|steam)\b/i, "the mist drifting"],
+  [/\b(?:clouds?|sky|storm)\b/i, "the clouds drifting"],
+  [/\b(?:wind|breeze|leaves|grass|branch(?:es)?|trees?|reeds?|olive)\b/i, "leaves and grass stirring in the breeze"],
+  [/\b(?:dove|raven|birds?|wings?)\b/i, "the bird's wings beating softly"],
+  [/\b(?:light (?:spreads?|breaks?|shimmers?|ripples?|glints?)|sunbeams?|rays? of light|rainbow|stars? (?:twinkle|shimmer))\b/i, "the light shimmering softly"],
+];
+
+/**
+ * The motion of an EMPTY picture, positive words only, or null when nothing
+ * in it moves (it then holds as an eased still). A `Motion: …` clause in the
+ * direction says it outright; otherwise the things the direction names that
+ * can move (the flood, the rain, the door, a flame, the dove). Never a word
+ * about people — naming what must not appear is what made the animator add it.
+ */
+export function emptyMotionOf(text: string): string | null {
+  const dir = directionsOf(text);
+  const said = /\bMotion:\s*([^.;\]]{3,200})/i.exec(dir)?.[1]?.trim();
+  const keep = positiveClauses(dir.replace(/\bMotion:\s*[^.;\]]*/i, " ").replace(/\bMusic:\s*[A-Za-z][A-Za-z' -]{1,38}?\s*(?:[.;]|$)/g, " "))
+    .replace(/^\s*(?:(?:SHOW|KEEP\s+\S+|AHEAD\s+\S+|RECALL\s+\S+)\s*\.\s*)?/i, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  const moves = said ? [said] : MOVERS.filter(([re]) => re.test(keep)).map(([, m]) => m);
+  if (!moves.length) return null;
+  return (
+    `${keep ? `${keep}. ` : ""}Gentle natural motion: ${moves.slice(0, 3).join(", ")}. ` +
+    "One camera move only: a slow, gentle push-in. Keep the exact same art style, lighting and framing; nothing new appears in the picture; no text."
+  );
+}
 // God is never staged as a figure in this series; a direction that names Him
 // is a picture an editor has to rule on (S1E03's figure of light was approved
 // for its own scene, not for a teaser), so neither the cold open nor the
@@ -355,6 +512,17 @@ export function stillOf(planDir: string, b: OpeningBeat): string | null {
   return /\.mp4$/i.test(b.file) && fs.existsSync(path.join(planDir, s)) ? s : null;
 }
 
+// Build 44: the thumbnail and the cold open never lead with a picture that
+// has black bars painted into it (S1E05's re-render: the thumbnail's hero
+// had 88 px bands). The check lives in letterbox.ts (ffmpeg); render.ts and
+// preroll.mjs install it here, so this file keeps node: imports only.
+let barred: (abs: string, at?: number) => boolean = () => false;
+export function setLetterboxCheck(fn: (abs: string, at?: number) => boolean): void {
+  barred = fn;
+}
+/** How many of the best-ranked heroes are looked at for bars (each look is an ffmpeg decode). */
+const HERO_BAR_CHECKS = 16;
+
 /** The owner's choice of hero (`preroll.mjs --hero N` writes hero.txt), if any. */
 export function heroPick(planDir: string): number | null {
   try {
@@ -398,6 +566,11 @@ export function heroRanking(planDir: string, plan: OpeningPlan, series: boolean)
   const pick = series ? heroPick(planDir) : null;
   const at = pick === null ? -1 : ranked.findIndex((x) => x.b.i === pick);
   if (at > 0) ranked.unshift(ranked.splice(at, 1)[0]);
+  // A letterboxed still goes to the back — the owner's pick included — so it
+  // is chosen only when nothing among the best-ranked is clean.
+  const looked = ranked.slice(0, HERO_BAR_CHECKS);
+  const bad = new Set(looked.filter((x) => barred(path.join(planDir, x.still))));
+  if (bad.size) return [...ranked.filter((x) => !bad.has(x)), ...ranked.filter((x) => bad.has(x))];
   return ranked;
 }
 
@@ -443,8 +616,34 @@ function strikingScore(b: OpeningBeat): number {
  * when the film has fewer than two moving story shots (a 2D still film).
  */
 export function pickColdOpenShots(planDir: string, plan: OpeningPlan, heroI: number | null): { i: number; file: string }[] | null {
-  let cands = coldOpenCandidates(planDir, plan, false);
-  if (cands.length < 2) cands = coldOpenCandidates(planDir, plan, true);
+  // A shot with painted bars (the still it moves from, or its clip) is
+  // refused and the pick made again without it (build 44).
+  const refused = new Set<number>();
+  const byI = new Map(plan.beats.map((b) => [b.i, b]));
+  for (let round = 0; round < 6; round++) {
+    const shots = pickColdOpenShotsOnce(planDir, plan, heroI, refused);
+    if (!shots) return null;
+    const bad = shots.filter((s) => shotBarred(planDir, s, byI.get(s.i)));
+    if (!bad.length) return shots;
+    for (const s of bad) refused.add(s.i);
+  }
+  return null;
+}
+
+/**
+ * Does this moving shot carry painted bars? Its still decides; its clip is
+ * judged by its middle frame (letterbox.ts), and never for a bloom shot — a
+ * scene that paints itself in out of the dark is not a letterbox.
+ */
+function shotBarred(planDir: string, s: { i: number; file: string }, b?: OpeningBeat): boolean {
+  const still = path.join(planDir, `beat${s.i}.png`);
+  if (fs.existsSync(still) && barred(still)) return true;
+  return b?.motion !== "bloom" && barred(path.join(planDir, s.file));
+}
+
+function pickColdOpenShotsOnce(planDir: string, plan: OpeningPlan, heroI: number | null, refused: Set<number>): { i: number; file: string }[] | null {
+  let cands = coldOpenCandidates(planDir, plan, false).filter((b) => !refused.has(b.i));
+  if (cands.length < 2) cands = coldOpenCandidates(planDir, plan, true).filter((b) => !refused.has(b.i));
   if (cands.length < 2) return null;
   const target = heroI ?? Math.round((plan.beats.length - 1) * 0.7);
   const hero = cands.reduce((a, b) => (Math.abs(b.i - target) < Math.abs(a.i - target) ? b : a));
@@ -495,6 +694,9 @@ export async function buildColdOpen(
 ): Promise<{ hook: string; hookDur: number; coldOpen: ColdOpen } | null> {
   const shots = o.shots ?? pickColdOpenShots(planDir, plan, o.heroI ?? null);
   if (!shots || shots.length < 2 || shots.length > 3) return null;
+  // The title is laid over the last shot: never over painted bars.
+  const heroShot = shots[shots.length - 1];
+  if (shotBarred(planDir, heroShot, plan.beats.find((b) => b.i === heroShot.i))) return null;
   const n = shots.length;
   const lens: number[] = [];
   for (const s of shots) {

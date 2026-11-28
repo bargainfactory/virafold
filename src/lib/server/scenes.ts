@@ -483,6 +483,11 @@ export async function storyPropsFor(
   }
 }
 
+/** The scene plan's reply cap for a film of `n` beats: 45 tokens a scene + 400, 1800–8000. */
+export function sceneCapFor(n: number): number {
+  return Math.min(8000, Math.max(1800, Math.round(n * 45 + 400)));
+}
+
 export async function planScenes(
   beats: { text: string; dur: number }[],
   title: string
@@ -505,7 +510,9 @@ export async function planScenes(
       .map((b, i) => `${i + 1}. ${b.text}`)
       .join("\n")}`,
     PLAN_SCHEMA as unknown as Record<string, unknown>,
-    { tier: "standard", maxTokens: 1800, context: "scene-plan" }
+    // About 45 tokens a scene: a flat 1800 cut S1E05's 118-scene plan short
+    // (o=1800), and every subject fell back to a slice of raw text (build 44).
+    { tier: "standard", maxTokens: sceneCapFor(beats.length), context: "scene-plan" }
   );
   if (!res) return fallback;
 
