@@ -10,6 +10,7 @@ import {
   DEFAULT_VOICE,
 } from "@/lib/data";
 import { DEFAULT_PRICING, PRICING_VERSION, type PricingConfig } from "./pricing";
+import { clampLimit, claimNextSideJobId, copyPoster, requeueStuckSideJobRows } from "./side-jobs-core";
 
 /**
  * Durable backend store, backed by SQLite via Node's built-in `node:sqlite`
@@ -428,6 +429,38 @@ export function getDb(): DatabaseSync {
       requested_at TEXT NOT NULL,
       updated_at   TEXT NOT NULL,
       note         TEXT
+    )`,
+    // Build 45 side jobs: small finishing jobs a customer starts on a finished
+    // video (shorts, melody remix, quality report, dub prep, sharpen hand-off).
+    // One runs at a time and only while no render is running (side-jobs.ts).
+    `CREATE TABLE IF NOT EXISTS side_jobs (
+      id          TEXT PRIMARY KEY,
+      user_email  TEXT NOT NULL,
+      kind        TEXT NOT NULL,
+      clip_id     TEXT,
+      status      TEXT NOT NULL DEFAULT 'queued',
+      progress    TEXT,
+      input       TEXT,
+      result      TEXT,
+      error       TEXT,
+      created_at  TEXT NOT NULL,
+      updated_at  TEXT NOT NULL,
+      attempts    INTEGER NOT NULL DEFAULT 0
+    )`,
+    "CREATE INDEX IF NOT EXISTS side_jobs_user ON side_jobs (user_email, kind, created_at)",
+    // How many times the server has started a job (side-jobs-core.ts): a job
+    // that kills the process is not requeued for ever. For a database whose
+    // side_jobs table was made before the column existed.
+    "ALTER TABLE side_jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0",
+    // Build 45 sharpen: one helper token per user, for the program a customer
+    // runs on their own computer (finish/sharpen-core.ts). The secret is kept
+    // only as its SHA-256; token_id is the public handle the row is found by.
+    `CREATE TABLE IF NOT EXISTS sharpen_tokens (
+      user_email   TEXT PRIMARY KEY,
+      token_id     TEXT NOT NULL UNIQUE,
+      token_hash   TEXT NOT NULL,
+      created_at   TEXT NOT NULL,
+      last_used_at TEXT
     )`,
     // When a GPU master last FINISHED for a film, by this server's clock. The
     // laptop agent writes status/updated_at with ITS clock, and a later failed
@@ -4264,6 +4297,120 @@ export function getMasterJob(email: string, clipId: string): MasterJob | null {
     )
     .get(clipId, email.toLowerCase()) as MasterJob | undefined;
   return r ?? null;
+}
+
+export type SideJobStatus = "queued" | "running" | "done" | "failed";
+export interface SideJob {
+  id: string;
+  kind: string;
+  clipId: string | null;
+  status: SideJobStatus;
+  /** Free-form progress the UI may show, e.g. {"done":2,"total":3,"note":"cutting"}. */
+  progress: Record<string, unknown> | null;
+  input: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** Times the server has started this job (0 for a sharpen job, which a helper runs). */
+  attempts: number;
+}
+type SideJobRow = Omit<SideJob, "progress" | "input" | "result"> & { userEmail: string; progress: string | null; input: string | null; result: string | null };
+const SIDE_JOB_COLS =
+  "id, user_email AS userEmail, kind, clip_id AS clipId, status, progress, input, result, error, created_at AS createdAt, updated_at AS updatedAt, attempts";
+function sideJobOf(r: SideJobRow): SideJob & { userEmail: string } {
+  const j = (t: string | null) => { try { return t ? JSON.parse(t) : null; } catch { return null; } };
+  return { ...r, progress: j(r.progress), input: j(r.input) ?? {}, result: j(r.result) };
+}
+export function insertSideJob(email: string, kind: string, clipId: string | null, input: Record<string, unknown>): SideJob {
+  const id = `sj-${crypto.randomUUID()}`;
+  const now = new Date().toISOString();
+  getDb()
+    .prepare("INSERT INTO side_jobs (id, user_email, kind, clip_id, status, input, created_at, updated_at) VALUES (?, ?, ?, ?, 'queued', ?, ?, ?)")
+    .run(id, email.toLowerCase(), kind, clipId, JSON.stringify(input), now, now);
+  return getSideJob(email, id)!;
+}
+export function getSideJob(email: string, id: string): SideJob | null {
+  const r = getDb().prepare(`SELECT ${SIDE_JOB_COLS} FROM side_jobs WHERE id = ? AND user_email = ?`).get(id, email.toLowerCase()) as SideJobRow | undefined;
+  return r ? sideJobOf(r) : null;
+}
+export function listSideJobs(email: string, filter: { kind?: string; clipId?: string } = {}, limit = 30): SideJob[] {
+  const where = ["user_email = ?"]; const args: (string | number)[] = [email.toLowerCase()];
+  if (filter.kind) { where.push("kind = ?"); args.push(filter.kind); }
+  if (filter.clipId) { where.push("clip_id = ?"); args.push(filter.clipId); }
+  args.push(clampLimit(limit)); // a whole number: SQLite refuses LIMIT 2.5
+  return (getDb().prepare(`SELECT ${SIDE_JOB_COLS} FROM side_jobs WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT ?`).all(...args) as unknown as SideJobRow[]).map(sideJobOf);
+}
+/** How many of a user's jobs of one kind are waiting or running (for per-user caps). */
+export function countOpenSideJobs(email: string, kind: string): number {
+  return (getDb().prepare("SELECT COUNT(*) n FROM side_jobs WHERE user_email = ? AND kind = ? AND status IN ('queued','running')").get(email.toLowerCase(), kind) as { n: number }).n;
+}
+/** Oldest queued job among the given kinds, marked running and counted as one more attempt. Null when none. */
+export function claimNextSideJob(kinds: string[]): (SideJob & { userEmail: string }) | null {
+  const db = getDb();
+  const id = claimNextSideJobId(db, kinds, new Date().toISOString());
+  if (!id) return null;
+  const r = db.prepare(`SELECT ${SIDE_JOB_COLS} FROM side_jobs WHERE id = ?`).get(id) as SideJobRow | undefined;
+  return r ? sideJobOf(r) : null;
+}
+export function updateSideJob(id: string, patch: { status?: SideJobStatus; progress?: Record<string, unknown> | null; result?: Record<string, unknown> | null; error?: string | null }): void {
+  const sets: string[] = ["updated_at = ?"]; const args: (string | null)[] = [new Date().toISOString()];
+  if (patch.status) { sets.push("status = ?"); args.push(patch.status); }
+  if ("progress" in patch) { sets.push("progress = ?"); args.push(patch.progress ? JSON.stringify(patch.progress) : null); }
+  if ("result" in patch) { sets.push("result = ?"); args.push(patch.result ? JSON.stringify(patch.result) : null); }
+  if ("error" in patch) { sets.push("error = ?"); args.push(patch.error ?? null); }
+  args.push(id);
+  getDb().prepare(`UPDATE side_jobs SET ${sets.join(", ")} WHERE id = ?`).run(...args);
+}
+/**
+ * After a restart nothing is running: put interrupted jobs back in the queue.
+ * A job the server has already started twice is failed instead, with words
+ * for the customer — it may be what brought the server down.
+ */
+export function requeueStuckSideJobs(olderThanMs = 0): number {
+  const r = requeueStuckSideJobRows(getDb(), Date.now(), olderThanMs);
+  if (r.failed) console.error(`[side-job] ${r.failed} job(s) failed at boot after repeated interrupted attempts`);
+  return r.requeued;
+}
+/**
+ * A video a finishing job has ALREADY made (a Short cut from a film): the row
+ * is born 'ready' with its file, so the render worker never sees it. Kind
+ * 'caption' is the library's "finished video with no edit plan" — it is listed
+ * with the films and can be previewed, downloaded, scheduled and given a
+ * thumbnail like any other. No orient = vertical.
+ */
+export function insertFinishedClip(
+  email: string,
+  v: { id: string; title: string; startSec: number; endSec: number; reason: string; style: string; lang: string; outputPath: string; thumbPath: string | null }
+): void {
+  getDb()
+    .prepare(
+      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, lang, output_path, thumb_path)
+       VALUES (?, ?, '', ?, ?, ?, 0, ?, NULL, 'ready', ?, 'bottom', ?, 'caption', ?, ?, ?)`
+    )
+    .run(v.id, email.toLowerCase(), v.title, v.startSec, v.endSec, v.reason, v.style, new Date().toISOString(), v.lang, v.outputPath, v.thumbPath);
+}
+/**
+ * A finished video that is another finished video with something added (a
+ * melody laid under one moment): born 'ready' like insertFinishedClip, and it
+ * keeps the original's shape (orient), language and caption look, and takes
+ * its OWN copy of the original's poster (<id>-thumb.jpg) — the original's
+ * poster file is deleted with the original.
+ * It has no edit plan and no script of its own, so it is kind 'caption' too.
+ */
+export function insertFinishedCopy(
+  email: string,
+  src: Pick<Clip, "startSec" | "endSec" | "style" | "position" | "lang" | "orient" | "thumbPath">,
+  v: { id: string; title: string; reason: string; outputPath: string }
+): void {
+  // Its own poster file: the original's is deleted with the original (maintenance.ts).
+  const poster = copyPoster(process.cwd(), src.thumbPath, v.id);
+  getDb()
+    .prepare(
+      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, lang, orient, output_path, thumb_path)
+       VALUES (?, ?, '', ?, ?, ?, 0, ?, NULL, 'ready', ?, ?, ?, 'caption', ?, ?, ?, ?)`
+    )
+    .run(v.id, email.toLowerCase(), v.title, src.startSec, src.endSec, v.reason, src.style, src.position, new Date().toISOString(), src.lang, src.orient, v.outputPath, poster);
 }
 
 export function insertPersona(

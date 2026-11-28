@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/server/auth";
-import { bestPlanFor, getClip, getFlags, insertScriptVideo, listAllClips } from "@/lib/server/db";
+import { bestPlanFor, getClip, getFlags, getSideJob, insertScriptVideo, listAllClips, listSideJobs } from "@/lib/server/db";
 import { kickRenderWorker } from "@/lib/server/render";
-import { llmComplete } from "@/lib/server/generate";
+import { DUB_DRAFT_KIND, scriptFingerprint, translateForDub } from "@/lib/server/finish/dub";
+import { DUB_LANGS as LANGS, SCRIPT_CAPS, validateReviewedScript } from "@/lib/dub-script";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,14 @@ export const dynamic = "force-dynamic";
  * pictures and any animation are made again (nothing is reused from the
  * original), so it costs and takes about as much as the original did. Paid
  * plans only, one dub per language at a time.
+ *
+ * Two ways in (build 45):
+ *   {language}                    — translate here, in the request, and render
+ *                                   straight away (the library card's button).
+ *   {language, script, draftId?}  — render a translation the customer has read
+ *                                   and corrected in the Dub tool. The script is
+ *                                   checked against the server's own draft
+ *                                   (dub/draft): only spoken words may differ.
  */
 
 declare global {
@@ -22,96 +31,6 @@ declare global {
   // translation runs for a minute or more inside the request, and a second
   // click in that window used to start a second full, paid render.
   var __virafoldDubs: Set<string> | undefined;
-}
-
-const LANGS: Record<string, string> = {
-  es: "Spanish",
-  pt: "Portuguese",
-  fr: "French",
-  de: "German",
-  it: "Italian",
-  hi: "Hindi",
-  id: "Indonesian",
-  ja: "Japanese",
-  ko: "Korean",
-  tr: "Turkish",
-  nl: "Dutch",
-  pl: "Polish",
-  ru: "Russian",
-  th: "Thai",
-  vi: "Vietnamese",
-  zh: "Simplified Chinese",
-  "zh-TW": "Traditional Chinese",
-  ar: "Arabic",
-};
-
-const DUB_SCHEMA = {
-  type: "object",
-  properties: { lines: { type: "array", items: { type: "string" } } },
-  required: ["lines"],
-  additionalProperties: false,
-};
-
-/**
- * Line-by-line screenplay translation. Only the spoken half of each line is
- * translated: speaker labels and voice tags (`NAOMI:`, `VOICE(atlas):`) stay
- * verbatim so casting and voice assignment survive, and `#` production notes
- * stay in English because they are never spoken — they feed the art prompts.
- * Chunked so feature-length scripts never hit a token ceiling.
- */
-const SPEAKER_RE = /^([A-Z][A-Z0-9 _'’-]{0,40}(?:\([a-z0-9_-]{1,24}\))?:\s*)(.*)$/;
-
-async function translateScript(script: string, language: string): Promise<string | null> {
-  type Seg = { keep: string } | { prefix: string; text: string; dirs: string };
-  const segs: Seg[] = script.split(/\r?\n/).map((line) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) return { keep: line };
-    // [[stage directions]] stay in English — they feed the art prompts and
-    // are never spoken, so they must not be translated.
-    const dirs = (trimmed.match(/\[\[[^\]]*\]\]/g) ?? []).join(" ");
-    const spoken = trimmed.replace(/\[\[[^\]]*\]\]/g, " ").replace(/\s{2,}/g, " ").trim();
-    if (!spoken) return { keep: line };
-    const m = spoken.match(SPEAKER_RE);
-    if (m && m[2]) return { prefix: m[1], text: m[2], dirs };
-    return { prefix: "", text: spoken, dirs };
-  });
-  const jobs = segs
-    .map((s, i) => ({ s, i }))
-    .filter((x): x is { s: { prefix: string; text: string; dirs: string }; i: number } => "text" in x.s);
-
-  const CHUNK = 25;
-  const out = new Map<number, string>();
-  for (let at = 0; at < jobs.length; at += CHUNK) {
-    const batch = jobs.slice(at, at + CHUNK);
-    // One bad answer (a dropped line, broken JSON, a provider hiccup) used to
-    // throw away every chunk already translated. Each chunk gets three tries.
-    let lines: unknown[] | null = null;
-    for (let attempt = 1; attempt <= 3 && !lines; attempt++) {
-      const res = await llmComplete(
-        `Translate each line of spoken video dialogue into natural, conversational ${language} — written for the EAR, not the page. Keep every personal name, place name, number, and Bible reference. Never merge, split, add, or drop lines. Return JSON {"lines": [...]} with exactly ${batch.length} strings in the same order.`,
-        JSON.stringify(batch.map((b) => b.s.text)),
-        DUB_SCHEMA as unknown as Record<string, unknown>,
-        { tier: "standard", maxTokens: 4000, task: "llm.translate", purpose: "dub" }
-      ).catch(() => null);
-      if (!res) continue;
-      try {
-        const got = (JSON.parse(res.text) as { lines?: unknown }).lines;
-        if (Array.isArray(got) && got.length === batch.length) lines = got;
-      } catch {
-        /* not JSON — try again */
-      }
-    }
-    if (!lines) return null;
-    const got = lines;
-    batch.forEach((b, j) => out.set(b.i, String(got[j] ?? "").trim()));
-  }
-
-  const rebuilt = segs
-    .map((s, i) =>
-      "keep" in s ? s.keep : `${s.prefix}${out.get(i) || s.text}${s.dirs ? ` ${s.dirs}` : ""}`
-    )
-    .join("\n");
-  return rebuilt.trim().length >= 40 ? rebuilt : null;
 }
 
 export async function POST(
@@ -137,16 +56,59 @@ export async function POST(
 
   let lang = "";
   let again = false;
+  let reviewed: string | null = null;
+  let draftId = "";
   try {
     const body = (await req.json()) as Record<string, unknown>;
     lang = String(body?.language ?? "");
     again = body?.again === true;
+    if (typeof body?.script === "string") reviewed = body.script;
+    draftId = typeof body?.draftId === "string" ? body.draftId : "";
   } catch {
     /* fall through to validation */
   }
   if (!LANGS[lang]) return NextResponse.json({ error: "Unsupported language" }, { status: 400 });
   if (lang === clip.lang) {
     return NextResponse.json({ error: "The video is already in that language" }, { status: 400 });
+  }
+
+  // A reviewed script is only ever accepted against the draft this server
+  // made for this film and language — and only while the film's own script is
+  // still the one that draft was translated from.
+  let checked: string | null = null;
+  if (reviewed !== null) {
+    const draft = draftId
+      ? getSideJob(user.email, draftId)
+      : listSideJobs(user.email, { kind: DUB_DRAFT_KIND, clipId: id }, 50).find(
+          (j) => j.status === "done" && j.result?.language === lang
+        ) ?? null;
+    const draftScript = draft?.result?.script;
+    if (
+      !draft ||
+      draft.kind !== DUB_DRAFT_KIND ||
+      draft.clipId !== id ||
+      draft.status !== "done" ||
+      draft.result?.language !== lang ||
+      typeof draftScript !== "string"
+    ) {
+      return NextResponse.json(
+        { error: "There is no finished translation of this film in that language to render. Press Translate first.", code: "no_draft" },
+        { status: 409 }
+      );
+    }
+    if (draft.result?.sourceHash !== scriptFingerprint(clip.script)) {
+      return NextResponse.json(
+        { error: "This film's script has changed since it was translated. Press Translate again so the dub matches the film.", code: "stale_draft" },
+        { status: 409 }
+      );
+    }
+    // A corrected script may not grow past what the normal script route would
+    // take for a script of this kind (api/script-video).
+    const { parseScreenplay } = await import("@/lib/server/dialogue");
+    const routeCap = parseScreenplay(clip.script) ? SCRIPT_CAPS.screenplay : SCRIPT_CAPS.plain;
+    const v = validateReviewedScript(draftScript, reviewed, { routeCap });
+    if (!v.ok) return NextResponse.json({ error: v.error, code: "invalid_script" }, { status: 400 });
+    checked = v.script;
   }
 
   // A dub is a whole paid render. Never start a second one for the same
@@ -189,7 +151,9 @@ export async function POST(
   inFlight.add(flightKey);
   let translated: string | null;
   try {
-    translated = await translateScript(clip.script, LANGS[lang]);
+    // The insert below is synchronous, so for a reviewed script the "already
+    // being made" check above is what stops a double click.
+    translated = checked ?? (await translateForDub(clip.script, LANGS[lang]));
   } finally {
     inFlight.delete(flightKey);
   }

@@ -437,6 +437,9 @@ export function titleGraph(o: {
   textfile: string;
   size: number;
   y: string;
+  /** Lettering and outline colours (ffmpeg colour syntax); the channel red on white when omitted. */
+  color?: string;
+  outline?: string;
 }): string {
   const D = (Math.max(1, o.frames) / 30).toFixed(3);
   const TS = ((o.fromFrame ?? 0) / 30).toFixed(3);
@@ -444,8 +447,8 @@ export function titleGraph(o: {
   const border = Math.max(4, Math.round(o.size * 0.07)); // 9 px at the thumbnail's 128
   const off = Math.max(3, Math.round(o.size * 0.05));
   const blur = Math.max(2, Math.round(o.size * 0.045));
-  const dt = (color: string, dx: number) =>
-    `drawtext=fontfile=${o.font}:textfile=${o.textfile}:fontsize=${o.size}:fontcolor=${color}:borderw=${border}:bordercolor=white` +
+  const dt = (color: string, dx: number, outline = "white") =>
+    `drawtext=fontfile=${o.font}:textfile=${o.textfile}:fontsize=${o.size}:fontcolor=${color}:borderw=${border}:bordercolor=${outline}` +
     `:x=(w-text_w)/2+${dx}:y=${o.y}+${dx}${alpha}`;
   const k = o.outLabel;
   return (
@@ -453,7 +456,7 @@ export function titleGraph(o: {
     `color=c=black:s=${o.W}x${o.H}:r=30:d=${D},${dt("white", off)},boxblur=${blur}:2,format=gray[${k}mask];` +
     `[${k}ink][${k}mask]alphamerge,colorchannelmixer=aa=0.55[${k}sh];` +
     `[${o.inLabel}][${k}sh]overlay=format=auto[${k}pre];` +
-    `[${k}pre]${dt(CHANNEL_RED, 0)}[${o.outLabel}]`
+    `[${k}pre]${dt(o.color ?? CHANNEL_RED, 0, o.outline ?? "white")}[${o.outLabel}]`
   );
 }
 
@@ -828,13 +831,29 @@ const THUMB_BAND = 96;
  * blurred, darkened copy of itself so the words sit above every head; ONE line
  * of Anton across the top, red with a white outline and a soft shadow; the
  * bottom-right corner left clear for YouTube's duration stamp.
+ *
+ * Build 45 (thumbnail maker): `color`/`outline` change the lettering, and
+ * `band: "bottom"` mirrors the layout — the picture moves UP 96 px and the
+ * line sits across the blurred band at the foot (the caller keeps the line
+ * narrow enough to stay clear of the duration stamp). Omitted, the output is
+ * exactly the channel thumbnail above.
  */
-export function channelThumbArgs(o: { still: string; out: string; font: string; textfile: string; size: number }): string[] {
+export function channelThumbArgs(o: {
+  still: string;
+  out: string;
+  font: string;
+  textfile: string;
+  size: number;
+  color?: string;
+  outline?: string;
+  band?: "top" | "bottom";
+}): string[] {
+  const bottom = o.band === "bottom";
   const graph =
     `[0:v]scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720,eq=saturation=1.12:contrast=1.04,setsar=1,split[tp][tq];` +
     `[tq]boxblur=20:2,eq=brightness=-0.24:saturation=0.9[tb];` +
-    `[tb][tp]overlay=0:${THUMB_BAND}[tpic];` +
-    titleGraph({ inLabel: "tpic", outLabel: "v", W: 1280, H: 720, frames: 1, still: true, font: o.font, textfile: o.textfile, size: o.size, y: "10" });
+    `[tb][tp]overlay=0:${bottom ? -THUMB_BAND : THUMB_BAND}[tpic];` +
+    titleGraph({ inLabel: "tpic", outLabel: "v", W: 1280, H: 720, frames: 1, still: true, font: o.font, textfile: o.textfile, size: o.size, y: bottom ? "h-text_h-10" : "10", color: o.color, outline: o.outline });
   return ["-y", "-i", o.still, "-filter_complex", graph, "-map", "[v]", "-frames:v", "1", "-q:v", "2", o.out];
 }
 

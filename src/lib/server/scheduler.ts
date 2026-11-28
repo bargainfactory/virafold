@@ -25,6 +25,7 @@ import {
   createScheduledPost,
   expireTrials,
   getAsset,
+  getDb,
   getClip,
   getSavedPost,
   getPlatformAccount,
@@ -42,6 +43,7 @@ import {
   releasePublishingPost,
   requeueStuckRenders,
   requeueStuckRestorations,
+  requeueStuckSideJobs,
   setLastBriefAt,
   setPostVerified,
   settlePublishingPost,
@@ -54,6 +56,9 @@ import { filmIsBeingEdited } from "./film-edit";
 import { kickRenderWorker } from "./render";
 import { kickSiteAuditWorker } from "./site-audit";
 import { kickRestoreWorker } from "./restore";
+import { kickSideJobWorker } from "./side-jobs";
+import { sweepStaleParts } from "./finish/sharpen-core";
+import "./finish";
 import { sendEmail, emailConfigured } from "./email";
 import { resolveField } from "./integrations";
 
@@ -609,6 +614,7 @@ export function startScheduler(): void {
   try {
     requeueStuckRenders();
     requeueStuckRestorations();
+    requeueStuckSideJobs();
   } catch {
     /* table may not exist yet on very first boot */
   }
@@ -660,6 +666,17 @@ export function startScheduler(): void {
         kickRestoreWorker();
       } catch {
         /* restore worker is best-effort */
+      }
+      void kickSideJobWorker().catch(() => {});
+    }
+    // Half-uploaded sharpened files nobody is coming back for (a day old,
+    // their job not running). Hourly, and on this path so they go even when
+    // no helper ever asks for work again.
+    if (tick % 60 === 2) {
+      try {
+        sweepStaleParts(getDb(), path.join(process.cwd(), "data", "sharpen-tmp"), Date.now());
+      } catch {
+        /* the sweep is best-effort */
       }
     }
     if (tick % METRICS_EVERY_TICKS === 0) {

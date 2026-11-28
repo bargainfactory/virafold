@@ -2311,7 +2311,7 @@ export default function ClipsTab({
                       {Boolean(clip.hasPlan) && masterButton(clip)}
                       {Boolean(clip.hasPlan) && framesButton(clip)}
                       {ytControls(clip)}
-                      {dubControls(clip)}
+                      {clip.kind === "script" && dubControls(clip)}
                       {Boolean(clip.hasPlan) && (
                         <button
                           onClick={() => setEditorFor(clip.id)}
