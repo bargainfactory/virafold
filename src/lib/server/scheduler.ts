@@ -217,6 +217,10 @@ async function deliverClipPost(post: DuePost, now: number): Promise<{ externalId
     return null;
   }
   const externalId = result.externalId;
+  // What did not come through with the video. The video is published either
+  // way; these are said in the "published" notification and kept in the log,
+  // because a thumbnail lost in silence went unnoticed for a week.
+  const missed: string[] = [];
   // Default thumbnail: the film's own, set right after a successful
   // YouTube upload (a Lab pick / A-B test overrides it).
   if (externalId && post.platform === "YouTube" && clip.thumbPath) {
@@ -224,9 +228,11 @@ async function deliverClipPost(post: DuePost, now: number): Promise<{ externalId
       const fsx = await import("node:fs");
       const { setYouTubeThumbnail } = await import("./connect");
       const img = fsx.readFileSync(path.join(process.cwd(), clip.thumbPath));
-      await setYouTubeThumbnail(post.userEmail, externalId, img);
-    } catch {
-      /* best-effort — unverified channels can't set thumbnails */
+      const r = await setYouTubeThumbnail(post.userEmail, externalId, img);
+      if (!r.ok) missed.push(`the thumbnail was not set (${r.detail}) — upload it in YouTube Studio`);
+    } catch (e) {
+      missed.push("the thumbnail was not set (its file could not be read) — upload it in YouTube Studio");
+      console.error(`[schedule] thumbnail for ${post.id}:`, e);
     }
   }
   // Closed captions: films persist a captions.srt sidecar next to
@@ -239,13 +245,16 @@ async function deliverClipPost(post: DuePost, now: number): Promise<{ externalId
       const srtPath = path.join(planDirFor(clip.id), "captions.srt");
       if (fsx.existsSync(srtPath)) {
         const { uploadYouTubeCaption } = await import("./connect");
-        await uploadYouTubeCaption(post.userEmail, externalId, fsx.readFileSync(srtPath), clip.lang || "en");
+        const r = await uploadYouTubeCaption(post.userEmail, externalId, fsx.readFileSync(srtPath), clip.lang || "en");
+        if (!r.ok) missed.push(`the caption track was not attached (${r.detail}) — the burned-in captions are in the video`);
       }
-    } catch {
-      /* captions are best-effort — the burned-in ones always exist */
+    } catch (e) {
+      console.error(`[schedule] captions for ${post.id}:`, e);
     }
   }
-  return { externalId, note: ` ${result.detail}.` };
+  if (missed.length) console.error(`[schedule] ${post.id} published to ${post.platform} ${externalId ?? ""} but: ${missed.join("; ")}`);
+  const extra = missed.length ? ` But ${missed.join("; and ")}.` : "";
+  return { externalId, note: ` ${result.detail}.${extra}` };
 }
 
 async function publishDuePostsOnce(): Promise<number> {
@@ -313,7 +322,8 @@ async function publishDuePostsOnce(): Promise<number> {
       message: `"${post.assetName}" went out to ${post.platform} as scheduled.${deliveryNote}`,
       time: "Just now",
       read: false,
-      type: "success",
+      // Published, but something that should have come with it did not.
+      type: deliveryNote.includes(" But ") ? "warning" : "success",
     });
     published++;
 
@@ -733,11 +743,12 @@ export function startScheduler(): void {
               // Decay favors A, so B must only match A to count as the winner.
               const winner = rateB >= rateA ? "b" : "a";
               const img = winner === "b" ? t.imageB : t.imageA;
-              await setYouTubeThumbnail(
+              const set = await setYouTubeThumbnail(
                 t.userEmail,
                 t.videoId,
                 fsx.readFileSync(pathx.join(process.cwd(), img))
               );
+              if (!set.ok) console.error(`[thumb-ab] ${t.postId}: winner ${winner} not set: ${set.detail}`);
               updateThumbTest(t.postId, { phase: "done", winner });
               notif(t.userEmail, {
                 id: `n-${crypto.randomUUID()}`,

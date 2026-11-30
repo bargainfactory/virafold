@@ -551,8 +551,12 @@ export async function setYouTubeThumbnail(
   const auth = await youtubeToken(email);
   if (!auth.ok) return { ok: false, detail: auth.problem };
   try {
+    // uploadType=media on the documented upload host. Without it every
+    // scheduled publish silently lost its thumbnail (found 2026-11-30: S1E02
+    // and the four 29 Nov releases all showed a YouTube-picked frame; the
+    // same request with uploadType=media was accepted at once).
     const res = await fetch(
-      `https://uploads.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+      `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,
       {
         method: "POST",
         headers: { Authorization: `Bearer ${auth.token}`, "Content-Type": imageType(image) },
