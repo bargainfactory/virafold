@@ -5,6 +5,7 @@ import { CheckCircle2, Copy, Download, KeyRound, Loader2, Play, Sparkles, XCircl
 import { useApp } from "@/lib/context";
 import { useTranslation } from "@/lib/i18n";
 import NeedsBox from "./needs-box";
+import UpscaleChoice from "./upscale-choice";
 import { useReadyClips, useSideJobs, type SideJobView } from "./use-ready-clips";
 
 interface TokenInfo {
@@ -192,6 +193,7 @@ export default function SharpenTool() {
 
   return (
     <div className="space-y-4">
+      <UpscaleChoice />
       <div>
         <h3 className="text-base font-semibold text-white">{t("finish.sharpen.heading")}</h3>
         <p className="text-sm text-cyber-muted">{t("finish.sharpen.intro")}</p>

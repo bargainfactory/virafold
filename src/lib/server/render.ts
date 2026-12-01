@@ -4432,6 +4432,16 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           }
         : {}),
     });
+    // Build 47: what happens after the film is finished — the film's own
+    // upscaling choice, else the account's (default: keep 720p). "My
+    // computer's graphics card" queues a sharpen job for the helper here.
+    // Best-effort: never fails a finished render.
+    try {
+      const { upscaleAfterFinish } = await import("./finish/upscale");
+      console.log(`[finish] ${clip.id} ${await upscaleAfterFinish(clip.userEmail, clip.id)}`);
+    } catch (e) {
+      console.error("[finish] upscale step skipped:", String(e instanceof Error ? e.message : e).slice(0, 160));
+    }
     insertNotification(clip.userEmail, {
       id: `n-${crypto.randomUUID()}`,
       title: "Script Video Ready",

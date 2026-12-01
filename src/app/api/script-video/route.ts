@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseUpscaleChoice } from "@/lib/server/finish/upscale-core";
 import { getSessionUser } from "@/lib/server/auth";
 import { bestPlanFor, getFlags, insertScriptVideo } from "@/lib/server/db";
 import { CAPTION_POSITIONS, CAPTION_STYLES, kickRenderWorker } from "@/lib/server/render";
@@ -86,6 +87,8 @@ export async function POST(req: NextRequest) {
     vstyle,
     // Build 47: {"clipGate": false} turns the clip gate off for this film.
     ...(b?.clipGate === false ? { clipGate: false } : {}),
+    // Build 47: this film's own upscaling choice (else the account's).
+    ...(parseUpscaleChoice(b?.upscale) ? { upscale: parseUpscaleChoice(b?.upscale) } : {}),
   });
   kickRenderWorker();
   return NextResponse.json({ clip }, { status: 201 });
