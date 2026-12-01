@@ -13,7 +13,8 @@
     "test:http": "node --test scripts/http-post.test.mjs",
     "test:finish-st": "node --test scripts/finish-shorts-thumb.test.mjs",
     "test:finish-sd": "node --test scripts/sharpen.test.mjs scripts/dub-script.test.mjs",
-    "test:finish-qm": "node --test scripts/finish-quality.test.mjs scripts/finish-melody.test.mjs"
+    "test:finish-qm": "node --test scripts/finish-quality.test.mjs scripts/finish-melody.test.mjs",
+    "test:gate": "node --test scripts/clip-gate.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

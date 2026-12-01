@@ -112,6 +112,10 @@ export async function animateStill(opts: {
   /** false = do not count these seconds against the plan's monthly AI-motion
    *  allowance (products paid per item, e.g. photo-to-video credits). */
   meter?: boolean;
+  /** Build 47: "720p" for every non-lip film beat (clip-gate-core
+   *  ANIM_RESOLUTION). Unset = the provider's default size (about 736x400),
+   *  as before. A clip that comes back under 1280x720 is asked for once more. */
+  resolution?: "720p";
 }): Promise<{ file: string; billedSeconds: number } | null> {
   const key = resolveField("llm", "xaiApiKey");
   if (!key) return null;
@@ -143,6 +147,9 @@ export async function animateStill(opts: {
       .update(model)
       .update(String(dur));
     for (const r of refs) h.update(r);
+    // A 720p clip is a different clip: a small one made before is never
+    // served for it. (Unset leaves every existing cache key as it was.)
+    if (opts.resolution) h.update(`res:${opts.resolution}`);
     return path.join(CACHE_DIR, `${h.digest("hex").slice(0, 16)}.mp4`);
   };
   const cachedClip = (p: string) => (fs.existsSync(p) && fs.statSync(p).size > 10_000 ? { file: p, billedSeconds: 0 } : null);
@@ -166,7 +173,8 @@ export async function animateStill(opts: {
     }
     const headers = { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
 
-    try {
+    /** One paid generation, downloaded: the mp4 bytes, "blocked", or null. */
+    const generate = async (): Promise<Buffer | "blocked" | null> => {
       const start = await fetch("https://api.x.ai/v1/videos/generations", {
         method: "POST",
         headers,
@@ -178,6 +186,7 @@ export async function animateStill(opts: {
             ? { reference_images: refTokens.map((t) => ({ url: `${publicOriginStatic()}/api/frames/${t}` })) }
             : {}),
           duration: dur,
+          ...(opts.resolution ? { resolution: opts.resolution } : {}),
         }),
         signal: AbortSignal.timeout(30_000),
       });
@@ -228,16 +237,54 @@ export async function animateStill(opts: {
       if (!dl.ok) return null;
       const buf = Buffer.from(await dl.arrayBuffer());
       if (buf.length < 10_000) return null;
-      fs.writeFileSync(cachedPath, buf);
-
       // Usage telemetry → monthly allowance accounting. Billed = requested
-      // duration (per-second pricing), recorded only on success.
+      // duration (per-second pricing), recorded on every paid success — a
+      // resolution re-request below is a second paid generation.
       insertEvent(
         opts.meter === false ? "anim_seconds_paid" : "anim_seconds",
         opts.email.toLowerCase(),
-        JSON.stringify({ s: dur, m: model })
+        JSON.stringify({ s: dur, m: model, ...(opts.resolution ? { r: opts.resolution } : {}) })
       );
-      return { file: cachedPath, billedSeconds: dur };
+      return buf;
+    };
+
+    try {
+      let blocked = false;
+      let paid = 0;
+      const gen = async (): Promise<Buffer | null> => {
+        // A thrown second request must not lose the first, paid clip.
+        const b = await generate().catch(() => null);
+        if (b === "blocked") blocked = true;
+        if (!b || b === "blocked") return null;
+        paid++;
+        return b;
+      };
+      let buf: Buffer | null;
+      if (opts.resolution) {
+        // Build 47: a clip asked for at 720p that comes back smaller is asked
+        // for ONCE more; whatever comes back then is kept, with a warning.
+        const { requestAtResolution, probeClip } = await import("./clip-gate-core");
+        const probeBuf = async (b: Buffer) => {
+          const tmp = `${cachedPath}.${crypto.randomBytes(4).toString("hex")}.probe.mp4`;
+          try {
+            fs.writeFileSync(tmp, b);
+            const d = await probeClip(tmp);
+            return d ? { width: d.width, height: d.height } : null;
+          } finally {
+            fs.rmSync(tmp, { force: true });
+          }
+        };
+        const got = await requestAtResolution(gen, probeBuf);
+        buf = got.value;
+        if (got.attempts > 1)
+          console.warn(
+            `[anim] a ${opts.resolution} request came back ${got.dims ? `${got.dims.width}x${got.dims.height}` : "at an unknown size"} — ` +
+              (got.low ? "asked again once; still under 1280x720, accepted" : "asked again once; the second clip is HD")
+          );
+      } else buf = await gen();
+      if (!buf) return blocked && paid === 0 ? "blocked" : null;
+      fs.writeFileSync(cachedPath, buf);
+      return { file: cachedPath, billedSeconds: dur * paid };
     } catch {
       return null;
     } finally {

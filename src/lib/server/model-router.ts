@@ -177,8 +177,8 @@ export const MODELS: Record<string, ModelEntry> = Object.fromEntries([
   // --- video ---
   M({ id: "google:gemini-omni-1.1-flash", provider: "google", model: "gemini-omni-1.1-flash", does: ["video"], caps: {}, cost: { unit: "second", usd: 0.1 }, latency: "slow", note: "start frame + 1 sheet and 3–10 s (omni-video.ts trims both); Google routes 1.1 to 1.2 on 2026-12-03" }),
   M({ id: "google:gemini-omni-1.2-flash", provider: "google", model: "gemini-omni-1.2-flash", does: ["video"], caps: {}, cost: { unit: "second", usd: 0.07 }, latency: "slow", note: "≈$0.07/s at 720p (pricing page)" }),
-  M({ id: "xai:grok-imagine-video-1.5", provider: "xai", model: "grok-imagine-video-1.5", does: ["video", "lipsync"], caps: { maxSeconds: 15, maxImages: 7 }, cost: { unit: "second", usd: 0.08 }, latency: "slow" }),
-  M({ id: "xai:grok-imagine-video-1.5-lite", provider: "xai", model: "grok-imagine-video-1.5-lite", does: ["video"], caps: { maxSeconds: 15, maxImages: 7 }, cost: { unit: "second", usd: 0.02 }, latency: "slow" }),
+  M({ id: "xai:grok-imagine-video-1.5", provider: "xai", model: "grok-imagine-video-1.5", does: ["video", "lipsync"], caps: { maxSeconds: 15, maxImages: 7 }, cost: { unit: "second", usd: 0.08 }, latency: "slow", note: "$0.08/s + $0.01 a request measured at its default size (lip clips, 848x480, cost_in_usd_ticks 2026-11-30). Build 47 asks 720p for non-lip premium beats (dolly, bloom, cast-reference); the 720p rate is NOT measured and the docs give one rate, though they say resolution affects cost. If it scales like lite, expect about $0.12/s." }),
+  M({ id: "xai:grok-imagine-video-1.5-lite", provider: "xai", model: "grok-imagine-video-1.5-lite", does: ["video"], caps: { maxSeconds: 15, maxImages: 7 }, cost: { unit: "second", usd: 0.03 }, latency: "slow", note: "Build 47 animates at 720p. Measured from the API usage field (cost_in_usd_ticks, 1e-10 USD): 720p = $0.03/s + $0.01 a request (115 clips, 3-15 s, 2026-11-30..12-01); the provider default (about 736x400) = $0.02/s + $0.01 (one 12 s clip). xAI docs list only $0.02/s and say resolution affects the price." }),
   // --- speech ---
   M({ id: "elevenlabs:eleven_multilingual_v2", provider: "elevenlabs", model: "eleven_multilingual_v2", does: ["tts"], caps: {}, cost: { unit: "kchar", usd: 0.08 }, latency: "medium" }),
   M({ id: "elevenlabs:eleven_v3", provider: "elevenlabs", model: "eleven_v3", does: ["tts"], caps: {}, cost: { unit: "kchar", usd: 0.08 }, latency: "medium" }),
@@ -305,7 +305,7 @@ export const ROUTES: Record<TaskId, RouteDef> = {
   },
   "video.animate.lite": {
     needs: "video",
-    ranks: [{ id: "xai:grok-imagine-video-1.5-lite", q: 1, why: "Measured: ordinary beats at $0.02/s; 15 s cap." }],
+    ranks: [{ id: "xai:grok-imagine-video-1.5-lite", q: 1, why: "Measured: ordinary beats at $0.03/s at 720p (build 47; $0.02/s at the default size); 15 s cap." }],
   },
   "video.lipsync": {
     needs: "lipsync",

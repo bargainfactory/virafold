@@ -402,6 +402,13 @@ export function getDb(): DatabaseSync {
     // Live render progress (JSON: {stage, done, total, note, at}) — the
     // production desk's heartbeat; null outside an active render.
     "ALTER TABLE clips ADD COLUMN progress TEXT",
+    // Build 47: the clip gate (clip-gate-core.ts) per film — 1 = on (the
+    // default), 0 = off. And the finishing choice for this film's upscale
+    // (finish/upscale-core.ts): null = the account's setting
+    // users.upscale, which itself defaults to 'keep720' (no upscale).
+    "ALTER TABLE clips ADD COLUMN clip_gate INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE clips ADD COLUMN upscale TEXT",
+    "ALTER TABLE users ADD COLUMN upscale TEXT NOT NULL DEFAULT 'keep720'",
     // The series bible: story characters registered ONCE (design + 360°
     // turnaround sheet path) and reused as the identity anchor in every later
     // episode. `era` buckets life stages (boy Isaac vs. grown Isaac) so a
@@ -2669,6 +2676,10 @@ export interface Clip {
   error: string | null;
   /** Live render progress JSON ({stage, done, total, note, at}); null when idle. */
   progress: string | null;
+  /** Build 47: 1 = the clip gate checks this film's animated clips (default), 0 = off. */
+  clipGate?: number;
+  /** Build 47: this film's upscale choice (finish/upscale-core.ts); null = the account's. */
+  upscale?: string | null;
   createdAt: string;
 }
 
@@ -2698,6 +2709,8 @@ function mapClip(row: Record<string, unknown>): Clip {
     orient: (row.orient as string | null) ?? null,
     kind: (row.kind as string) ?? "clip",
     script: (row.script as string | null) ?? null,
+    clipGate: (row.clip_gate as number | undefined) ?? 1,
+    upscale: (row.upscale as string | null | undefined) ?? null,
     outputPath: (row.output_path as string | null) ?? null,
     error: (row.error as string | null) ?? null,
     progress: (row.progress as string | null) ?? null,
@@ -2797,17 +2810,23 @@ export function insertAmbientVideo(
 
 export function insertScriptVideo(
   email: string,
-  v: { id: string; title: string; script: string; style: string; position: string; animate?: boolean | number; vstyle?: string; personaId?: string; props?: string[]; lang?: string; orient?: string }
+  v: {
+    id: string; title: string; script: string; style: string; position: string; animate?: boolean | number; vstyle?: string; personaId?: string; props?: string[]; lang?: string; orient?: string;
+    /** Build 47: false turns the clip gate off for this film (default on). */
+    clipGate?: boolean;
+    /** Build 47: this film's upscale choice; unset = the account's. */
+    upscale?: string | null;
+  }
 ): Clip {
   const now = new Date().toISOString();
   const propsJson = v.props && v.props.length > 0 ? JSON.stringify(v.props) : null;
   const animateVal = typeof v.animate === "number" ? v.animate : v.animate ? 1 : 0;
   getDb()
     .prepare(
-      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, script, animate, vstyle, persona_id, props, lang, orient)
-       VALUES (?, ?, '', ?, 0, 0, 0, '', NULL, 'queued', ?, ?, ?, 'script', ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, script, animate, vstyle, persona_id, props, lang, orient, clip_gate, upscale)
+       VALUES (?, ?, '', ?, 0, 0, 0, '', NULL, 'queued', ?, ?, ?, 'script', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(v.id, email.toLowerCase(), v.title, v.style, v.position, now, v.script, animateVal, v.vstyle ?? null, v.personaId ?? null, propsJson, v.lang ?? "en", v.orient ?? null);
+    .run(v.id, email.toLowerCase(), v.title, v.style, v.position, now, v.script, animateVal, v.vstyle ?? null, v.personaId ?? null, propsJson, v.lang ?? "en", v.orient ?? null, v.clipGate === false ? 0 : 1, v.upscale ?? null);
   return {
     id: v.id,
     projectId: "",

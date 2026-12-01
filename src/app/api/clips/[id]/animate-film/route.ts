@@ -133,6 +133,8 @@ export async function POST(
                   mouthGuard,
                 durationSec: b.dur,
                 model,
+                // Build 47: every non-lip beat is animated at 720p.
+                resolution: "720p",
               });
               if (!res) return;
               const vname = `animup${b.i}_${crypto.randomBytes(3).toString("hex")}.mp4`;

@@ -873,6 +873,8 @@ export interface FilmBeat {
   /** Seconds into the scene where its second framing starts (opening.ts,
    *  first five minutes only): a punch-in and pan on the same picture. */
   reframe?: number;
+  /** Build 47: the clip gate's checks and verdict for this beat's animated clip. */
+  gate?: import("./clip-gate-core").GateRecord;
 }
 
 export interface FilmPlan {
@@ -887,6 +889,8 @@ export interface FilmPlan {
   lang?: string;
   /** Widescreen 16:9 motion picture instead of the 9:16 vertical default. */
   wide?: boolean;
+  /** Build 47: the clip gate's cost line — clips looked at, re-rolls, stills, vision calls. */
+  gate?: import("./clip-gate-core").GateStats;
   /** "straight" = studio cut grammar: no per-beat fades (cards carry them). */
   cuts?: string;
   /** "v2" = directed camera pass on still beats (eased mood-matched moves). */
@@ -2580,6 +2584,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // description, same honesty rule as stock credits.
     let animUsed = false;
     const lipBeats = new Set<number>();
+    // Build 47: the clip gate's verdict per animated beat (plan.beats[i].gate)
+    // and the film's gate cost line (plan.gate).
+    const gateRecords = new Map<number, import("./clip-gate-core").GateRecord>();
+    let gateSummary: import("./clip-gate-core").GateStats | null = null;
     // Scenes animated with a premium move (dolly zoom, paint-into-being).
     const premiumMotion = new Map<number, "dolly" | "bloom">();
     // The QA gate's one-line verdict, persisted to the clip for the operator.
@@ -2622,6 +2630,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   motion,
                   durationSec: beats[idx].dur,
                   model: ANIM_MODELS.lite,
+                  resolution: "720p",
                 })
                   .then((res) => {
                     if (!res) return;
@@ -3767,6 +3776,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           let bloomsUsed = 0;
           // Empty pictures sent to the animator, with the still each moves from (the backstop below).
           const emptyAnimated = new Map<number, string>();
+          // Build 47: what the clip gate needs per animated beat.
+          const gateBeats = new Map<
+            number,
+            { still: string; direction: string; empty: boolean; bloom: boolean; want: number; reroll: (fix: string) => Promise<string | null> }
+          >();
           for (let i = 0; i < scenes.length && tasks.length < maxJobs; i++) {
             if (kinds[i] !== "image") continue;
             // S1E03 re-render (2026-11-26): with every guard in the prompt the
@@ -3861,11 +3875,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             const moveSubject = emptyPicture ? positiveClauses(beatDir) || promptTextOf(scenes[idx].text).slice(0, 120) : subject;
             if (emptyPicture) emptyAnimated.set(idx, images[idx]);
             const lipLine = dialogueBeats ? (beats[idx] as { lip?: LipLine }).lip : undefined;
-            const ordinary = () =>
-              animateStill({
-                email: clip.userEmail,
-                pngPath: path.join(jobDir, images[idx]),
-                motion:
+            const motionText =
                   (dolly
                     ? `A dramatic dolly zoom on ${moveSubject}: the camera slowly pulls back while the lens zooms in, the background stretching and receding behind the unmoving subject — a feeling of awe and unease. One move only. Keep the exact art style, ${emptyPicture ? "" : "characters, "}lighting and framing; add no new elements, no text.`
                     : bloom
@@ -3879,11 +3889,34 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   keepGuard +
                   (premiumRef
                     ? " The reference images only show what the characters look like: never show a reference sheet, a white page or a line-up of figures at any moment, including the final second."
-                    : ""),
-                durationSec: beats[idx].dur,
-                model: dolly || bloom || premiumRef ? ANIM_MODELS.premium : ANIM_MODELS.lite,
-                ...(premiumRef ? { refPaths: castRefs } : {}),
-              })
+                    : "");
+            const animOpts = {
+              email: clip.userEmail,
+              pngPath: path.join(jobDir, images[idx]),
+              durationSec: beats[idx].dur,
+              model: dolly || bloom || premiumRef ? ANIM_MODELS.premium : ANIM_MODELS.lite,
+              ...(premiumRef ? { refPaths: castRefs } : {}),
+              // Build 47: native 720p for every non-lip beat.
+              resolution: "720p" as const,
+            };
+            // The clip gate (below) needs the still, the writer's direction and
+            // a way to animate the beat once more with the fault named.
+            gateBeats.set(idx, {
+              still: images[idx],
+              direction: beatDir,
+              empty: emptyPicture === true,
+              bloom,
+              want,
+              reroll: async (fix: string) => {
+                const res = await animateStill({ ...animOpts, motion: `${motionText} ${fix}` });
+                if (!res) return null;
+                const name = `anim${idx}_g2.mp4`;
+                fs.copyFileSync(res.file, path.join(jobDir, name));
+                return name;
+              },
+            });
+            const ordinary = () =>
+              animateStill({ ...animOpts, motion: motionText })
                 .then((res) => {
                   if (!res) return;
                   const name = `anim${idx}.mp4`;
@@ -3962,6 +3995,84 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             for (let w = 0; w < checks.length; w += 4) await Promise.all(checks.slice(w, w + 4).map(one));
             console.log(`[anim] empty-picture check: ${checks.length} clip(s) looked at, ${reverted} reverted to the still`);
           }
+
+          // Build 47: the clip gate (clip-gate-core.ts), per film, on unless
+          // the film turned it off. Every animated non-lip beat: cheap ffmpeg
+          // checks against its still (first frame SSIM, hard cuts, size,
+          // length), then ONE vision call on a contact sheet of the still and
+          // five frames. Pass; else one re-roll with the fault written into
+          // the prompt; else the beat's still with the eased still motion.
+          // Expectations come from the writer's direction only, never from the
+          // prompt's guard sentences.
+          const gated = [...gateBeats].filter(([idx]) => kinds[idx] === "anim" && !lipBeats.has(idx));
+          if (clip.clipGate !== 0 && gated.length) {
+            const G = await import("./clip-gate-core");
+            const { visionJson } = await import("./images");
+            prog("gating", 0, gated.length);
+            let looked = 0;
+            const one = async ([idx, gb]: [number, NonNullable<ReturnType<typeof gateBeats.get>>]) => {
+              const stillAbs = path.join(jobDir, gb.still);
+              if (!fs.existsSync(stillAbs)) return;
+              const e = G.expectationsFrom(gb.direction, { empty: gb.empty, bloom: gb.bloom });
+              const workDir = path.join(jobDir, "qa", "gate");
+              const sheets = new Map<string, { frames: string[]; still: string | null }>();
+              let n = 0;
+              const res = await G.runClipGate(images[idx], e, {
+                measure: async (name) => {
+                  const m = await G.measureClip({
+                    clipAbs: path.join(jobDir, name),
+                    stillAbs,
+                    workDir,
+                    tag: `b${idx}_${++n}`,
+                    beatDur: beats[idx].dur,
+                    requestedDur: gb.want,
+                  });
+                  if (!m) return [{ id: "vision" as const, ok: true, severity: "warn" as const, detail: "clip could not be read" }];
+                  sheets.set(name, { frames: m.frames, still: m.stillSmall });
+                  return G.deterministicChecks(m.measure, e);
+                },
+                look: async (name) => {
+                  const sh = sheets.get(name);
+                  if (!sh?.still) return null;
+                  const sheet = await G.contactSheet(sh.still, sh.frames, path.join(workDir, `b${idx}_${n}_sheet.png`));
+                  if (!sheet) return null;
+                  return visionJson([fs.readFileSync(sheet)], G.visionPrompt(e)).catch(() => null);
+                },
+                // A re-roll is paid motion: it comes out of the same monthly allowance.
+                reroll:
+                  left >= gb.want
+                    ? async (fix) => {
+                        if (left < gb.want) return null;
+                        left -= gb.want;
+                        return gb.reroll(fix);
+                      }
+                    : null,
+                // LATER (virafold-motion-integrity): regionLock and postMove
+                // plug in here; neither is built yet.
+              });
+              gateRecords.set(idx, res.record);
+              if (res.file) {
+                images[idx] = res.file;
+              } else {
+                images[idx] = gb.still;
+                kinds[idx] = "image";
+                premiumMotion.delete(idx);
+              }
+              if (res.record.verdict !== "pass")
+                console.warn(
+                  `[gate] #${idx}: ${res.record.verdict} after ${res.record.attempts} clip(s)` +
+                    (res.record.failed?.length ? ` — failed ${res.record.failed.join(", ")}` : "") +
+                    (res.record.why ? ` (${res.record.why})` : "")
+                );
+              prog("gating", ++looked, gated.length);
+            };
+            for (let w = 0; w < gated.length; w += 4) await Promise.all(gated.slice(w, w + 4).map(one));
+            gateSummary = G.gateStats([...gateRecords.values()]);
+            console.log(
+              `[gate] ${gateSummary.clips} clip(s): ${gateSummary.passed} passed, ${gateSummary.rerolls} re-rolled (${gateSummary.rerollPassed} passed), ` +
+                `${gateSummary.stills} back to the still; ${gateSummary.visionCalls} vision call(s)`
+            );
+          }
         }
       } catch (e) {
         if (fatal && e === fatal) throw fatal;
@@ -3995,6 +4106,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           ...(bcue?.kind === "ahead" ? { fx: { grade: "ahead" as const } } : {}),
           ...(lipBeats.has(i) ? { lip: true } : {}),
           ...(premiumMotion.has(i) ? { motion: premiumMotion.get(i) } : {}),
+          ...(gateRecords.has(i) ? { gate: gateRecords.get(i) } : {}),
         };
         t0 += d;
         return fb;
@@ -4030,6 +4142,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         ...(wide ? { wide: true } : {}),
         cuts: "straight",
         camera: "v3",
+        ...(gateSummary ? { gate: gateSummary } : {}),
       };
       // Studio dressing, both best-effort: branded title/end cards around the
       // film, and the mood-mapped score mixed (and ducked) under the voice.

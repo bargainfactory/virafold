@@ -174,6 +174,8 @@ export async function POST(req: NextRequest) {
     personaId,
     props: propIds,
     orient,
+    // Build 47: {"clipGate": false} turns the clip gate off for this film.
+    ...(b?.clipGate === false ? { clipGate: false } : {}),
   });
   kickRenderWorker();
   return NextResponse.json({ clip }, { status: 201 });
