@@ -21,7 +21,7 @@
   },
   "cuts": {},
   "hook": { "video": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s2e01/hook_fr.mp4", "audio": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s2e01/hook_silent.wav" },
-  "cards": { "open": true, "brand": "La Lampe et le Fil", "title": "Noël : La nuit où Jésus est né", "cardBeat": 85, "end": "Suis la lumière.", "endBrand": "La Lampe et le Fil" },
+  "cards": { "open": false, "brand": "La Lampe et le Fil", "title": "Noël : La nuit où Jésus est né", "cardBeat": 85, "end": "Suis la lumière.", "endBrand": "La Lampe et le Fil" },
   "sourceSegments": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s2e01/srcsegs",
   "musicMode": "elastic",
   "fillHoles": true,
