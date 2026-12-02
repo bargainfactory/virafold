@@ -1,0 +1,36 @@
+{
+  "clip": "sv-caf37cf3-a5cb-4984-8ffb-bea02503c180",
+  "label": "S1E05",
+  "lang": "fr",
+  "script": "scripts/season1-fr/s1e05-deux-par-deux.txt",
+  "sourceScript": "scripts/season1-fr/s1e05.source-en.txt",
+  "source": "English v8 master (2026-12-01, 885.267 s, md5 b89ffa5c…): plan + finishing sources of the e05v4 chain (Desktop/Lamplight tools/sources/e05v4); caption-free scene segments from fr05/segs_fr.py (non-lip beats rendered at their French length, lip beats at v8's timing for the warp)",
+  "voiceTag": "s1e05v8",
+  "voices": {
+    "NARRATOR": { "voice": "Qrl71rx6Yg8RvyPYRGCQ", "name": "Guillaume (ElevenLabs shared FR voice)", "settings": { "speed": 0.93 } },
+    "NAOMI": { "voice": "eve" },
+    "ELI": { "voice": "luna" },
+    "PIP": { "voice": "helix" },
+    "VOICE": { "voice": "atlas", "fx": "god" },
+    "THE PARROT": { "voice": "xai:cosmo" }
+  },
+  "cuts": {},
+  "hook": {
+    "video": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/open/coldopen_fr.mp4",
+    "audio": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/open/silence.wav"
+  },
+  "cards": {
+    "brand": "La Lampe et le Fil",
+    "title": "Noé et l'arche : Deux par deux",
+    "end": "Suis la lumière.",
+    "cardBeat": 39
+  },
+  "sourceSegments": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/segs",
+  "segCrf": 15,
+  "segPreset": "medium",
+  "musicMode": "elastic",
+  "slowMax": 1.4,
+  "fillHoles": true,
+  "quietCap": 3.5,
+  "mixNote": "the master's sound is re-mixed after the build by fr05/mix_fr.py on v8's rules (two hymn tunes with the score -10 dB under them, ambience ducked, per-line margins 15 dB / 18 dB for God and scripture, -14 LUFS, true peak <= -1.5)"
+}
