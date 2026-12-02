@@ -21,7 +21,8 @@
 // Config (JSON, paths relative to the repo root): clip, lang, script (translated, one line per
 // source line, same order, tags/[[directions]]/[cues] in English), sourceScript (the clip's
 // own script), voices {SPEAKER: {voice, settings?, fx?:"god"}}, speakerTints, cuts {lineIdx: why},
-// hook {beat, text, voice}, cards {brand, title, end, cardBeat}, thumbBeat, quietCap.
+// hook {beat, text, voice}, cards {brand, title, end, cardBeat}, thumbBeat, quietCap, segCrf/segPreset (scene
+// segment x264 quality; default crf 19 veryfast).
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -1084,10 +1085,10 @@ async function build() {
         b.how = k > 1.001 ? `clip slowed x${k.toFixed(2)}${clipDur * k < dur - 0.04 ? `, last frame held ${(dur - clipDur * k).toFixed(1)} s` : ""}` : clipDur > dur + 0.04 ? `clip trimmed ${(clipDur - dur).toFixed(1)} s` : "clip 1x";
       }
     }
-    const key = crypto.createHash("sha1").update(JSON.stringify([src, fs.statSync(src).size, frames, fc, inOpts, fs.readFileSync(path.join(WD, `seg_${b.i}.ass`), "utf8")])).digest("hex");
+    const key = crypto.createHash("sha1").update(JSON.stringify([src, fs.statSync(src).size, frames, fc, inOpts, fs.readFileSync(path.join(WD, `seg_${b.i}.ass`), "utf8"), ...(cfg.segCrf || cfg.segPreset ? [cfg.segCrf, cfg.segPreset] : [])])).digest("hex");
     const keyP = path.join(WD, `seg_${b.i}.key`);
     if (fs.existsSync(path.join(WD, `seg_${b.i}.mp4`)) && fs.existsSync(keyP) && fs.readFileSync(keyP, "utf8") === key) return;
-    const r = await ffAsync(["-y", "-v", "error", ...inOpts, "-i", src, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
+    const r = await ffAsync(["-y", "-v", "error", ...inOpts, "-i", src, "-filter_complex", fc, "-map", "[v]", "-frames:v", String(frames), "-c:v", "libx264", "-preset", cfg.segPreset ?? "veryfast", "-crf", String(cfg.segCrf ?? 19), "-pix_fmt", "yuv420p", ...TAGS, "-r", "30", "-an", `seg_${b.i}.mp4`], WD);
     if (r.code !== 0) throw new Error(`segment ${b.i} (${b.file}): ${r.err.slice(-400)}`);
     fs.writeFileSync(keyP, key);
   });
