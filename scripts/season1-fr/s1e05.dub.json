@@ -16,8 +16,8 @@
   },
   "cuts": {},
   "hook": {
-    "video": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/open/coldopen_fr.mp4",
-    "audio": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/open/silence.wav"
+    "video": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s1e05/open/coldopen_fr.mp4",
+    "audio": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s1e05/open/silence.wav"
   },
   "cards": {
     "brand": "La Lampe et le Fil",
@@ -25,7 +25,7 @@
     "end": "Suis la lumière.",
     "cardBeat": 39
   },
-  "sourceSegments": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr05/segs",
+  "sourceSegments": "C:/Users/barga/Desktop/Lamplight tools/sources/dub/s1e05/segs",
   "segCrf": 15,
   "segPreset": "medium",
   "musicMode": "elastic",

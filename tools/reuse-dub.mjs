@@ -1181,11 +1181,14 @@ function check() {
   const uni = frameFormats(final);
   log(`frames: ${Object.entries(uni).map(([k, v]) => `${v} × ${k}`).join("; ")}${Object.keys(uni).length === 1 ? " (uniform)" : "  MIXED — FAIL"}`);
   // music holes (score stem, 1 s windows; 30 dB under the median = a hole)
+  if (!fs.existsSync(path.join(OUT, "work", "score.wav"))) log("music: work/score.wav not present (a check of a shipped file without a build) - hole check skipped");
+  else {
   const S = readWav(path.join(OUT, "work", "score.wav")), m = mono(S.data, 2), win = SR;
   const db = []; for (let a = 0; a + win <= m.length; a += win) { let s = 0; for (let i = a; i < a + win; i++) s += m[i] * m[i]; db.push(10 * Math.log10(s / win + 1e-12)); }
   const med = [...db].sort((a, b) => a - b)[Math.floor(db.length / 2)];
   const holes = []; let st = -1; db.forEach((v, i) => { if (v < med - 30) { if (st < 0) st = i; } else if (st >= 0) { holes.push([st, i]); st = -1; } }); if (st >= 0) holes.push([st, db.length]);
   log(`music: median ${med.toFixed(1)} dB; holes ≥2 s: ${holes.filter(([a, b]) => b - a >= 2).map(([a, b]) => `${fmtT(a)}+${b - a}s`).join(", ") || "none"}; longest ${Math.max(0, ...holes.map(([a, b]) => b - a))} s`);
+  }
   // contact sheets from the SHIPPED file: every beat at its first caption, its middle and its end
   if (flag("--sheets")) {
     const FD = path.join(CK, "frames"); fs.mkdirSync(FD, { recursive: true });
