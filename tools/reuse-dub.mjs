@@ -262,7 +262,8 @@ function voice() {
   }
   const jobs = lines.filter((l) => !l.cut && (!only || l.speaker === only)).map((l) => ({ id: `L${l.i}`, voice: l.voice, text: l.tts, ...(l.settings ? { settings: l.settings } : {}) }));
   if (cfg.hook?.text && (!only || only === "HOOK")) jobs.push({ id: "hook", voice: cfg.hook.voice ?? "eve", text: normalizeCues(deAcronym(cfg.hook.text)) });
-  const tag = `${cfg.clip.slice(3, 11)}-${cfg.lang}`;
+  // voiceTag (optional): the server job folder under /root/fr/dub/ (default <clip id prefix>-<lang>)
+  const tag = cfg.voiceTag ?? `${cfg.clip.slice(3, 11)}-${cfg.lang}`;
   const rdir = `/root/fr/dub/${tag}`;
   const jobFile = path.join(OUT, "voice-jobs.json");
   writeJson(jobFile, { lang: cfg.lang, jobs });
