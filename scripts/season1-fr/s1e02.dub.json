@@ -1,0 +1,68 @@
+{
+  "clip": "sv-50fdaeb1-51d4-489c-ae50-bd5bdd042520",
+  "label": "S1E02",
+  "lang": "fr",
+  "voiceTag": "s1e02",
+  "script": "scripts/season1-fr/s1e02-dieu-marchait-avec-eux.txt",
+  "sourceScript": "scripts/season1-fr/s1e02.source-en.txt",
+  "source": "The cut published on YouTube (QNFuvPU5RR8, 9:01.1 = the clip's render master data/renders/sv-50fdaeb1-….mp4, 541.2 s, md5 f5e22f2d…, made 2026-11-20 16:58 UTC, published 2026-11-21 14:00 UTC; neither the trim list nor the re-cut was applied). Plan and caption-free pictures from the local master-work cache tools/master-work/sv-50fdaeb1-… (plan.json identical to the server's, md5 5aa3a342…; in/ stills, out/up_* upscaled stills, enc/ score, ambience, hook); sfxtrack.mp3 and songs/ from the server plan folder.",
+  "voices": {
+    "NARRATOR": {
+      "voice": "Qrl71rx6Yg8RvyPYRGCQ",
+      "name": "Guillaume (ElevenLabs shared FR voice)",
+      "settings": {
+        "speed": 0.93
+      }
+    },
+    "NAOMI": {
+      "voice": "eve"
+    },
+    "ELI": {
+      "voice": "luna"
+    },
+    "PIP": {
+      "voice": "helix"
+    },
+    "VOICE": {
+      "voice": "atlas",
+      "fx": "god"
+    },
+    "ADAM": {
+      "voice": "xai:orion"
+    }
+  },
+  "cuts": {},
+  "alternates": [
+    {
+      "id": "enfin",
+      "line": 42,
+      "from": "Voici cette fois celle qui est os de mes os",
+      "to": "ENFIN ! Voici celle qui est os de mes os",
+      "use": false,
+      "why": "Gen 2:23 LSG says « Voici cette fois »; the English film's « At LAST! » if the owner prefers (use together with the next entry)"
+    },
+    {
+      "id": "enfin",
+      "line": 43,
+      "from": "« Voici cette fois », les petits — les mots les plus heureux",
+      "to": "« Enfin », les petits — le mot le plus heureux",
+      "use": false,
+      "why": "Naomi's echo of Adam's words, to match the « enfin » swap above"
+    }
+  ],
+  "hook": {
+    "text": "[whispers] Dieu marchait AVEC eux.",
+    "voice": "eve",
+    "reuseVideo": true
+  },
+  "thumbBeat": 0,
+  "cards": {
+    "brand": "La Lampe et le Fil",
+    "title": "Le jardin d'Éden : Dieu marchait avec eux",
+    "end": "Suis la lumière.",
+    "cardBeat": 0
+  },
+  "musicMode": "elastic",
+  "fillHoles": true,
+  "quietCap": 3.5
+}
