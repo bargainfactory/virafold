@@ -36,15 +36,15 @@
     {
       "id": "enfin",
       "line": 42,
-      "from": "Voici cette fois celle qui est os de mes os",
+      "from": "Voici bien cette fois celle qui est os de mes os",
       "to": "ENFIN ! Voici celle qui est os de mes os",
       "use": false,
-      "why": "Gen 2:23 LSG says « Voici cette fois »; the English film's « At LAST! » if the owner prefers (use together with the next entry)"
+      "why": "Gen 2:23 BDS says « Voici bien cette fois »; the English film’s « At LAST! » if the owner prefers (use together with the next entry)"
     },
     {
       "id": "enfin",
       "line": 43,
-      "from": "« Voici cette fois », les petits — les mots les plus heureux",
+      "from": "« Voici bien cette fois », les petits — les mots les plus heureux",
       "to": "« Enfin », les petits — le mot le plus heureux",
       "use": false,
       "why": "Naomi's echo of Adam's words, to match the « enfin » swap above"
@@ -64,5 +64,6 @@
   },
   "musicMode": "elastic",
   "fillHoles": true,
-  "quietCap": 3.5
+  "quietCap": 3.5,
+  "bible": "Bible du Semeur (BDS, Biblica), owner ruling 2026-12-01 (was Louis Segond 1910 in the first build): « Les citations bibliques sont tirées de la Bible du Semeur ©, Biblica, Inc. Utilisées avec permission. »"
 }
