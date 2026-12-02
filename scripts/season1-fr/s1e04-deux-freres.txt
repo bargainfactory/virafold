@@ -1,6 +1,6 @@
 # S1E04 — Caïn et Abel : Deux frères
 # LANG — fr (French version of clip sv-3c021c15-f5c5-4102-88ed-ca83abac4138, translated from the clip's stored script — scripts/season1-fr/s1e04.source-en.txt, which is what the final English master speaks word for word; one French line per English line, same order, same pictures. Speaker tags, [[directions]] and [cues] stay in English on purpose.)
-# BIBLE — Louis Segond 1910 (public domain) for every quoted verse (Genèse 4).
+# BIBLE — Bible du Semeur (BDS, Biblica — the French counterpart of the NIV; owner's ruling 2026-12-01) for every quoted verse (Genèse 4). Les citations bibliques sont tirées de la Bible du Semeur ©, Biblica, Inc. Utilisées avec permission.
 # PROMISE: You will learn what crouches at the door of every heart — and that even after the worst choice, mercy leaves a mark.
 # REPEATABLE — « Donne à Dieu ton meilleur, pas tes restes. »
 # ARC — WANT: Cain wants to be accepted without giving his best | NEED: to master the crouching thing instead of feeding it | TURN: God's warning at the door, refused | TEAR-BEAT: the mark of mercy on the one who least deserved it (~72%)
@@ -10,7 +10,7 @@
 # PLACE — THE LAMP ROOM: a cozy ancient night-time home interior, warm stone walls, a woven rug, a single glowing clay oil lamp on a low round stone table at center, soft hearth-glow at one side, deep indigo night through one small arched window.
 # NOTE — GOD: depicted only in His locked glory-form — and ONLY where a direction stages Him; in this film no direction stages Him: His presence is warm light and the Voice alone.
 # NOTE — RESTRAINT: the field is handled off-screen in one hushed narrator line — no blow, no body shown; the episode's weight falls on the warning before and the mercy after.
-# NOTE — FRENCH WORDS: "mercy" = « grâce » throughout (short, warm, said by a child); "mark" = « signe » (LSG Gen 4:15); "crouching" = « couché » (LSG Gen 4:7 « le péché se couche à la porte »); "lamplighters" = « petits éclaireurs ».
+# NOTE — FRENCH WORDS: "mercy" = « grâce » throughout (short, warm, said by a child); "mark" = « signe » (BDS Gen 4:15 « marqua Caïn d'un signe »); "crouching" = « tapi » (BDS Gen 4:7 « le péché est tapi à ta porte »); "lamplighters" = « petits éclaireurs ».
 
 NARRATOR: [[Palette: wide dawn over hard new country — beautiful, but not Eden. Three-second cold open: the small promise-light from last week drifting low over a stony field at sunrise, leading the eye to a little farmstead with smoke rising.]] Hors du jardin, le monde était plus dur. Mais la lumière de la promesse était venue avec eux... et la vie continuait. Ce soir : les tout premiers frères qui aient jamais vécu.
 NAOMI: Les petits ! Les étoiles sont sorties, la nuit est douce... alors dites-moi — qui allume la lampe ?
@@ -27,38 +27,38 @@ NARRATOR: [[Two simple stone altars side by side at dusk. On Abel's: the first a
 PIP: Qu'est-ce qu'ils ont, les légumes ? Moi, j'AIME les légumes.
 ELI: [giggles] Pip, toi, tu apporterais un NAVET à Dieu.
 PIP: [giggles] Un navet tout BRILLANT ! Le plus beau navet qui ait jamais EXISTÉ !
-NAOMI: [warm] [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: two gifts side by side, one glowing warm from within; no text anywhere.]] Et écoute bien, mon petit agneau — le plus beau navet du monde, donné de tout ton cœur, brillerait vraiment. Regardez la lampe : c'est l'heure du coffre aux trésors ! Pour Dieu, ce n'était pas une affaire d'agneau ou de salade. La Bible dit : « l'Éternel porta un regard favorable sur Abel ET sur son offrande » — celui qui donne d'abord, le cadeau ensuite. Abel donnait comme quelqu'un qui aime Dieu. Caïn donnait comme quelqu'un qui paie une facture. Dieu lit le cœur derrière les mains.
-NARRATOR: [[Sequence, clear and unhurried: FIRST the warm light resting full on Abel and his altar; THEN close on Cain — that same light reflected small and cold in his eyes, his own altar dark beside him — his face falling like a stone.]] L'Éternel porta un regard favorable sur Abel et sur son offrande... mais il ne porta pas un regard favorable sur Caïn et sur son offrande. Caïn fut très irrité, et son visage fut abattu. Ses poings se fermèrent.
+NAOMI: [warm] [[Above the clay lamp's flame, the glow gathers into the small round remembering-circle of golden light; inside it a tiny picture: two gifts side by side, one glowing warm from within; no text anywhere.]] Et écoute bien, mon petit agneau — le plus beau navet du monde, donné de tout ton cœur, brillerait vraiment. Regardez la lampe : c'est l'heure du coffre aux trésors ! Pour Dieu, ce n'était pas une affaire d'agneau ou de salade. La Bible dit : « l'Éternel prêta attention à Abel ET à son offrande » — celui qui donne d'abord, le cadeau ensuite. Abel donnait comme quelqu'un qui aime Dieu. Caïn donnait comme quelqu'un qui paie une facture. Dieu lit le cœur derrière les mains.
+NARRATOR: [[Sequence, clear and unhurried: FIRST the warm light resting full on Abel and his altar; THEN close on Cain — that same light reflected small and cold in his eyes, his own altar dark beside him — his face falling like a stone.]] L'Éternel prêta attention à Abel et à son offrande... mais pas à Caïn et son offrande. Cela mit Caïn dans une grande colère, et son visage s'assombrit. Ses poings se fermèrent.
 NARRATOR: [[The farmstead door at evening: the doorway empty, only the faintest long shadow across the threshold — NO creature, NO eyes, NO monster, nothing drawn waiting; the menace is only shadow and stillness; God's presence is warm light alone at Cain's side, no figure of any kind.]] Et Dieu — regardez sa bonté, les petits — Dieu vint vers CAÏN. Vers celui qui était en colère. Avec un avertissement... et une porte de sortie.
-VOICE(atlas): Pourquoi es-tu irrité, et pourquoi ton visage est-il abattu ? Certainement, si tu agis bien, tu relèveras ton visage, et si tu agis mal, le péché se couche à la porte, et ses désirs se portent vers toi : mais toi, domine sur lui.
-ELI: [awe] Couché... comme une bête PRÊTE à bondir ?
+VOICE(atlas): Pourquoi es-tu en colère et pourquoi ton visage est-il sombre ? Si tu agis bien, tu le relèveras. Mais si tu n'agis pas bien, le péché est tapi à ta porte : son désir se porte vers toi, mais toi, domine-le !
+ELI: [awe] Tapi... comme une bête PRÊTE à bondir ?
 NAOMI: Exactement, Eli. Écoutez bien, car cet avertissement est pour chacun de nous : la colère qu'on nourrit devient une bête à la porte. Dieu l'a dit clairement à Caïn — elle te veut, mais c'est TOI qui dois la dominer. Il lui a même dit comment : agir bien. La porte était encore ouverte. Le choix était encore à lui.
 NARRATOR: [[Hold on the door a quiet beat; Cain looks at the warm light... and turns his back on it; then — restraint, distance, dusk: two small figures walking out toward a far field under a lowering sky; the frame does not follow.]] Mais Caïn ne la domina pas. Il la nourrit. Il emmena son frère dans les champs... et là, loin de tous les regards sauf Un, Caïn fit la chose terrible. Et le doux Abel — le berger qui donnait tout son cœur — était parti.
 PIP: [softly] Parti ? Juste... parti ?
 NAOMI: [tender] Parti auprès de Dieu, mon petit agneau — qui avait aimé son cadeau, et qui l'aimait, lui. Le chagrin reste avec ceux qui restent. Venez, voyons ce que Dieu fait de celui qui a fait ça. Regardez bien — c'est le moment qui va vous surprendre.
 VOICE(atlas): Où est ton frère Abel ?
-NARRATOR: [[Cain alone in the empty field, arms crossed over the hollow in his chest; the light before him patient and terrible and kind.]] Et Caïn dit les paroles les plus froides jamais prononcées dans ce monde tout neuf : « Suis-je le gardien de mon frère ? » Mais rien n'est caché à Dieu — la terre elle-même, dit-il, avait crié jusqu'à lui ce qui s'était passé dans les champs. Et des choses dures suivirent — de vraies, qui restèrent. La terre ne lui donnerait plus sa richesse. Il serait errant et vagabond sur la terre.
-NARRATOR: [[Cain trembling, arms wrapped around himself; the light before him patient and kind; no figure.]] Alors Caïn, tremblant, dit : Mon châtiment est trop grand pour être supporté — quiconque me trouvera me tuera ! Et l'Éternel lui répondit :
-VOICE(atlas): Si quelqu'un tuait Caïn, Caïn serait vengé sept fois.
-NARRATOR: [[Close, unhurried: a soft radiance touches Cain's brow and leaves a simple soft GLOW there — an abstract mark of pure light only, NEVER a cross, NEVER a letter, NEVER any shape or symbol; a single tear cuts the dust on his cheek; his clenched fists come open.]] Et l'Éternel... mit un signe sur Caïn. Un signe de GRÂCE — une protection sur l'homme même dont les mains avaient fait le pire. Personne n'aurait le droit de lui faire du mal.
+NARRATOR: [[Cain alone in the empty field, arms crossed over the hollow in his chest; the light before him patient and terrible and kind.]] Et Caïn dit les paroles les plus froides jamais prononcées dans ce monde tout neuf : « Suis-je le gardien de mon frère ? » Mais rien n'est caché à Dieu — la terre elle-même, dit-il, avait crié jusqu'à lui ce qui s'était passé dans les champs. Et des choses dures suivirent — de vraies, qui restèrent. Le sol lui refuserait désormais ses produits ; il serait errant et fugitif sur la terre.
+NARRATOR: [[Cain trembling, arms wrapped around himself; the light before him patient and kind; no figure.]] Alors Caïn, tremblant, dit : Ma faute est trop lourde à porter — si quelqu'un me trouve, il me tuera ! Et l'Éternel lui répondit :
+VOICE(atlas): Eh bien ! Si on tue Caïn, il sera vengé sept fois.
+NARRATOR: [[Close, unhurried: a soft radiance touches Cain's brow and leaves a simple soft GLOW there — an abstract mark of pure light only, NEVER a cross, NEVER a letter, NEVER any shape or symbol; a single tear cuts the dust on his cheek; his clenched fists come open.]] Et l'Éternel... marqua Caïn d'un signe. Un signe de GRÂCE — une protection sur l'homme même dont les mains avaient fait le pire. Personne n'aurait le droit de lui faire du mal.
 ELI: [awe] La grâce ? Pour LUI ? Après ÇA ?
 NAOMI: Pour lui, Eli. Après ça. Laisse-la un moment de travers dans ton cœur — la grâce fait souvent ça. Le Juge de toute la terre a dit la vérité sur le péché de Caïn, il a laissé les conséquences en place... et il a quand même entouré sa vie d'une protection. La justice et la grâce, toutes les deux de toute leur force. Seul Dieu peut porter les deux sans en laisser tomber aucune.
 ELI: Derrière chaque porte, une bête qui guette —
 PIP: elle en veut un peu, puis jamais ne s'arrête !
-ELI: Le péché couché veut te dominer —
+ELI: Le péché tapi veut te dominer —
 PIP: agis BIEN — ne le laisse pas entrer !
-NAOMI: Alors, les petits — deux choses claires ce soir, et elles vont ensemble. D'abord : donne à Dieu ton MEILLEUR, pas tes restes — il lit le cœur derrière les mains. Ensuite : quand la colère se couche à ta porte — et ça arrivera — tu dois la dominer. Agis bien... et la bête restera sur sa faim.
+NAOMI: Alors, les petits — deux choses claires ce soir, et elles vont ensemble. D'abord : donne à Dieu ton MEILLEUR, pas tes restes — il lit le cœur derrière les mains. Ensuite : quand la colère est tapie à ta porte — et ça arrivera — tu dois la dominer. Agis bien... et la bête restera sur sa faim.
 NAOMI: Et si un jour tu fais la chose qu'on ne peut pas réparer... souviens-toi du signe. Les conséquences sont vraies. Mais la grâce aussi. Personne n'est jamais rejeté.
-NARRATOR: [[Dawn over hard country: Cain walking away east, small under the wide sky, the simple soft glow of light on his brow — no shape, no symbol.]] Puis Caïn s'éloigna de la face de l'Éternel, et habita dans la terre de Nod — la terre de l'Errance — à l'orient d'Éden.
-NARRATOR: [[The farmstead again, gentler: Adam and Eve older now, a new baby boy in their arms in the doorway light; the small promise-light drifting near.]] Mais l'histoire n'était pas finie, les petits — la promesse ne l'est jamais. Dieu donna à Adam et Ève un autre fils, et Ève l'appela SETH, car, dit-elle, Dieu m'a donné un autre fils. Et par la famille de Seth, la lumière de la promesse continua tout droit son voyage... C'est alors que l'on commença à invoquer le nom de l'Éternel.
-NAOMI: C'est l'heure du quiz, petits éclaireurs ! D'après Dieu, qu'est-ce qui était couché à la porte de Caïn ? Criez-le bien fort !
-ELI: Le PÉCHÉ ! Comme une bête — mais Caïn devait dominer sur lui !
+NARRATOR: [[Dawn over hard country: Cain walking away east, small under the wide sky, the simple soft glow of light on his brow — no shape, no symbol.]] Puis Caïn partit loin de l'Éternel : il alla séjourner au pays de Nod, le pays de l'Errance, à l'orient d'Éden, le pays des Délices.
+NARRATOR: [[The farmstead again, gentler: Adam and Eve older now, a new baby boy in their arms in the doorway light; the small promise-light drifting near.]] Mais l'histoire n'était pas finie, les petits — la promesse ne l'est jamais. Dieu donna à Adam et Ève un autre fils, qu'Ève nomma SETH car, dit-elle, Dieu m'a suscité une autre descendance. Et par la famille de Seth, la lumière de la promesse continua tout droit son voyage... C'est à cette époque-là qu'on a commencé à prier l'Éternel.
+NAOMI: C'est l'heure du quiz, petits éclaireurs ! D'après Dieu, qu'est-ce qui était tapi à la porte de Caïn ? Criez-le bien fort !
+ELI: Le PÉCHÉ ! Comme une bête — mais Caïn devait le dominer !
 NAOMI: Et qu'est-ce que Dieu a mis sur Caïn — une punition, ou une protection ? Criez-le bien fort !
 PIP: Un SIGNE de GRÂCE ! Une protection, même pour lui !
 NAOMI: Lampe tout bas. Dis-le pas à pas. Et ton cœur ne l'oubliera pas.
-NAOMI: Si tu agis bien, tu relèveras ton visage. Genèse, chapitre quatre, verset sept.
-ELI: Si tu agis bien —
-PIP: Tu relèveras ton visage !
+NAOMI: Le péché est tapi à ta porte : son désir se porte vers toi, mais toi, domine-le ! Genèse, chapitre quatre, verset sept.
+ELI: Le péché est tapi à ta porte —
+PIP: Mais toi, domine-le !
 NAOMI: Et avant d'aller au lit, petits éclaireurs — demandez à quelqu'un que vous aimez d'ouvrir la vraie Bible avec vous, et lisez vous-mêmes l'histoire de ce soir : Genèse, chapitre quatre. C'est là que notre lampe prend son huile... et elle brille le plus fort entre vos mains.
 ELI: Ta parole est une lampe à mes pieds —
 PIP: et une lumière sur mon sentier !

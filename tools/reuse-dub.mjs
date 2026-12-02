@@ -595,8 +595,13 @@ async function build() {
   await pool(kept.map((l) => async () => {
     const src = path.join(VD, `L${l.i}.mp3`), dst = path.join(WD, `L${l.i}.wav`);
     if (!fs.existsSync(src)) throw new Error(`missing voice ${src} — run the voice step`);
-    if (fs.existsSync(dst) && fs.statSync(dst).mtimeMs > fs.statSync(src).mtimeMs) return;
-    const af = l.fx === "god" ? ["-af", GOD_FX] : l.fx === "angel" ? ["-af", `aresample=${SR},${ANGEL_FX}`] : [];
+    // lineFx (optional) {lineIdx: ffmpeg audio filter}: one line's own voice treatment (e.g. a lighter echo on a God
+    // line the recogniser cannot hear through the full one); its filter is remembered so a change re-decodes the line
+    const own = cfg.lineFx?.[String(l.i)], fxTag = path.join(WD, `L${l.i}.fx`), fxNow = own ?? "";
+    const fxSame = (fs.existsSync(fxTag) ? fs.readFileSync(fxTag, "utf8") : "") === fxNow;
+    if (fxSame && fs.existsSync(dst) && fs.statSync(dst).mtimeMs > fs.statSync(src).mtimeMs) return;
+    const af = own ? ["-af", own] : l.fx === "god" ? ["-af", GOD_FX] : l.fx === "angel" ? ["-af", `aresample=${SR},${ANGEL_FX}`] : [];
+    if (own || fs.existsSync(fxTag)) fs.writeFileSync(fxTag, fxNow);
     const r = await ffAsync(["-y", "-v", "error", "-i", src, ...af, "-ac", "1", "-ar", String(SR), "-c:a", "pcm_s16le", dst]);
     if (r.code !== 0) throw new Error(`decode L${l.i}: ${r.err.slice(-200)}`);
   }), 8);

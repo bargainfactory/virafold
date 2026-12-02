@@ -5,6 +5,7 @@
   "voiceTag": "s1e04",
   "script": "scripts/season1-fr/s1e04-deux-freres.txt",
   "sourceScript": "scripts/season1-fr/s1e04.source-en.txt",
+  "bible": "Bible du Semeur (BDS, Biblica) — owner ruling 2026-12-01, replacing Louis Segond",
   "source": "final English master (2026-11-14, Desktop 'The Lamp  The Thread  S1E04 Two Brothers.mp4', md5 7ec4e71c…, = server data/renders copy); local master-work cache tools/master-work/sv-3c021c15-…: plan.json (= server), out/up_* caption-free upscaled stills (from in/beat*.png = server beat*.png), enc/ stems + caption-free hook",
   "voices": {
     "NARRATOR": {
@@ -33,10 +34,10 @@
     {
       "id": "tuera",
       "line": 26,
-      "from": "quiconque me trouvera me tuera !",
-      "to": "quiconque me trouvera me fera du mal !",
+      "from": "si quelqu'un me trouve, il me tuera !",
+      "to": "si quelqu'un me trouve, il me fera du mal !",
       "use": false,
-      "why": "Gen 4:14 LSG says « me tuera »; the English film softened it to 'will repay me' — softer wording if the owner prefers"
+      "why": "Gen 4:14 BDS says « il me tuera »; the English film softened it to 'will repay me' — softer wording if the owner prefers"
     }
   ],
   "hook": {
@@ -60,5 +61,9 @@
     { "beat": 28, "db": -12 }
   ],
   "elasticLiftWhy": "the source's quiz/memory-verse music (beats 25-28) sat 2-5 dB ABOVE the voice before ducking (every other line 10-25 dB under); STT lost « grâce » and « lui » there",
+  "lineFx": {
+    "27": "asetrate=44100*0.85,aresample=44100,atempo=1.1765,bass=g=6:f=100,aecho=0.8:0.8:100|210|360:0.18|0.10|0.06,alimiter=limit=0.95"
+  },
+  "lineFxWhy": "owner 2026-12-01: God's Gen 4:15 line (4:57) was misheard through the full echo; same pitch drop and echo taps, echo decays roughly halved, bass +6 instead of +9",
   "quietCap": 3.5
 }
