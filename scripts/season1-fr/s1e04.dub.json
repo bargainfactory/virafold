@@ -1,0 +1,64 @@
+{
+  "clip": "sv-3c021c15-f5c5-4102-88ed-ca83abac4138",
+  "label": "S1E04",
+  "lang": "fr",
+  "voiceTag": "s1e04",
+  "script": "scripts/season1-fr/s1e04-deux-freres.txt",
+  "sourceScript": "scripts/season1-fr/s1e04.source-en.txt",
+  "source": "final English master (2026-11-14, Desktop 'The Lamp  The Thread  S1E04 Two Brothers.mp4', md5 7ec4e71c…, = server data/renders copy); local master-work cache tools/master-work/sv-3c021c15-…: plan.json (= server), out/up_* caption-free upscaled stills (from in/beat*.png = server beat*.png), enc/ stems + caption-free hook",
+  "voices": {
+    "NARRATOR": {
+      "voice": "Qrl71rx6Yg8RvyPYRGCQ",
+      "name": "Guillaume (ElevenLabs shared FR voice)",
+      "settings": {
+        "speed": 0.93
+      }
+    },
+    "NAOMI": {
+      "voice": "eve"
+    },
+    "ELI": {
+      "voice": "luna"
+    },
+    "PIP": {
+      "voice": "helix"
+    },
+    "VOICE": {
+      "voice": "atlas",
+      "fx": "god"
+    }
+  },
+  "cuts": {},
+  "alternates": [
+    {
+      "id": "tuera",
+      "line": 26,
+      "from": "quiconque me trouvera me tuera !",
+      "to": "quiconque me trouvera me fera du mal !",
+      "use": false,
+      "why": "Gen 4:14 LSG says « me tuera »; the English film softened it to 'will repay me' — softer wording if the owner prefers"
+    }
+  ],
+  "hook": {
+    "text": "[whispers] Donne à Dieu ton meilleur, pas tes restes.",
+    "voice": "eve",
+    "reuseVideo": true
+  },
+  "cards": {
+    "brand": "La Lampe et le Fil",
+    "title": "Caïn et Abel : Deux frères",
+    "end": "Suis la lumière.",
+    "cardBeat": 5
+  },
+  "thumbBeat": 23,
+  "musicMode": "elastic",
+  "fillHoles": true,
+  "elasticLift": [
+    { "beat": 25, "db": -12 },
+    { "beat": 26, "db": -12 },
+    { "beat": 27, "db": -12 },
+    { "beat": 28, "db": -12 }
+  ],
+  "elasticLiftWhy": "the source's quiz/memory-verse music (beats 25-28) sat 2-5 dB ABOVE the voice before ducking (every other line 10-25 dB under); STT lost « grâce » and « lui » there",
+  "quietCap": 3.5
+}

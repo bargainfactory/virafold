@@ -761,6 +761,14 @@ async function build() {
         for (const s of fp.skipped) log(`   score: ${fmtT(s.start)}–${fmtT(s.end)} left quiet (${s.why})`);
       }
       if (name === "score") {
+        // elasticLift [{ beat, db }] (elastic mode only): the score raised or lowered under one beat, 0.5 s ramps
+        // (e.g. a negative lift where the source's sung bed sits too close under speech)
+        for (const L of cfg.elasticLift ?? []) {
+          const b = beats.find((x) => x.k === L.beat); if (!b) continue;
+          const a = Math.round((lead + b.start) * SR), e = Math.min(out.length / 2, Math.round((lead + b.start + b.dur) * SR)), r = Math.round(0.5 * SR), G = 10 ** (L.db / 20);
+          for (let i = a; i < e; i++) { const t = Math.min(1, (i - a) / r, (e - i) / r), g = 1 + (G - 1) * t; out[i * 2] *= g; out[i * 2 + 1] *= g; }
+          log(`   score: lift ${L.db > 0 ? "+" : ""}${L.db} dB under beat ${L.beat} (${fmtT(lead + b.start)}–${fmtT(lead + b.start + b.dur)})`);
+        }
         // The answer pauses: the music plays on under the child's answer, dipped (never silenced).
         const dips = dipPcm(out, SR, 2, answerPauseWindows(kept, lead, total, cfg.quietCap ?? 3.5), PAUSE_DIP_DB);
         if (dips.length) log(`   score: music under ${dips.length} answer pause(s), dipped ${PAUSE_DIP_DB} dB`);
