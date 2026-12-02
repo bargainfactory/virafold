@@ -1,10 +1,11 @@
 {
-  "clip": "sv-49685947-cdb6-4790-8b5d-3f1b218648c8",
+  "clip": "sv-ebd6c5b0-1d23-443f-9d89-2e48fa12b139",
   "label": "S2E01",
   "lang": "fr",
+  "voiceTag": "s2e01v11/bds",
   "script": "scripts/season2-fr/s2e01-la-nuit-ou-jesus-est-ne.txt",
   "sourceScript": "scripts/season2-fr/s2e01.source-en.txt",
-  "source": "English release cut v5.x (tools/master-work/sv-49685947-…/v5: v5build.mjs + plan.v5.json); caption-free scene segments rebuilt from that record by tools/dub-sources-s2e01.mjs",
+  "source": "English final v11 (2026-12-01, md5 bd0144c3…): caption-free scene segments rebuilt from the v11 chain (scratchpad v7m/segs.py + spec.json, fb/ clips, v6m/sharp stills, fx dream/still sources) with the caption burn removed (fr11/srcsegs.py); every segment checked against the v11 master (top-region PSNR >= 41.7 dB). Plan = the clip's plan.json with lip flags set to the 16 beats v11 plays lip clips on; sfxtrack with the 'light burst' foley muted at film 417.4-424.4 s as v11 (mix10). The finished sound is NOT this tool's mix: fr11/mix_fr.py re-does v11's mix10 (carols, bells, voice margins) on the French timeline.",
   "voices": {
     "NARRATOR": { "voice": "Qrl71rx6Yg8RvyPYRGCQ", "name": "Guillaume (ElevenLabs shared FR voice)", "settings": { "speed": 0.93 } },
     "NAOMI": { "voice": "eve" },
@@ -19,11 +20,10 @@
     "THE SHEPHERDS": { "voice": "xai:castor" }
   },
   "cuts": {},
-  "hook": { "text": "[whispers] La lumière est descendue !", "voice": "eve", "video": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs/coldopen_fr.mp4", "audio": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs/open_audio_fr.wav" },
-  "cards": { "open": false, "brand": "La Lampe et le Fil", "title": "", "end": "", "endVideo": "tools/master-work/sv-49685947-cdb6-4790-8b5d-3f1b218648c8/v5/outro.mp4" },
-  "sourceSegments": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr21/srcsegs",
+  "hook": { "video": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr11/hook_fr.mp4", "audio": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr11/hook_silent.wav" },
+  "cards": { "open": true, "brand": "La Lampe et le Fil", "title": "Noël : La nuit où Jésus est né", "cardBeat": 85, "end": "Suis la lumière.", "endBrand": "La Lampe et le Fil" },
+  "sourceSegments": "C:/Users/barga/AppData/Local/Temp/claude/7ebb111782cd58ae/0b69382e-b17d-43c6-9e55-9a56cb028bd6/scratchpad/fr11/srcsegs",
   "musicMode": "elastic",
-  "leadMusic": "silent-fadein",
   "fillHoles": true,
   "quietCap": 3.5,
   "slowMax": 1.4
