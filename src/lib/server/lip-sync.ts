@@ -38,10 +38,10 @@ export interface WarpSegment {
   f: number;
 }
 
-const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
+const enNorm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 
 /** Share of the script's words the clip was heard to say (0..1). */
-export function wordsHeard(script: string, heard: TranscriptWord[]): number {
+export function wordsHeard(script: string, heard: TranscriptWord[], norm: (w: string) => string = enNorm): number {
   const want = script.split(/\s+/).map(norm).filter(Boolean);
   if (!want.length) return 0;
   const pool = new Map<string, number>();
@@ -170,6 +170,8 @@ export async function buildLipClip(opts: {
   line: LipLine;
   scene: string;
   frame: boolean;
+  /** A film in another language (lang.ts): its recogniser language and word fold. */
+  lang?: { stt: string | null; norm: (w: string) => string };
 }): Promise<string | null> {
   const { jobDir, idx, line } = opts;
   try {
@@ -204,13 +206,13 @@ export async function buildLipClip(opts: {
     if (!(await run("ffmpeg", ["-y", "-i", raw, "-vn", "-ac", "1", "-c:a", "libmp3lame", "-q:a", "4", heardFile], jobDir)))
       return null;
     const [heard, real] = await Promise.all([
-      transcribeMedia(fs.readFileSync(path.join(jobDir, heardFile)), heardFile, "audio/mpeg"),
-      transcribeMedia(fs.readFileSync(path.join(jobDir, line.file)), line.file, "audio/mpeg"),
+      transcribeMedia(fs.readFileSync(path.join(jobDir, heardFile)), heardFile, "audio/mpeg", { language: opts.lang?.stt }),
+      transcribeMedia(fs.readFileSync(path.join(jobDir, line.file)), line.file, "audio/mpeg", { language: opts.lang?.stt }),
     ]);
     const src = heard?.words ?? [];
     const dst = real?.words ?? [];
     // A clip that says something else, or says nothing, is not this line.
-    if (src.length < 2 || dst.length < 2 || wordsHeard(line.say, src) < 0.7) {
+    if (src.length < 2 || dst.length < 2 || wordsHeard(line.say, src, opts.lang?.norm) < 0.7) {
       console.warn(`[lip] beat ${idx} (${line.speaker}): the clip did not say the line - ordinary animation instead`);
       return null;
     }

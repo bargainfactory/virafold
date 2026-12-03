@@ -52,6 +52,9 @@ import { isLetterboxed } from "./letterbox";
 import type { LipLine } from "./lip-sync";
 // DRAFT-CUT (docs/draft-cut.md): every draft switch in this file is marked DRAFT-CUT.
 import { draftMarkAss, draftRes, openVoiceBank, promotionLine, voiceKey, VOICE_BANK_DIR } from "./draft-cut";
+// The per-language table (lang.ts): everything the renderer knows
+// about a film's spoken language is read from it.
+import { hasLang, langOf, spreadWords, type LangSpec } from "./lang";
 import {
   BLOOM_RE,
   DOLLY_RE,
@@ -790,7 +793,7 @@ async function renderOne(clip: Clip & { userEmail: string }): Promise<void> {
 // lands on the instant it is spoken. Costs about a cent per render on the
 // existing STT chain; estimates remain the fallback when no STT key is up.
 
-async function alignNarration(jobDir: string, voiceFile: string): Promise<TranscriptWord[] | null> {
+async function alignNarration(jobDir: string, voiceFile: string, language?: string | null): Promise<TranscriptWord[] | null> {
   try {
     const { transcribeMedia } = await import("./transcribe");
     const abs = path.join(jobDir, voiceFile);
@@ -810,7 +813,7 @@ async function alignNarration(jobDir: string, voiceFile: string): Promise<Transc
       name = "align.mp3";
       mime = "audio/mpeg";
     }
-    const res = await transcribeMedia(fs.readFileSync(sendAbs), name, mime);
+    const res = await transcribeMedia(fs.readFileSync(sendAbs), name, mime, { language });
     if (!res?.words?.length) return null;
     return res.words.map((w) => ({ w: w.w, s: w.s, e: w.e }));
   } catch {
@@ -959,23 +962,20 @@ const CINE_LOOK =
 // close-ups push, reveals rise, three-quarters travel diagonally), zooms
 // anchored center (the old default drifted toward the top-left corner),
 // a slow Dutch tilt under tension, and a brief jolt on impact beats.
-const IMPACT_RE = /\b(fell|falling|crash(ed)?|thunder|struck|slammed|shook|burst|collapsed|toppled)\b/i;
+// The word lists are the per-language table's (lang.ts camera); the names
+// below are its English lists, kept for the modules that import them.
+const EN_CAMERA = langOf("en").camera;
 
 // Camera v3 shot grammar — the award-film moves, chosen from the narration
 // itself so scripts direct the camera with plain words (documented in the kit).
-export const REACTION_RE =
-  /\b(gasped|stared|amazed|astonish|realiz|eyes (went|grew|widened)|mouth(s)? (fell|dropped)|could not believe|froze|breath (caught|held)|held (his|her|their) breath|openmouthed|speechless)\b/i;
-export const REVEAL_RE =
-  /\b(five thousand|ten thousand|whole (city|crowd|hillside|valley|army)|as far as (the eye|anyone)|stretched (from|across|out)|covered the (hill|earth|land)|from one (edge|horizon)|thousands upon thousands)\b/i;
-export const GOD_SEES_RE =
-  /\b(he saw (them|him|her)|god (saw|watched|remember(ed)?)|looked down (from|on|at)|heaven (saw|watched)|from (far )?above)\b/i;
-export const TRIUMPH_RE =
-  /\b(stood up (straight|tall)|rose to his feet|stepped forward|came up out|lifted (his|her) head|standing his tallest|walked out (free|into the morning))\b/i;
-export const VULNERABLE_RE =
-  /\b((all )?alone\b.*\b(pit|den|dark|thorn|road|sea|dust)|lay in the dust|small and (alone|shivering)|curled up|huddled|utterly alone)\b/i;
-export const CREEP_RE = /\b(breathing in the dark|golden eyes|crept|creeping|silence|held its breath|watching|waited in the dark)\b/i;
+export const REACTION_RE = EN_CAMERA.reaction as RegExp;
+export const REVEAL_RE = EN_CAMERA.reveal as RegExp;
+export const GOD_SEES_RE = EN_CAMERA.godSees as RegExp;
+export const TRIUMPH_RE = EN_CAMERA.triumph as RegExp;
+export const VULNERABLE_RE = EN_CAMERA.vulnerable as RegExp;
+export const CREEP_RE = EN_CAMERA.creep as RegExp;
 
-function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string {
+function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string, L: LangSpec = langOf("en")): string {
   const W = R.w, H = R.h;
   // The 8% oversized canvas exists ONLY for moves that use its margin: the
   // tension tilt, the impact jolt, and the edge-travelling pans (shots 0/4).
@@ -985,7 +985,7 @@ function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
   const needsMargin =
     shotPre === 0 || shotPre === 4 ||
     (mood === "tension" && (shotPre === 1 || shotPre === 2)) ||
-    IMPACT_RE.test(b.text);
+    L.camera.impact.test(b.text);
   const OW = needsMargin ? 2 * Math.round((W * 1.08) / 2) : W;
   const OH = needsMargin ? 2 * Math.round((H * 1.08) / 2) : H;
   const hold = Math.min(15, Math.floor(frames / 4));
@@ -1027,7 +1027,7 @@ function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
     mood === "tension" && (shot === 1 || shot === 2)
       ? `rotate=a='0.045*min(1\\,t/${secs})':ow=${OW}:oh=${OH}:c=black,`
       : "";
-  const jolt = IMPACT_RE.test(b.text)
+  const jolt = L.camera.impact.test(b.text)
     ? `crop=${W}:${H}:x='(iw-${W})/2+if(lt(n,12),9*sin(n*12.9),0)':y='(ih-${H})/2+if(lt(n,12),6*sin(n*17.3),0)'`
     : needsMargin
       ? `crop=${W}:${H}:x='(iw-${W})/2':y='(ih-${H})/2'`
@@ -1043,21 +1043,21 @@ function cameraV2(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
  * directed move set. plan.camera === "v3" gates it; old plans re-encode
  * exactly as rendered.
  */
-function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string {
+function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string, L: LangSpec = langOf("en")): string {
   const W = R.w, H = R.h;
   // All v3 moves are perfectly centered — render at final size (no oversize
   // canvas, no crop pass): zoompan rescales its input every output frame, so
   // the old 1.08x canvas cost 16.6% extra pixels for margin nothing used.
   const scale2 = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`;
   const t = b.text || "";
-  const gag = b.frame === true && !b.song && /[!?]["']?\s*$/.test(t.trim()) && t.length < 90;
+  const gag = b.frame === true && !b.song && (L.code === "en" ? /[!?]["']?\s*$/ : L.exclaimEnd).test(t.trim()) && t.length < 90;
 
   if (gag) {
     // Crash zoom: a fast comedic punch-in over 8 frames, then hold the look.
     const zp = `zoompan=z='if(lt(on,8),1+0.16*on/8,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
     return `${scale2},${zp}`;
   }
-  if (REACTION_RE.test(t)) {
+  if (L.camera.reaction.test(t)) {
     // Spielberg push-in: slow, committed, onto the realization.
     const hold = Math.min(8, Math.floor(frames / 6));
     const span = Math.max(1, frames - 1 - hold);
@@ -1066,7 +1066,7 @@ function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
     const zp = `zoompan=z='1+0.20*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
     return `${scale2},${zp}`;
   }
-  if (REVEAL_RE.test(t)) {
+  if (L.camera.reveal.test(t)) {
     // Pull-back reveal: tight on the small thing, widening into the scale.
     const span = Math.max(1, frames - 1);
     const P = `min(1,on/${span})`;
@@ -1074,12 +1074,12 @@ function cameraV3(b: FilmBeat, frames: number, R: PlayRes, mood: string): string
     const zp = `zoompan=z='1.22-0.22*${E}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
     return `${scale2},${zp}`;
   }
-  if ((mood === "night" || mood === "tension" || mood === "storm") && frames > 200 && (CREEP_RE.test(t) || VULNERABLE_RE.test(t))) {
+  if ((mood === "night" || mood === "tension" || mood === "storm") && frames > 200 && (L.camera.creep.test(t) || L.camera.vulnerable.test(t))) {
     // The imperceptible creep: so slow a child only feels it.
     const zp = `zoompan=z='1+0.035*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=30`;
     return `${scale2},${zp}`;
   }
-  return cameraV2(b, frames, R, mood);
+  return cameraV2(b, frames, R, mood, L);
 }
 
 function beatFrames(plan: FilmPlan, b: FilmBeat): number {
@@ -1198,10 +1198,10 @@ export async function renderBeatSegment(planDir: string, plan: FilmPlan, b: Film
       fc = `[0:v]${kb},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v3") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
+      fc = `[0:v]${cameraV3(b, frames, R, sceneMood(b.text, plan.lang), langOf(plan.lang))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}${iris}[v]`;
     } else if (plan.camera === "v2") {
       const { sceneMood } = await import("./music");
-      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
+      fc = `[0:v]${cameraV2(b, frames, R, sceneMood(b.text, plan.lang), langOf(plan.lang))},${rf}${look}vignette=PI/5,${fades},setsar=1,ass=${assName}[v]`;
     } else {
       const zoom =
         b.i % 2 === 0
@@ -1278,13 +1278,19 @@ export async function makeFilmCards(
     let brand = em > 0 ? title.slice(0, em) : "";
     // Series pre-title (director's lock): The Lamp & The Thread episodes
     // carry the original brand as their pre-title line.
-    if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
+    // (lang.ts cards: French « La Lampe et le Fil », « Suis la lumière. »)
+    const L = langOf(plan.lang);
+    if (/the lamp & the thread/i.test(brand)) brand = L.cards.seriesBrand;
     // Cards drop trailing parentheticals ("(Motion Picture)") — version notes,
     // not title material.
     const main = (em > 0 ? title.slice(em + 3) : title).replace(/\s*\([^)]*\)\s*$/, "").trim() || title;
     fs.writeFileSync(path.join(planDir, "card_main.txt"), main, "utf8");
     fs.writeFileSync(path.join(planDir, "card_brand.txt"), brand || " ", "utf8");
     fs.writeFileSync(path.join(planDir, "card_end.txt"), brand || main, "utf8");
+    // The end card's own line: English keeps its inline text; another
+    // language's goes through a text file (accents, apostrophes).
+    if (L.code !== "en") fs.writeFileSync(path.join(planDir, "card_end_main.txt"), L.cards.end, "utf8");
+    const endLine = L.code === "en" ? "text='Follow the light.'" : "textfile=card_end_main.txt";
     // The Register: features told so far, persisted across renders. A wide
     // feature adds its star when its cards are built.
     let stars = 0;
@@ -1357,7 +1363,7 @@ export async function makeFilmCards(
       "ffmpeg",
       ["-y", "-f", "lavfi", "-t", String(tail), "-i", `color=c=0x15112a:s=${R.w}x${R.h}:r=30`,
        "-vf",
-       `drawtext=fontfile=${titleFont()}:text='Follow the light.':fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
+       `drawtext=fontfile=${titleFont()}:${endLine}:fontsize=${big}:fontcolor=0xf2b63c:x=(w-text_w)/2:y=(h-text_h)/2,` +
        `drawtext=fontfile=${brandFont()}:textfile=card_end.txt:fontsize=${small}:fontcolor=0xf3ebdc:x=(w-text_w)/2:y=h*0.62,` +
        // The Register (series bible): one star per feature told so far — a
        // quiet constellation kids watch grow across the season.
@@ -1427,7 +1433,7 @@ export async function makeHook(
   try {
     const m = script.match(/^#\s*REPEATABLE\s*—\s*(.+)$/m);
     if (!m) return null;
-    const line = m[1].trim().replace(/^"|"$/g, "").trim();
+    const line = langOf(plan.lang).hookLine(m[1]);
     if (!line) return null;
     let hero: { file: string } | undefined;
     if (opts.title) {
@@ -1855,14 +1861,14 @@ export function shotMoveToKb(move: ShotCard["move"]):
   }
 }
 
-function framePrefixFor(text: string): string {
-  if (GOD_SEES_RE.test(text))
+function framePrefixFor(text: string, L: LangSpec = langOf("en")): string {
+  if (L.camera.godSees.test(text))
     return "seen from directly overhead in a God's-eye bird's-eye view, the figures small below: ";
-  if (TRIUMPH_RE.test(text))
+  if (L.camera.triumph.test(text))
     return "from a dramatic low angle, the figure standing tall against the sky: ";
-  if (VULNERABLE_RE.test(text))
+  if (L.camera.vulnerable.test(text))
     return "from a high angle looking down, the lone figure small in the lower third of the frame: ";
-  if (/\bthrough (his|her|their) (own )?eyes\b|point of view/i.test(text))
+  if (L.camera.pov.test(text))
     return "a first-person point-of-view shot, seen through the character's own eyes: ";
   return "";
 }
@@ -1883,6 +1889,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   fs.mkdirSync(jobDir, { recursive: true });
   const outAbs = path.join(RENDERS_DIR, `${clip.id}.mp4`);
   const defaultVoice = getCustomVoiceId(clip.userEmail);
+  // The film's language (lang.ts). A language the table does not hold is
+  // rendered as it always was: English rules, the heard words as captions.
+  const L = langOf(clip.lang);
+  const tabled = hasLang(clip.lang || "en");
+  const sttLang = tabled ? L.stt : null;
+  // Talking pictures need an engine proven to speak the language (lang.ts lipSync).
+  const lipLang = tabled && L.lipSync;
   // DRAFT-CUT (docs/draft-cut.md). `draft`: this film is a draft cut — every
   // paid motion, inspection and re-roll below is skipped and nothing it paints
   // is kept for other films. `voiceBank`: a draft saves each voice line it
@@ -1973,7 +1986,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // DRAFT-CUT: no speaking close-ups in a draft (paid video), nor in a
       // render promoted from one (the clip's own speech would replace the
       // draft's line and move the timing); such lines lip-sync below instead.
-      if (!voiceBank.active && clip.animate === 3 && (clip.lang || "en") === "en") {
+      if (!voiceBank.active && clip.animate === 3 && lipLang) {
         const { isXaiVoice } = await import("./dialogue");
         // Voice-consistency guard: a character whose lines route to
         // ElevenLabs (elevenVoiceMap) must NOT get xAI-voiced lip-sync
@@ -2200,7 +2213,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       {
         // Rhymed runs only — quick spoken banter is not a song (story-forms).
         const { songLines } = await import("./story-forms");
-        const sung = songLines(segs.map((sg) => ({ frame: isFrameLine(sg.line), speaker: sg.line.speaker, text: sg.line.text })));
+        const sung = songLines(
+          segs.map((sg) => ({ frame: isFrameLine(sg.line), speaker: sg.line.speaker, text: sg.line.text })),
+          L.code === "en" ? undefined : L.lastWord
+        );
         sung.forEach((v, k) => { if (v) segs[k].song = true; });
       }
       // Comic and interactive timing: a flat 0.3s gap between every line reads
@@ -2211,9 +2227,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // rule the score uses to find the pause and keep music under it).
       const { isPauseLine } = await import("./music");
       for (const s of segs) {
-        s.gap = isPauseLine(s.line.text)
+        s.gap = isPauseLine(s.line.text, L.code)
           ? 2.5
-          : !s.song && isFrameLine(s.line) && /[!?]["']?$/.test(s.line.text.trim())
+          : !s.song && isFrameLine(s.line) && L.exclaimEnd.test(s.line.text.trim())
             ? 0.7
             : LINE_GAP;
       }
@@ -2262,7 +2278,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // the character's own reading (lip-sync.ts). Never the narrator, never
       // the voice of God (who is never shown), never a sung line.
       const lipOf = (sg: (typeof segs)[number]): LipLine | undefined => {
-        if (clip.animate !== 3 || (clip.lang || "en") !== "en" || sg.song || sg.speak) return undefined;
+        if (clip.animate !== 3 || !lipLang || sg.song || sg.speak) return undefined;
         const who = (sg.line.speaker ?? "").trim();
         if (!who || /^narrator$/i.test(who) || /^(voice|god|the voice)\b/i.test(who)) return undefined;
         const say = stripEmotionTags(spokenOf(sg.line.text)).replace(/\s+/g, " ").trim();
@@ -2321,7 +2337,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // 6,814 "words" for 2,754 spoken), so the recognition looked too thin
         // to trust (the 50% tests below), script captions were skipped, and
         // the estimate — directions and all — was burned into the film.
-        for (const w of estimateWords(stripEmotionTags(spokenOf(s.line.text)), s.dur)) {
+        // (Another language's caption words are cut by its own rule: lang.ts.)
+        const spokenLine = stripEmotionTags(spokenOf(s.line.text));
+        for (const w of L.code === "en" ? estimateWords(spokenLine, s.dur) : spreadWords(L.captionTokens(spokenLine), s.dur)) {
           words.push({
             ...w,
             s: w.s + t,
@@ -2432,7 +2450,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       dialogueBeats = beatsAcc;
       // Forced alignment: true word timings from the stitched narration,
       // with each word re-assigned its line's speaker for the caption tints.
-      const aligned = await alignNarration(jobDir, voiceFile);
+      const aligned = await alignNarration(jobDir, voiceFile, sttLang);
       // The script is the truth about the WORDS; recognition is only the clock.
       // Recognised text captioned "Bethel" as "APPLE" and "manna" as "MANOR",
       // dropped whole sung lines, and (assigning words to speakers by time
@@ -2440,18 +2458,19 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // So caption the script's own words on the recogniser's timings; the
       // window mapping below remains only as the fallback for a recognition
       // too poor to act as a clock.
-      // English only. The aligner splits words on spaces and compares them in
-      // plain ASCII, so in a dubbed film it would drop accented words ("à",
-      // "é") and caption a Cyrillic, Arabic or CJK script with nothing but its
-      // digits and Latin names. Dubs keep the heard words, as before.
-      const scriptIsEnglish = (clip.lang || "en") === "en";
+      // Every language of the table (lang.ts): each has its own word fold
+      // (accents, « », apostrophes) and its own way of cutting a line into
+      // caption words. A language the table does not hold keeps the heard
+      // words, as before — folded in plain ASCII, a Cyrillic, Arabic or CJK
+      // script would be captioned with nothing but its digits and Latin names.
+      const scriptCaptions = tabled;
       let scripted: TranscriptWord[] | null = null;
-      if (scriptIsEnglish && aligned && aligned.length >= words.length * 0.5) {
+      if (scriptCaptions && aligned && aligned.length >= words.length * 0.5) {
         const { scriptCaptionWords } = await import("./caption-align");
         let lt = 0;
         const capLines = segs.map((seg) => {
           const slot = {
-            tokens: stripEmotionTags(spokenOf(seg.line.text)).split(/\s+/).filter(Boolean),
+            tokens: L.captionTokens(stripEmotionTags(spokenOf(seg.line.text))),
             s: lt,
             e: lt + seg.dur,
             ...(seg.sp !== undefined ? { sp: seg.sp } : {}),
@@ -2460,7 +2479,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           lt += seg.dur + (seg.gap ?? LINE_GAP);
           return slot;
         });
-        scripted = scriptCaptionWords(capLines, aligned);
+        scripted = scriptCaptionWords(capLines, aligned, L.norm);
         if (!scripted) console.warn("[captions] recognition too far from the script — falling back to heard words");
       }
       if (scripted) {
@@ -2478,7 +2497,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // timing from alignment.
           const divine = /^(voice|god|the voice)$/i.test(seg.line.speaker.trim());
           const fix = divine
-            ? stripEmotionTags(spokenOf(seg.line.text)).split(/\s+/).filter(Boolean)
+            ? L.captionTokens(stripEmotionTags(spokenOf(seg.line.text)))
             : null;
           windows.push({
             s: wt,
@@ -2546,7 +2565,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       duration = (await probeDuration(voicePath)) ?? 0;
       if (!duration) throw new Error("could not read the narration's duration");
       words = estimateWords(clip.script, duration);
-      const aligned = await alignNarration(jobDir, "voice.mp3");
+      const aligned = await alignNarration(jobDir, "voice.mp3", sttLang);
       if (aligned && aligned.length >= words.length * 0.5) words = aligned;
     }
 
@@ -3213,7 +3232,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             kinds[i - 1] === "image" &&
             /\.png$/.test(images[i - 1] ?? "") &&
             !directionOf(scene.text) &&
-            !/\bso,? little ones\b|the lesson|remember (this|that|it)|carry (this |it )?to bed|say (them|it) with me|follow (for|the next)/i.test(scene.text)
+            !(L.story.lesson.test(scene.text) || L.story.signOff.test(scene.text))
           ) {
             try {
               fs.copyFileSync(path.join(jobDir, images[i - 1]), path.join(jobDir, name));
@@ -3255,13 +3274,11 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           // the value lands with a picture, not just words.
           const lessonBeat =
             beatFrame === true &&
-            /\bso,? little ones\b|the lesson|remember (this|that|it)|carry (this |it )?to bed|say (them|it) with me/i.test(
-              scene.text
-            );
+            L.story.lesson.test(scene.text);
           // The series sign-off beat gets its ONE canonical image — every
           // model invents strangers with Victorian lanterns for "follow for
           // the next story", so this shot is decided here, not negotiated.
-          const signOff = /follow (for|the next)/i.test(scene.text) && i >= scenes.length - 2;
+          const signOff = L.story.signOff.test(scene.text) && i >= scenes.length - 2;
           const beatSubject = signOff
             ? "A single glowing clay oil lamp with a small warm flame resting on a stone windowsill, under a deep indigo starry night sky, warm amber light spilling onto the stone, no people, no animals"
             : beatFrame === true
@@ -3273,8 +3290,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   // cinematography outranks the planner's framing guess. The
                   // guard matters: "aerial shot"/"the camera" wording once made
                   // the painter DRAW a camera lens and drift photoreal.
-                  `${directionOf(scene.text) ? `Shot direction (never draw a camera, lens, frame or any filming equipment — these words only describe the view; keep this film's one consistent illustration style; stage ONE readable action, the subject's pose legible even in silhouette):${directionOf(scene.text)}. The shot: ` : ""}${framePrefixFor(scene.text)}${scene.imageSubject} — faithfully illustrating exactly this narration moment: "${spokenOf(scene.text).slice(0, 130)}"`
-                : `${directionOf(scene.text) ? `Shot direction (never draw a camera, lens, frame or any filming equipment — these words only describe the view; keep this film's one consistent illustration style; stage ONE readable action, the subject's pose legible even in silhouette):${directionOf(scene.text)}. The shot: ` : ""}${framePrefixFor(scene.text)}${spokenOf(scene.text).slice(0, 120)}`;
+                  `${directionOf(scene.text) ? `Shot direction (never draw a camera, lens, frame or any filming equipment — these words only describe the view; keep this film's one consistent illustration style; stage ONE readable action, the subject's pose legible even in silhouette):${directionOf(scene.text)}. The shot: ` : ""}${framePrefixFor(scene.text, L)}${scene.imageSubject} — faithfully illustrating exactly this narration moment: "${spokenOf(scene.text).slice(0, 130)}"`
+                : `${directionOf(scene.text) ? `Shot direction (never draw a camera, lens, frame or any filming equipment — these words only describe the view; keep this film's one consistent illustration style; stage ONE readable action, the subject's pose legible even in silhouette):${directionOf(scene.text)}. The shot: ` : ""}${framePrefixFor(scene.text, L)}${spokenOf(scene.text).slice(0, 120)}`;
           // Deterministic character casting (the Ep1 lesson): a design block in
           // the prompt means the model PAINTS that character, whatever any
           // "only if named" clause says — so the decision of who belongs in a
@@ -3672,8 +3689,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             castPresent: castedBeats.has(i),
             names: castNames,
             places: placeNames,
-            endCard: i === scenes.length - 1 && /end card|final image|like and follow/i.test(text),
-            signOff: /follow (for|the next)/i.test(text) && i >= scenes.length - 2,
+            endCard: i === scenes.length - 1 && L.story.endCard.test(text),
+            signOff: L.story.signOff.test(text) && i >= scenes.length - 2,
           });
         };
 
@@ -4014,6 +4031,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                       line: lipLine,
                       scene: beatDir,
                       frame: (beats[idx] as { frame?: boolean }).frame === true,
+                      ...(L.code === "en" ? {} : { lang: { stt: sttLang, norm: L.norm } }),
                     });
                     if (made) {
                       images[idx] = made;
@@ -4259,7 +4277,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // where each pause falls).
       const score = await buildScore(
         jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, parseScorePlan(clip.script ?? ""),
-        { fillHoles: seriesFilm, words }
+        { fillHoles: seriesFilm, words, lang: L.code }
       ).catch(() => null);
       if (score) {
         plan.music = score;
@@ -4267,7 +4285,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       }
       // SFX/ambience layer: synthesized soundscapes (fireside crackle under
       // the frame, wind on journeys, waves at sea) windowed over the film.
-      const amb = await buildAmbience(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0).catch(() => null);
+      const amb = await buildAmbience(jobDir, planBeats, t0, plan.lead ?? 0, plan.tail ?? 0, L.code).catch(() => null);
       if (amb) plan.ambience = amb;
       // The foley/motif effects track (sfx.ts): per-beat sound effects + the
       // series' 4-note shadow motif, pre-mixed into one input for the splicer.
@@ -4278,7 +4296,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           planBeats,
           plan.lead ?? 0,
           (plan.lead ?? 0) + t0 + (plan.tail ?? 0),
-          storyCastNames
+          storyCastNames,
+          L.code
         );
       } catch (e) {
         console.error("[sfx] skipped:", String(e instanceof Error ? e.message : e).slice(0, 120));
@@ -4349,7 +4368,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       try {
         const { llmComplete } = await import("./generate");
         const res = await llmComplete(
-          "From this children's Bible screenplay, extract study notes for a YouTube description. Return JSON: scripture = the passage(s) the script retells or quotes (e.g. 'Luke 10:25-37'); facts = 2 to 4 one-sentence historical, geographical, cultural or religious-context facts THAT THE SCRIPT ITSELF STATES (e.g. what a denarius was worth, why Samaritans and Jews were estranged, the geography of a road). Never invent facts the script doesn't contain.",
+          "From this children's Bible screenplay, extract study notes for a YouTube description. Return JSON: scripture = the passage(s) the script retells or quotes (e.g. 'Luke 10:25-37'); facts = 2 to 4 one-sentence historical, geographical, cultural or religious-context facts THAT THE SCRIPT ITSELF STATES (e.g. what a denarius was worth, why Samaritans and Jews were estranged, the geography of a road). Never invent facts the script doesn't contain." + L.notes.writeIn,
           clip.script.slice(0, 7000),
           {
             type: "object",
@@ -4366,7 +4385,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           const n = JSON.parse(res.text) as { scripture: string; facts: string[] };
           if (n.scripture) {
             const notes = [
-              `📖 Scripture: ${n.scripture}`,
+              `${L.notes.scripture} ${n.scripture}`,
               ...n.facts.slice(0, 4).map((f) => `• ${f}`),
             ].join("\n");
             // Mutate in memory: the final updateClip composes reason from
@@ -4384,21 +4403,23 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         const lead = plan.lead ?? 0;
         const fmt = (s: number) =>
           `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-        const marks: { t: number; label: string }[] = [{ t: 0, label: "Opening" }];
-        if (lead > 0) marks.push({ t: lead, label: "By the lamplight" });
+        // The labels and the memory-verse line are the film's language (lang.ts chapters).
+        const CH = L.chapters;
+        const marks: { t: number; label: string }[] = [{ t: 0, label: CH.opening }];
+        if (lead > 0) marks.push({ t: lead, label: CH.lamplight });
         const firstStory = planBeats.find((b) => b.frame !== true);
-        if (firstStory) marks.push({ t: lead + firstStory.start, label: "The story begins" });
+        if (firstStory) marks.push({ t: lead + firstStory.start, label: CH.story });
         let inSong = false;
         let verseDone = false;
         for (const b of planBeats) {
-          if (b.song && !inSong) marks.push({ t: lead + b.start, label: "Sing along" });
+          if (b.song && !inSong) marks.push({ t: lead + b.start, label: CH.song });
           inSong = b.song === true;
-          if (!verseDone && /lamp down low/i.test(b.text)) {
-            marks.push({ t: lead + b.start, label: "The memory verse" });
+          if (!verseDone && L.story.verse.test(b.text)) {
+            marks.push({ t: lead + b.start, label: CH.verse });
             verseDone = true;
           }
         }
-        marks.push({ t: lead + t0, label: "Goodnight" });
+        marks.push({ t: lead + t0, label: CH.goodnight });
         marks.sort((a, b) => a.t - b.t);
         // YouTube needs chapters at least 10s apart — spacing measured against
         // the last KEPT mark, so one crowded label never knocks out the rest.
@@ -4407,7 +4428,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
           if (!kept.length || m.t - kept[kept.length - 1].t >= 10) kept.push(m);
         }
         if (kept.length >= 3) {
-          const block = `Chapters:\n${kept.map((m) => `${fmt(m.t)} ${m.label}`).join("\n")}`;
+          const block = `${CH.header}\n${kept.map((m) => `${fmt(m.t)} ${m.label}`).join("\n")}`;
           clip.reason = clip.reason?.trim() ? `${clip.reason.trim()}\n\n${block}` : block;
         }
       } catch {
@@ -4467,7 +4488,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       try {
         const { llmComplete } = await import("./generate");
         const r = await llmComplete(
-          "From this children's Bible-story screenplay, write the YouTube description's study notes: first a warm two-sentence summary; then a line starting 'Scripture:' naming the book and chapter(s) the story retells plus the memory verse reference; then 'In this episode you'll learn:' with 3-5 short bullet facts the script actually teaches (geography, customs, word meanings — only things the script really says). Plain text, hyphen bullets, no markdown headers, no hashtags, under 140 words. Return JSON {notes}.",
+          "From this children's Bible-story screenplay, write the YouTube description's study notes: first a warm two-sentence summary; then a line starting 'Scripture:' naming the book and chapter(s) the story retells plus the memory verse reference; then 'In this episode you'll learn:' with 3-5 short bullet facts the script actually teaches (geography, customs, word meanings — only things the script really says). Plain text, hyphen bullets, no markdown headers, no hashtags, under 140 words. Return JSON {notes}." + (L.code === "en" ? "" : L.notes.writeIn + " Translate the two labels as well."),
           clip.script.slice(0, 6000),
           { type: "object", properties: { notes: { type: "string" } }, required: ["notes"], additionalProperties: false },
           { tier: "standard", maxTokens: 400, context: "study-notes" }
@@ -4481,9 +4502,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       }
     }
     const disclosures = [
-      brollProviders.size ? `Stock footage: ${[...brollProviders].join(", ")}.` : "",
-      ugcUsed ? "The presenter in this video is AI-generated and AI-animated." : "",
-      !ugcUsed && animUsed ? "Some scenes feature AI-generated motion (xAI Imagine)." : "",
+      brollProviders.size ? L.notes.stock([...brollProviders].join(", ")) : "",
+      ugcUsed ? L.notes.presenter : "",
+      !ugcUsed && animUsed ? L.notes.motion : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -4948,7 +4969,7 @@ export async function composeEpisodeThumb(
   const full = title.replace(/\s*\([^)]*\)\s*$/, "").trim();
   const em = full.includes(" — ") ? full.indexOf(" — ") : -1;
   let brand = em > 0 ? full.slice(0, em).trim() : "";
-  if (/the lamp & the thread/i.test(brand)) brand = "Lamplight Bible Stories";
+  if (/the lamp & the thread/i.test(brand)) brand = langOf(plan.lang).cards.seriesBrand;
   let main = (em > 0 ? full.slice(em + 3) : full).trim();
   let ep = "";
   const m = main.match(/^(S\d+\s*E\d+)\s*[:.—-]\s*(.+)$/i);

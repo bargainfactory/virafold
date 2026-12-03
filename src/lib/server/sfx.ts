@@ -143,7 +143,9 @@ export async function ensureFilmSfx(
   beats: FilmBeat[],
   lead: number,
   total: number,
-  castNames: string[] = []
+  castNames: string[] = [],
+  /** The film's language (clips.lang): the scenes below are then in it. */
+  lang: string = "en"
 ): Promise<string | null> {
   const key = resolveField("voiceover", "elevenlabsApiKey");
   if (!key) return null;
@@ -156,7 +158,8 @@ export async function ensureFilmSfx(
   for (let at = 0; at < candidates.length; at += 50) {
     const chunk = candidates.slice(at, at + 50);
     const res = await llmComplete(
-      'For each numbered animated-storybook scene, give ONE short concrete sound-effect description (max 9 words: physical sounds only — footsteps, wind, water, fire, animals, fabric, stone; NEVER music, NEVER voices or speech) or null where silence serves the scene better. Foley should be occasional, not constant: return null for at least half. Return JSON {"sfx":[{"i":<scene number>,"desc":<string or null>}]}.',
+      'For each numbered animated-storybook scene, give ONE short concrete sound-effect description (max 9 words: physical sounds only — footsteps, wind, water, fire, animals, fabric, stone; NEVER music, NEVER voices or speech) or null where silence serves the scene better. Foley should be occasional, not constant: return null for at least half. Return JSON {"sfx":[{"i":<scene number>,"desc":<string or null>}]}.' +
+        (lang === "en" ? "" : " The scenes may be written in another language; write every description in English."),
       chunk.map((b) => `#${b.i}: ${b.text.replace(/\[\[[^\]]*\]\]/g, " ").slice(0, 90)}`).join("\n"),
       SFX_SCHEMA as unknown as Record<string, unknown>,
       { tier: "fast", maxTokens: 1800, context: "sfx" }

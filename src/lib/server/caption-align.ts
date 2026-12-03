@@ -26,7 +26,8 @@ export interface CaptionLine {
   k?: number;
 }
 
-const norm = (w: string) =>
+/** The English fold (lang.ts holds every language's; the caller passes its own). */
+const enNorm = (w: string) =>
   w
     .toLowerCase()
     .replace(/[’‘]/g, "'")
@@ -71,7 +72,12 @@ const SLOT_SLACK = 0.45;
  * clock. Returns null when the recognition does not resemble the script well
  * enough to act as a clock (the caller keeps its window-based fallback).
  */
-export function scriptCaptionWords(lines: CaptionLine[], heard: TranscriptWord[]): TranscriptWord[] | null {
+export function scriptCaptionWords(
+  lines: CaptionLine[],
+  heard: TranscriptWord[],
+  /** How a word is folded for comparison (lang.ts norm); English when absent. */
+  norm: (w: string) => string = enNorm
+): TranscriptWord[] | null {
   const S: { n: string; t: string; li: number }[] = [];
   const first = lines.map(() => -1);
   const last = lines.map(() => -1);

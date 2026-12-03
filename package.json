@@ -16,7 +16,8 @@
     "test:finish-qm": "node --test scripts/finish-quality.test.mjs scripts/finish-melody.test.mjs",
     "test:gate": "node --test scripts/clip-gate.test.mjs",
     "test:upscale": "node --test scripts/upscale.test.mjs",
-    "test:draft": "node --test scripts/draft-cut.test.mjs"
+    "test:draft": "node --test scripts/draft-cut.test.mjs",
+    "test:lang": "node --test scripts/lang.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

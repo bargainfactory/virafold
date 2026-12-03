@@ -1,6 +1,9 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+// The per-language table (lang.ts). The ".ts" is written out because this file is
+// also loaded as it stands by node (the tests, tools/reuse-dub.mjs).
+import { langOf, type LangSpec } from "./lang.ts";
 
 /**
  * Score engine: public-domain and original cues composed as MIDI (flute
@@ -581,36 +584,24 @@ type Mood =
   | "theme" | "morning" | "shepherd" | "joy" | "night" | "tension" | "wonder"
   | "sorrow" | "majesty" | "travel" | "storm";
 
-const TENSION_RE =
-  /\b(storm|wind|waves?|thunder|afraid|fear|lions?|giant|robbers?|danger|pit|prison|flood|trouble|enem|sink|dark)\b/i;
-const SORROW_RE =
-  /\b(wept|weeping|cried|tears|sad(ness)?|sorrow|alone|lonely|missed|mourn|grie(f|ved)|heart (sank|broke)|half alive)\b/i;
-const JOY_RE =
-  /\b(rejoice|celebrat|party|laugh|found|healed|home|rainbow|feast|joy|glad|danced|sang|sing|thank|hooray|welcome)\b/i;
-const MAJESTY_RE =
-  /\b(glory|praise|holy|worship|altar|decree|throne|king of|heavens? declare|salvation belongs)\b/i;
-const WONDER_RE =
-  /\b(let there be|creat|heavens?|miracle|spoke|light broke|amazed|wonder|obey|stars? (came|declare)|very good)\b/i;
-const NIGHT_RE = /\b(night|sleep|asleep|lamp down|bed(time)?|quiet|still|hush|moonlit|evening)\b/i;
-const TRAVEL_RE =
-  /\b(road|journey|set out|sailed|traveled|walked (all|for|down)|miles|path wound|caravan|marched)\b/i;
+// The mood word lists live in the per-language table (lang.ts).
+const EN = langOf("en");
 
 /** Shared scene-mood read — the score and the camera breathe together. */
-export function sceneMood(text: string): Mood {
-  return moodFor(text);
+export function sceneMood(text: string, lang?: string | null): Mood {
+  return moodFor(text, langOf(lang));
 }
 
-const STORM_MOOD_RE = /\b(storm|thunder|tempest|gale|howl(ing|ed)?|waves? (rose|broke|towered)|wall of (black )?water|sky collapsed)\b/i;
-
-function moodFor(text: string): Mood {
-  if (STORM_MOOD_RE.test(text)) return "storm";
-  if (TENSION_RE.test(text)) return "tension";
-  if (SORROW_RE.test(text)) return "sorrow";
-  if (JOY_RE.test(text)) return "joy";
-  if (MAJESTY_RE.test(text)) return "majesty";
-  if (WONDER_RE.test(text)) return "wonder";
-  if (NIGHT_RE.test(text)) return "night";
-  if (TRAVEL_RE.test(text)) return "travel";
+function moodFor(text: string, L: LangSpec = EN): Mood {
+  const m = L.mood;
+  if (m.storm.test(text)) return "storm";
+  if (m.tension.test(text)) return "tension";
+  if (m.sorrow.test(text)) return "sorrow";
+  if (m.joy.test(text)) return "joy";
+  if (m.majesty.test(text)) return "majesty";
+  if (m.wonder.test(text)) return "wonder";
+  if (m.night.test(text)) return "night";
+  if (m.travel.test(text)) return "travel";
   return "shepherd";
 }
 
@@ -729,25 +720,14 @@ async function ensureSfx(kind: Sfx): Promise<string | null> {
 
 // Keyword → foley. Scripts direct their own sound by using these words at the
 // moment the thing happens (the kit documents the palette).
-const SFX_TRIGGERS: { kind: Sfx; re: RegExp }[] = [
-  { kind: "thunder", re: /\b(thunder|lightning|crack(ed)? across the sky)\b/i },
-  { kind: "splash", re: /\b(splash(ed)?|overboard|into the (sea|waves|water)|plunged)\b/i },
-  { kind: "coins", re: /\b(coins?|denari(us|i)|silver pieces|pieces of silver|gold pieces|clink(ed)?)\b/i },
-  { kind: "knock", re: /\b(knock(ed)?|pounded on|hammer-blow|hammered|thudded)\b/i },
-  { kind: "whoosh", re: /\b(sling (sang|whirled)|whirled|whoosh(ed)?|swooped|rushed past)\b/i },
-  { kind: "sparkle", re: /\b(let there be light|light broke|shone|glowed to life|healed|rainbow|miracle)\b/i },
-];
+// The word lists are the per-language table's (lang.ts: foley, ambience).
 
-const SEA_RE = /\b(sea|waves?|boat|shore|harbor|sail|deep dark sea|fish)\b/i;
-const STORMY_RE = /\b(storm|thunder|tempest|howl|gale)\b/i;
-const RAIN_RE = /\b(rain(ed|ing|drops)?|drizzle|downpour|drummed on the (great )?roof)\b/i;
-
-function ambFor(text: string, frame: boolean | undefined): Amb | null {
+function ambFor(text: string, frame: boolean | undefined, L: LangSpec = EN): Amb | null {
   if (frame) return "fireside";
-  if (STORMY_RE.test(text)) return "storm";
-  if (RAIN_RE.test(text)) return "rain";
-  if (SEA_RE.test(text)) return "waves";
-  const m = moodFor(text);
+  if (L.ambience.stormy.test(text)) return "storm";
+  if (L.ambience.rain.test(text)) return "rain";
+  if (L.ambience.sea.test(text)) return "waves";
+  const m = moodFor(text, L);
   if (m === "night") return "crickets";
   if (m === "travel" || m === "tension") return "wind";
   return null;
@@ -762,9 +742,12 @@ export async function buildAmbience(
   beats: { text: string; start: number; dur: number; frame?: boolean; song?: boolean }[],
   duration: number,
   lead: number,
-  tail: number
+  tail: number,
+  /** The film's language (clips.lang); English when absent. */
+  lang?: string | null
 ): Promise<string | null> {
   try {
+    const L = langOf(lang);
     const total = lead + duration + tail;
     // One-shot foley hits: scan the beats for trigger words. One hit per
     // beat, never during a song, 8s cooldown per kind so nothing spams.
@@ -772,7 +755,7 @@ export async function buildAmbience(
     const lastAt: Partial<Record<Sfx, number>> = {};
     for (const b of beats) {
       if (b.song) continue;
-      for (const t of SFX_TRIGGERS) {
+      for (const t of L.foley) {
         if (!t.re.test(b.text)) continue;
         const at = lead + b.start + 0.3;
         if (lastAt[t.kind] !== undefined && at - lastAt[t.kind]! < 8) continue;
@@ -786,7 +769,7 @@ export async function buildAmbience(
       { amb: null, start: 0, end: lead },
     ];
     for (const b of beats) {
-      const amb = ambFor(b.text, b.frame);
+      const amb = ambFor(b.text, b.frame, L);
       const start = lead + b.start;
       const end = start + b.dur;
       const prev = raw[raw.length - 1];
@@ -874,17 +857,16 @@ export async function buildAmbience(
 type ScoreCue = Mood | "song" | "quiet" | "jingle" | "lullaby" | "heaven" | "scored";
 
 // Heaven speaks or sings: the wordless choir (composed library only).
-const HEAVEN_RE = /\b(angels?|heavenly host|glory to god|glory of the lord|heavens? (was |were )?opened|hosanna)\b/i;
-// The golden thread: Naomi's "watch the lamp" look-backs, and a promise kept.
-const THREAD_RE =
-  /watch the lamp|came true|promise kept|kept his (word|promise)|just as (the angel|he|it) had (told|said)|no word from god will ever fail/i;
+// (the phrases: lang.ts story.heaven)
+// The golden thread: Naomi's "watch the lamp" look-backs, and a promise kept
+// (lang.ts story.thread).
 
 /** The score cue for one spoken beat. The two library-only cues are chosen
  *  only when the library holds them — otherwise the mood cue plays as before. */
-function scoreCueFor(b: { text: string; frame?: boolean }): ScoreCue {
+function scoreCueFor(b: { text: string; frame?: boolean }, L: LangSpec = EN): ScoreCue {
   const spoken = b.text.replace(/\[\[[\s\S]*?\]\]/g, " ");
-  if (HEAVEN_RE.test(spoken) && elCue("heaven")) return "heaven";
-  const mood = moodFor(b.text);
+  if (L.story.heaven.test(spoken) && elCue("heaven")) return "heaven";
+  const mood = moodFor(b.text, L);
   // The lamp room has its own quiet lullaby whenever nothing dramatic is
   // being said there — the fireside is home, and should sound like it.
   if (b.frame === true && (mood === "shepherd" || mood === "night" || mood === "wonder") && elCue("lullaby")) return "lullaby";
@@ -900,13 +882,13 @@ function scoreCueFor(b: { text: string; frame?: boolean }): ScoreCue {
 // like any other line, with only a gentle dip across the answer pause itself.
 // A scene is a pause scene only when its OWN spoken words carry the phrase
 // (build 43 pulled short neighbours into the silence: "Penguins!", "EIGHT!").
-export const PAUSE_PHRASE_RE =
-  /say it (out loud|with me)|i'?ll wait|we'?ll wait|shout it|got it\?|do you have (it|them) in your mind/i;
+// The phrases are the per-language table's (lang.ts pause); this is the English list.
+export const PAUSE_PHRASE_RE = EN.pause as RegExp;
 /** The words a line speaks: [[directions]] are never heard. */
 const spokenWords = (text: string) => text.replace(/\[\[[\s\S]*?\]\]/g, " ");
 /** Does this line (or scene) ask the child to answer? Its own spoken words only. */
-export function isPauseLine(text: string): boolean {
-  return PAUSE_PHRASE_RE.test(spokenWords(text));
+export function isPauseLine(text: string, lang?: string | null): boolean {
+  return langOf(lang).pause.test(spokenWords(text));
 }
 /** Score rules a plan was scored with (plan.scoreV): 44 = music under the answer pauses. */
 export const SCORE_RULES = 44;
@@ -915,8 +897,7 @@ export const PAUSE_DIP_DB = -9;
 const PAUSE_DIP_FADE = 0.4;
 // The film's biggest lines get two seconds of silence first, then a bloom —
 // nothing makes a miracle land like the music holding its breath.
-const CLIMAX_RE =
-  /the light came down|the word became flesh|it is finished|he is not here|he has risen|lazarus,? come out|this is my beloved son|\bpeace\.?,? be still\b|let there be light|your faith has made you|today,? salvation|and he answered me|it is very good|rise,? and go your way|the battle is the lord'?s|god himself will provide|the lord has made room|i am with you wherever you go/i;
+// (the lines: lang.ts story.climax)
 
 /** The series' signature jingle, composed ONCE via ElevenLabs Music and reused
  *  by every film — repetition is what turns a jingle into a ritual. */
@@ -1278,11 +1259,12 @@ const put = (a: Samples, i: number, v: number) => {
  */
 export function answerPauses(
   beats: { text: string; start: number; dur: number; song?: boolean }[],
-  words?: { s: number; e: number }[] | null
+  words?: { s: number; e: number }[] | null,
+  lang?: string | null
 ): (Span & { beat: number })[] {
   const out: (Span & { beat: number })[] = [];
   beats.forEach((b, k) => {
-    if (b.song || !isPauseLine(b.text)) return;
+    if (b.song || !isPauseLine(b.text, lang)) return;
     const bs = b.start;
     const be = b.start + b.dur;
     const ws = (words ?? []).filter((w) => w.s >= bs - 0.05 && w.e <= be + 0.05).sort((x, y) => x.s - y.s);
@@ -1611,9 +1593,12 @@ export async function buildScore(
     fillHolesUntil?: number;
     /** The film's word timings (voice time): where its answer pauses fall. */
     words?: { s: number; e: number }[] | null;
+    /** The film's language (clips.lang); English when absent. */
+    lang?: string | null;
   }
 ): Promise<string | null> {
   try {
+    const L = langOf(opts?.lang);
     const total = lead + duration + tail;
     // The film's own composed score, when its script carries a plan.
     const through = await composeThrough(planDir, beats, lead, total, scorePlan).catch(() => null);
@@ -1634,7 +1619,7 @@ export async function buildScore(
       } else {
         if (inSong) jingleDone = true;
         inSong = false;
-        cue = through ? "scored" : scoreCueFor(b);
+        cue = through ? "scored" : scoreCueFor(b, L);
       }
       const start = lead + b.start;
       const end = start + b.dur;
@@ -1674,7 +1659,7 @@ export async function buildScore(
     // (max two per film, min 60s apart), splitting whatever window holds it.
     const climaxAts: number[] = [];
     for (const b of beats) {
-      if (!CLIMAX_RE.test(b.text)) continue;
+      if (!L.story.climax.test(b.text)) continue;
       const at = lead + b.start;
       if (climaxAts.length >= 2 || (climaxAts.length && at - climaxAts[climaxAts.length - 1] < 60)) continue;
       climaxAts.push(at);
@@ -1814,7 +1799,7 @@ export async function buildScore(
         ...carved.filter((w) => w.cue === "quiet").map((q) => ({ start: q.start - 1.6, end: q.end + 1.0 })),
         ...writtenHush((through ?? []).flatMap((mv) => mv.sections ?? [])),
       ];
-      const dips = answerPauses(beats, opts?.words).map((p) => ({ start: lead + p.start, end: lead + p.end }));
+      const dips = answerPauses(beats, opts?.words, opts?.lang).map((p) => ({ start: lead + p.start, end: lead + p.end }));
       let done: Awaited<ReturnType<typeof finishScoreBed>> = null;
       try {
         done = await finishScoreBed(path.join(planDir, bedName), { fill: until ? { asked, spans, until, total } : null, dips });
@@ -1839,7 +1824,7 @@ export async function buildScore(
       const w = await ensureCue("stinger");
       if (w) hits.push({ wav: w, at: 0.4, vol: 0.75 });
     }
-    const sparkleRe = SFX_TRIGGERS.find((t) => t.kind === "sparkle")!.re;
+    const sparkleRe = L.foley.find((t) => t.kind === "sparkle")!.re;
     let lastSting = -999;
     for (const b of beats) {
       if (b.song) continue;
@@ -1861,9 +1846,9 @@ export async function buildScore(
         if (b.song) continue;
         const spoken = b.text.replace(/\[\[[\s\S]*?\]\]/g, " ");
         const at = lead + b.start;
-        if (!THREAD_RE.test(spoken) || at - lastThread < 40) continue;
+        if (!L.story.thread.test(spoken) || at - lastThread < 40) continue;
         lastThread = at;
-        hits.push({ wav: w!, at: at + 0.3, vol: /watch the lamp/i.test(spoken) ? 1.1 : 1.4 });
+        hits.push({ wav: w!, at: at + 0.3, vol: L.story.threadLamp.test(spoken) ? 1.1 : 1.4 });
         if (++count >= 8) break;
       }
     }

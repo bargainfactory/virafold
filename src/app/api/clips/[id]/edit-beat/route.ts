@@ -135,7 +135,7 @@ export async function POST(
           // A series film stays free of music holes (the whole film, build
           // 44), and every film keeps music under its answer pauses.
           const fillHoles = plan.wide === true && !!plan.hook;
-          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, undefined, { fillHoles, words: plan.words }).catch(() => null);
+          const score = await buildScore(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.motifs, undefined, { fillHoles, words: plan.words, lang: plan.lang }).catch(() => null);
           if (score) {
             plan.music = score;
             plan.scoreV = SCORE_RULES;
@@ -144,7 +144,7 @@ export async function POST(
         // Same for the ambience layer — its windows are baked to beat timings.
         if (plan.ambience) {
           const { buildAmbience } = await import("@/lib/server/music");
-          const amb = await buildAmbience(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0).catch(() => null);
+          const amb = await buildAmbience(dir, plan.beats, plan.duration, plan.lead ?? 0, plan.tail ?? 0, plan.lang).catch(() => null);
           if (amb) plan.ambience = amb;
           else delete plan.ambience;
         }

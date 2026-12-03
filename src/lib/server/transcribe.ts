@@ -67,8 +67,13 @@ function parseXaiWords(data: unknown): TranscriptWord[] | null {
 export async function transcribeMedia(
   bytes: Buffer,
   fileName: string,
-  mimeType: string
+  mimeType: string,
+  /** language: the spoken language when the caller knows it (lang.ts stt —
+   *  "fr", "es"). Absent, nothing is sent and each engine listens as it
+   *  always has (English, or its own detection). */
+  opts: { language?: string | null } = {}
 ): Promise<TranscriptionResult | null> {
+  const language = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(opts.language ?? "") ? (opts.language as string) : null;
   const deepgramKey = resolveField("transcription", "deepgramApiKey");
   const xaiKey = resolveField("llm", "xaiApiKey");
   const openaiKey = resolveField("llm", "openaiApiKey");
@@ -81,7 +86,7 @@ export async function transcribeMedia(
 
   const deepgram: Exec = async () => {
     const resp = await fetch(
-      "https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true&diarize=true",
+      `https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true&diarize=true${language ? `&language=${language}` : ""}`,
       {
         method: "POST",
         headers: {
@@ -128,11 +133,22 @@ export async function transcribeMedia(
       new Blob([new Uint8Array(bytes)], { type: mimeType || "application/octet-stream" }),
       fileName || "upload.mp4"
     );
-    const resp = await fetch("https://api.x.ai/v1/stt", {
+    if (language) form.append("language", language);
+    let resp = await fetch("https://api.x.ai/v1/stt", {
       method: "POST",
       headers: { Authorization: `Bearer ${xaiKey}` },
       body: form,
     });
+    // The language field is a hint: should the endpoint refuse it, listen
+    // without it rather than lose the film's caption clock.
+    if (language && (resp.status === 400 || resp.status === 422)) {
+      form.delete("language");
+      resp = await fetch("https://api.x.ai/v1/stt", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${xaiKey}` },
+        body: form,
+      });
+    }
     if (!resp.ok) return httpFail(resp.status, await resp.text().catch(() => ""), resp.headers);
     const data = await resp.json();
     if (typeof data?.text !== "string" || !data.text.trim()) return fail("bad_output", { note: "empty transcript" });
@@ -162,6 +178,7 @@ export async function transcribeMedia(
     // verbose_json + word granularity → timestamps for caption burning.
     form.append("response_format", "verbose_json");
     form.append("timestamp_granularities[]", "word");
+    if (language) form.append("language", language.split("-")[0]);
     const resp = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${openaiKey}` },
@@ -198,7 +215,7 @@ export async function transcribeMedia(
       // Whisper's hard request cap (also the registry's maxBytes).
       ...(openaiKey && bytes.length <= WHISPER_MAX_BYTES ? { openai } : {}),
     },
-    { purpose: fileName ? fileName.slice(0, 48) : undefined, bytes: bytes.length }
+    { purpose: fileName ? fileName.slice(0, 48) : undefined, bytes: bytes.length, ...(language ? { language } : {}) }
   );
   return res.ok ? res.value : null;
 }

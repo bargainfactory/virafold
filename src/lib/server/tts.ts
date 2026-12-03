@@ -1,4 +1,5 @@
 import { resolveField } from "./integrations";
+import { hasLang, langOf } from "./lang";
 
 /**
  * Text-to-speech for script videos. ElevenLabs when a voiceover key is
@@ -136,6 +137,27 @@ export const applyPronunciations = (s: string): string => {
 };
 
 /**
+ * The narrator of a film in a language of the table (lang.ts), when the film
+ * names no voice of its own: the voiceover integration's elevenVoiceMap may
+ * name one per language ({"default:fr":"<id>"}), else the table's (French:
+ * Guillaume, the narrator of the French dubs, at speed 0.93). Its settings:
+ * elevenVoiceSettings["default:fr"], else the table's. English, and a
+ * language the table does not hold, return null — the chain below is theirs.
+ */
+export function languageNarrator(
+  language: string,
+  voiceMap: Record<string, string>,
+  voiceSettings: Record<string, Record<string, number>>
+): { voice: string; settings: Record<string, number> | null } | null {
+  if (!hasLang(language)) return null;
+  const L = langOf(language);
+  if (L.code === "en") return null;
+  const voice = voiceMap[`default:${L.code}`] || L.narrator?.voice;
+  if (!voice) return null;
+  return { voice, settings: voiceSettings[`default:${L.code}`] ?? L.narrator?.settings ?? null };
+}
+
+/**
  * The scripts use ALL-CAPS for emphasis ("the LORD will FIGHT for you"), but
  * TTS engines sometimes read short caps tokens as acronyms — "US" becomes
  * "you-ess", "NOW" becomes "en-oh-double-you". Title-casing them synthesizes
@@ -152,7 +174,16 @@ export async function synthesizeSpeech(
   customVoiceId?: string | null,
   report?: TtsReport
 ): Promise<{ bytes: Buffer; provider: string } | null> {
-  const input = applyPronunciations(deAcronym(text.trim())).slice(0, MAX_TTS_CHARS);
+  // A language of the table other than English: caps are folded accent-safe
+  // ("ÉTERNEL"), and the English respelling lexicon is not applied to its words.
+  const L = hasLang(language) ? langOf(language) : null;
+  const input = (
+    L && L.code !== "en"
+      ? L.englishPronunciations
+        ? applyPronunciations(L.deAcronym(text.trim()))
+        : L.deAcronym(text.trim())
+      : applyPronunciations(deAcronym(text.trim()))
+  ).slice(0, MAX_TTS_CHARS);
   if (!input) return null;
   // Which engine speaks is model-router.ts's call (tts / tts.expressive);
   // each engine's block below is unchanged and runs only when routed to.
@@ -173,6 +204,7 @@ export async function synthesizeSpeech(
     // with NO mapping skips ElevenLabs for that line (falling through to xAI)
     // instead of collapsing the whole cast into one narrator.
     let elVoice: string | null = null;
+    let ownNarrator: { voice: string; settings: Record<string, number> | null } | null = null;
     try {
       const map = JSON.parse(resolveField("voiceover", "elevenVoiceMap") || "{}") as Record<string, string>;
       if (customVoiceId) {
@@ -190,6 +222,20 @@ export async function synthesizeSpeech(
         elVoice =
           map.default ||
           (language !== "en" || !resolveField("voiceover", "xaiVoiceId") ? ELEVENLABS_VOICE : null);
+        // A film in a language of the table is told by that language's
+        // narrator: map.default is the English storyteller, and the stock
+        // voice ("Rachel") is nobody's choice for French.
+        let vsAll: Record<string, Record<string, number>> = {};
+        try {
+          vsAll = JSON.parse(resolveField("voiceover", "elevenVoiceSettings") || "{}") as typeof vsAll;
+        } catch {
+          /* no per-voice settings configured */
+        }
+        const own = languageNarrator(language, map, vsAll);
+        if (own) {
+          elVoice = own.voice;
+          ownNarrator = own;
+        }
       }
     } catch {
       elVoice = customVoiceId ? null : ELEVENLABS_VOICE;
@@ -204,6 +250,8 @@ export async function synthesizeSpeech(
     } catch {
       /* no per-voice settings configured */
     }
+    // The language narrator's own delivery (never the English narrator's).
+    if (ownNarrator) voiceSettings = ownNarrator.settings;
     if (elVoice) {
       const voice = elVoice;
       executors.elevenlabs = async (m) => {

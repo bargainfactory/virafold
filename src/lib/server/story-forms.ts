@@ -425,12 +425,16 @@ export function designIsWaistUp(design: string): boolean {
  * neighbouring lines (or a repeated closing word, as in a chant) marks a song.
  * Returns, for each line, whether it is sung.
  */
-export function songLines(lines: { frame: boolean; speaker: string; text: string }[]): boolean[] {
+export function songLines(
+  lines: { frame: boolean; speaker: string; text: string }[],
+  /** The last word of a line, folded (lang.ts lastWord); English when absent. */
+  lastWordOf?: (text: string) => string
+): boolean[] {
   const out = lines.map(() => false);
-  const lastWord = (t: string) => {
+  const lastWord = lastWordOf ?? ((t: string) => {
     const w = t.replace(/\[\[[\s\S]*?\]\]/g, " ").replace(/\[[^\]]*\]/g, " ").toLowerCase().match(/[a-z']+/g);
     return w ? w[w.length - 1].replace(/'/g, "") : "";
-  };
+  });
   const rhymes = (a: string, b: string) => {
     if (!a || !b) return false;
     if (a === b) return true;
