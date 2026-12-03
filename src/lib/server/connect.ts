@@ -29,6 +29,8 @@ const YOUTUBE_SCOPES = [
   "https://www.googleapis.com/auth/youtube.upload",
   "https://www.googleapis.com/auth/youtube.readonly",
   "https://www.googleapis.com/auth/youtube.force-ssl",
+  // read-only reports (retention, watch time, traffic sources) for the viewer-data loop
+  "https://www.googleapis.com/auth/yt-analytics.readonly",
 ];
 
 const PLATFORM_NAME: Record<string, string> = {
