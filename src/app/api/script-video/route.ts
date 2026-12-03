@@ -89,6 +89,11 @@ export async function POST(req: NextRequest) {
     ...(b?.clipGate === false ? { clipGate: false } : {}),
     // Build 47: this film's own upscaling choice (else the account's).
     ...(parseUpscaleChoice(b?.upscale) ? { upscale: parseUpscaleChoice(b?.upscale) } : {}),
+    // DRAFT-CUT (docs/draft-cut.md): {"draft": true} queues a draft cut;
+    // {"promoteFrom": "<draft clip id>"} lets a full render reuse that
+    // draft's voice lines (the renderer checks it is this account's draft).
+    ...(b?.draft === true ? { draft: true } : {}),
+    ...(typeof b?.promoteFrom === "string" && /^[\w-]{1,80}$/.test(b.promoteFrom) ? { promoteFrom: b.promoteFrom } : {}),
   });
   kickRenderWorker();
   return NextResponse.json({ clip }, { status: 201 });

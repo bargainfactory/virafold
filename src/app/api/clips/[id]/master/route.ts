@@ -21,6 +21,8 @@ export async function POST(
   const { id } = await params;
   const clip = getClip(user.email, id);
   if (!clip) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // DRAFT-CUT: a master is rebuilt from the stills and would lose the DRAFT mark.
+  if (clip.draft === 1) return NextResponse.json({ error: "A draft cut can't be mastered. Render the full film first.", code: "draft" }, { status: 409 });
   if (clip.status !== "ready") {
     return NextResponse.json({ error: "Only finished renders can be mastered" }, { status: 400 });
   }

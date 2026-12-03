@@ -53,6 +53,8 @@ export async function POST(req: NextRequest) {
     // deliver and still reported the post as published.
     const clip = getClip(user.email, clipId);
     if (!clip) return NextResponse.json({ error: "That video no longer exists" }, { status: 404 });
+    // DRAFT-CUT: a draft cut is never scheduled or published.
+    if (clip.draft === 1) return NextResponse.json({ error: "This is a draft cut — it is for review only and can't be published. Render the full film first.", code: "draft" }, { status: 409 });
     const key = VIDEO_PLATFORMS[platform];
     if (!key) {
       return NextResponse.json(

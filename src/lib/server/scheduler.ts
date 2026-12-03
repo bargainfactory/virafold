@@ -120,6 +120,11 @@ function failClipPost(post: DuePost, why: string): void {
 async function deliverClipPost(post: DuePost, now: number): Promise<{ externalId?: string; note: string } | null> {
   const clipId = post.clipId!;
   const clip = getClip(post.userEmail, clipId);
+  // DRAFT-CUT: the last gate — a draft cut is never delivered, whatever queued it.
+  if (clip?.draft === 1) {
+    failClipPost(post, "this video is a draft cut, which is for review only — render the full film and schedule that");
+    return null;
+  }
   // A film saved privately on YouTube goes public by switching THAT video —
   // the one the owner has seen (and maybe dressed) in YouTube Studio. It needs
   // no file here, so it is tried first, even for a film whose file has since

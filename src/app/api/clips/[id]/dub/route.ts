@@ -53,6 +53,8 @@ export async function POST(
   if (!clip || clip.kind !== "script" || clip.status !== "ready" || !clip.script) {
     return NextResponse.json({ error: "Only ready script videos can be dubbed" }, { status: 400 });
   }
+  // DRAFT-CUT: a dub is a new, publishable film — never made from a draft cut.
+  if (clip.draft === 1) return NextResponse.json({ error: "A draft cut can't be dubbed. Render the full film first.", code: "draft" }, { status: 409 });
 
   let lang = "";
   let again = false;

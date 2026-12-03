@@ -43,6 +43,8 @@ export async function POST(
   const { id } = await params;
   const clip = getClip(user.email, id);
   if (!clip) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // DRAFT-CUT: a draft cut is never saved to or published on YouTube.
+  if (clip.draft === 1) return NextResponse.json({ error: "This is a draft cut — it is for review only and can't be published. Render the full film first.", code: "draft" }, { status: 409 });
   const action = (await req.json().catch(() => ({})))?.action as string | undefined;
   const saved = getSavedPost(user.email, id, "YouTube");
 

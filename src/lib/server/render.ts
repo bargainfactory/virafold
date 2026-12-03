@@ -50,6 +50,8 @@ import {
 import { galleryGet, galleryPut, pictureCueOf, setGalleryLetterboxCheck, stripCue, type PictureCue } from "./picture-cues";
 import { isLetterboxed } from "./letterbox";
 import type { LipLine } from "./lip-sync";
+// DRAFT-CUT (docs/draft-cut.md): every draft switch in this file is marked DRAFT-CUT.
+import { draftMarkAss, draftRes, openVoiceBank, promotionLine, voiceKey, VOICE_BANK_DIR } from "./draft-cut";
 import {
   BLOOM_RE,
   DOLLY_RE,
@@ -928,10 +930,14 @@ export interface FilmPlan {
   /** The still hook carries the title over its tail (a series film with no
    *  moving shots); there is no title card after it. */
   hookTitled?: boolean;
+  /** DRAFT-CUT: a draft cut — 720p canvas, "DRAFT" burned in at every splice. */
+  draft?: boolean;
 }
 
 /** Output canvas for a plan — vertical Short or widescreen feature. */
 function planResOf(plan: FilmPlan): PlayRes {
+  // DRAFT-CUT: a draft is 720p whatever the server's setting.
+  if (plan.draft === true) return draftRes(plan.wide === true);
   // RENDER_DRAFT_RES=1: the server renders draft-resolution segments (half
   // size, quarter the pixel work) because the laptop GPU master rebuilds full
   // HD from the painted frames anyway — the server mp4 is an interim preview
@@ -1694,11 +1700,19 @@ export async function spliceFilm(planDir: string, plan: FilmPlan, outAbs: string
   // the mux: a download or a YouTube upload running at that moment got a
   // broken file, and a failed mux left the film destroyed.
   const tmpAbs = `${outAbs}.splice-${process.pid}-${Date.now().toString(36)}.tmp.mp4`;
+  // DRAFT-CUT: a draft's picture is encoded once more here with "DRAFT" over
+  // the whole film — cards and hook included — so no splice of a draft, now
+  // or from the Cutting Room, can come out unmarked. Other films: stream copy.
+  const draftMark = plan.draft === true;
+  if (draftMark) {
+    fs.writeFileSync(path.join(planDir, "draftmark.ass"), draftMarkAss(planResOf(plan), total), "utf8");
+    fc += ";[0:v]ass=draftmark.ass[dv]";
+  }
   const mux = await run(
     "ffmpeg",
     [...args, "-filter_complex", fc,
-     "-map", "0:v", "-map", "[a]", ...(music || lead || tail ? [] : ["-shortest"]),
-     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmpAbs],
+     "-map", draftMark ? "[dv]" : "0:v", "-map", "[a]", ...(music || lead || tail ? [] : ["-shortest"]),
+     ...(draftMark ? ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p"] : ["-c:v", "copy"]), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmpAbs],
     planDir
   );
   if (mux.code !== 0 || !fs.existsSync(tmpAbs) || fs.statSync(tmpAbs).size === 0) {
@@ -1869,6 +1883,22 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
   fs.mkdirSync(jobDir, { recursive: true });
   const outAbs = path.join(RENDERS_DIR, `${clip.id}.mp4`);
   const defaultVoice = getCustomVoiceId(clip.userEmail);
+  // DRAFT-CUT (docs/draft-cut.md). `draft`: this film is a draft cut — every
+  // paid motion, inspection and re-roll below is skipped and nothing it paints
+  // is kept for other films. `voiceBank`: a draft saves each voice line it
+  // pays for; a full render queued with promote_from takes unchanged lines
+  // from that draft's bank. Both are off (inert) for every other render.
+  const draft = clip.draft === 1;
+  let promoteDir: string | null = null;
+  if (!draft && clip.promoteFrom && /^[\w-]+$/.test(clip.promoteFrom)) {
+    const src = (await import("./db")).getClip(clip.userEmail, clip.promoteFrom);
+    if (src?.draft === 1) promoteDir = planDirFor(src.id);
+    else console.warn(`[draft-cut] ${clip.id}: promote_from ${clip.promoteFrom} is not a draft of this account — rendering without it`);
+  }
+  const voiceBank = openVoiceBank(
+    draft ? path.join(jobDir, VOICE_BANK_DIR) : null,
+    promoteDir ? path.join(promoteDir, VOICE_BANK_DIR) : null
+  );
   // Live progress heartbeat: a cheap row update per milestone so the studio
   // can show WHERE a long render is, not just that it is "rendering". A
   // feature spends hours in this function — a silent black box reads as a
@@ -1940,7 +1970,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       // the clip's OWN speech audio becomes that line's voice-track slot, so
       // picture and sound can't drift. Capped at 6 per film for cost.
       const speakSet = new Map<number, { portrait: string; meta: string }>();
-      if (clip.animate === 3 && (clip.lang || "en") === "en") {
+      // DRAFT-CUT: no speaking close-ups in a draft (paid video), nor in a
+      // render promoted from one (the clip's own speech would replace the
+      // draft's line and move the timing); such lines lip-sync below instead.
+      if (!voiceBank.active && clip.animate === 3 && (clip.lang || "en") === "en") {
         const { isXaiVoice } = await import("./dialogue");
         // Voice-consistency guard: a character whose lines route to
         // ElevenLabs (elevenVoiceMap) must NOT get xAI-voiced lip-sync
@@ -2059,7 +2092,12 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             if (sil.code !== 0) throw new Error(`silence synth failed for direction-only line ${i}`);
           } else {
             const report: TtsReport = {};
-            const tts = await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice, report);
+            // DRAFT-CUT: an unchanged line comes from the promoted draft's bank.
+            const vKey = voiceBank.active ? voiceKey(clip.lang || "en", v ?? defaultVoice, spokenText) : "";
+            const banked = vKey ? voiceBank.take(vKey) : null;
+            const tts = banked
+              ? { bytes: banked, provider: "bank" }
+              : await synthesizeSpeech(spokenText, clip.lang || "en", v ?? defaultVoice, report);
             // Before the "no provider" check: a refusal for quota is the real
             // reason even when every fallback failed as well.
             if (report.elQuotaRefused) throw new Error(QUOTA_HALT);
@@ -2075,7 +2113,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             // so an impossibly short clip means partial audio: re-synthesize
             // once, keep the longer take.
             const wc = spokenText.split(/\s+/).length;
-            if (wc >= 8) {
+            if (wc >= 8 && !banked) {
               const d0 = await probeDuration(path.join(jobDir, f));
               if (d0 && d0 < wc / 5.5) {
                 console.warn(`[tts] line ${i} suspiciously short (${d0.toFixed(1)}s for ${wc} words) — re-synthesizing`);
@@ -2091,6 +2129,13 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   if (d1 && d1 > d0) fs.copyFileSync(path.join(jobDir, ftmp), path.join(jobDir, f));
                 }
               }
+            }
+            // DRAFT-CUT: bank the take that was kept, raw (before voice effects).
+            if (vKey && !banked) {
+              voiceBank.keep(
+                { key: vKey, line: i, speaker: line.speaker, voice: v ?? defaultVoice ?? null, provider: tts.provider, chars: spokenText.length },
+                fs.readFileSync(path.join(jobDir, f))
+              );
             }
           }
         }
@@ -2479,7 +2524,18 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         words = mapped;
       }
     } else {
-      const tts = await synthesizeSpeech(spokenOf(clip.script), clip.lang || "en", defaultVoice);
+      // DRAFT-CUT: the one narration take, banked and reused like a line.
+      const soloKey = voiceBank.active ? voiceKey(clip.lang || "en", defaultVoice, spokenOf(clip.script)) : "";
+      const soloBanked = soloKey ? voiceBank.take(soloKey) : null;
+      const tts = soloBanked
+        ? { bytes: soloBanked, provider: "bank" }
+        : await synthesizeSpeech(spokenOf(clip.script), clip.lang || "en", defaultVoice);
+      if (tts && soloKey && !soloBanked) {
+        voiceBank.keep(
+          { key: soloKey, line: -1, speaker: "", voice: defaultVoice ?? null, provider: tts.provider, chars: spokenOf(clip.script).length },
+          tts.bytes
+        );
+      }
       if (!tts) {
         throw new Error(
           "no voiceover provider — connect an ElevenLabs, xAI, or OpenAI key in the Operator Console"
@@ -2494,6 +2550,14 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       if (aligned && aligned.length >= words.length * 0.5) words = aligned;
     }
 
+    // DRAFT-CUT: the bank's index, and what this render paid for or reused.
+    if (voiceBank.active) {
+      voiceBank.flush();
+      const vs = voiceBank.stats();
+      console.log(
+        `[draft-cut] ${clip.id} ${draft ? "draft" : `promoted from ${clip.promoteFrom}`}: voice lines reused ${vs.reused}, paid ${vs.paid} ${JSON.stringify(vs.providers)}`
+      );
+    }
     let ass = buildAss(
       words,
       0,
@@ -2556,7 +2620,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         const bars = await letterboxOfAsync(abs);
         if (!bars?.letterboxed) return "clean";
         console.warn(`[letterbox] #${idx} (${why}): bars painted in, ${bars.top}px top / ${bars.bottom}px bottom`);
-        if (reroll) {
+        if (reroll && !draft) { // DRAFT-CUT: painted once — bars are mended, never re-rolled
           const again = await reroll().catch(() => null);
           if (again) {
             const tmp = `${abs}.reroll.png`;
@@ -2611,7 +2675,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             beatPrompts.push("");
           }
           ugcUsed = true;
-          if (clip.animate) {
+          if (clip.animate && !draft) { // DRAFT-CUT: no animation
             const { animateStill, ANIM_MODELS, animSecondsLeft } = await import("./video-gen");
             const { getVideoStyle } = await import("./scenes");
             const { bestPlanFor } = await import("./db");
@@ -2873,7 +2937,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                 // failed (build 44) is never registered: its design is the
                 // writer's line, unchecked, with no aliases.
                 if (llmCast?.length) fs.writeFileSync(regPath, sheet);
-                if (llmCast?.length && (await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
+                if (!draft && llmCast?.length && (await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                   charname: key,
                   era: eraOf(age),
                   design: storyCast[c].design,
@@ -2964,7 +3028,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   const regPath = path.join(regDir, `form-${slug}-${Math.random().toString(36).slice(2, 8)}.png`);
                   try {
                     fs.writeFileSync(regPath, sheet);
-                    if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
+                    if (!draft && (await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                       charname: key,
                       era: -1,
                       design: f.design,
@@ -3033,7 +3097,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
                   const regPath = path.join(regDir, `place-${slug}-${Math.random().toString(36).slice(2, 8)}.png`);
                   try {
                     fs.writeFileSync(regPath, plate);
-                    if ((await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
+                    if (!draft && (await import("./look")).filmLook() !== "3d") upsertStoryCharacter(clip.userEmail, {
                       charname: key,
                       era: -1,
                       design: p.desc,
@@ -3617,6 +3681,9 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // vision model against the production contract BEFORE animation —
         // bad frames get one regeneration with the failure reason folded in.
         // Runs before motion so a flawed still never wastes animation spend.
+        // DRAFT-CUT: a draft's pictures are not inspected or repainted — the
+        // modesty and continuity checks have NOT run on them.
+        if (draft) qaSummary = "DRAFT CUT: pictures painted once and not inspected (no modesty or continuity check), no animation. Not for publishing.";
         try {
           const { inspectStills } = await import("./qa-gate");
           const entries = images
@@ -3653,7 +3720,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
             }));
           // A short film is not worth a gate — unless it holds a frame the
           // children's-film checks exist for.
-          if (entries.length >= 6 || entries.some((e) => e.glowNames?.length || e.noWoman || e.noPeople)) {
+          if (!draft && (entries.length >= 6 || entries.some((e) => e.glowNames?.length || e.noWoman || e.noPeople))) {
             prog("inspecting", 0, entries.length);
             const { flags: flagged } = await inspectStills(jobDir, entries);
             // The inspector's rule letter decides; its wording is only the
@@ -3735,6 +3802,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // they move like their neighbours (a RECALL stays a still: a memory).
         try {
           for (const [gi, gcue] of galleryNew) {
+            if (draft) break; // DRAFT-CUT: an uninspected draft picture is never kept for other films
             if (gcue.kind === "show" || gcue.kind === "hold" || kinds[gi] !== "image" || !images[gi]) continue;
             // Never a letterboxed still (galleryPut refuses one too).
             if (letterboxFlagged.has(gi)) {
@@ -3756,7 +3824,10 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         // creator asked for it and their monthly allowance covers it.
         // Strictly additive — any failure keeps the zoompan still, and the
         // generations run in parallel (each is a remote render).
-        if (clip.animate && images.length === beats.length) {
+        // DRAFT-CUT: a draft makes no animation call — this whole pass (motion,
+        // lip-sync, the clip gate and its re-rolls) is skipped; every beat
+        // stays an eased still.
+        if (!draft && clip.animate && images.length === beats.length) {
           const { animateStill, ANIM_MODELS, animSecondsLeft } = await import("./video-gen");
           const { bestPlanFor } = await import("./db");
           let left = animSecondsLeft(bestPlanFor(clip.userEmail), clip.userEmail);
@@ -4143,6 +4214,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         cuts: "straight",
         camera: "v3",
         ...(gateSummary ? { gate: gateSummary } : {}),
+        ...(draft ? { draft: true } : {}), // DRAFT-CUT
       };
       // Studio dressing, both best-effort: branded title/end cards around the
       // film, and the mood-mapped score mixed (and ducked) under the voice.
@@ -4243,6 +4315,16 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
       prog("splicing", planBeats.length, planBeats.length);
       await spliceFilm(jobDir, plan, outAbs);
       fs.writeFileSync(path.join(jobDir, "plan.json"), JSON.stringify(plan), "utf8");
+      // DRAFT-CUT: a promoted render says whether it landed on its draft's timing.
+      if (promoteDir) {
+        let draftPlan: { duration?: number; beats?: unknown[] } | null = null;
+        try {
+          draftPlan = JSON.parse(fs.readFileSync(path.join(promoteDir, "plan.json"), "utf8"));
+        } catch {
+          /* reported as not found */
+        }
+        console.log(`[draft-cut] ${clip.id} promoted from ${clip.promoteFrom}: ${promotionLine(draftPlan, { duration: plan.duration, beats: plan.beats.length }, voiceBank.stats())}`);
+      }
       // Closed-caption sidecar: the real word timings (shifted past the title
       // card) as SRT — the scheduler uploads it to YouTube after publishing.
       try {
@@ -4332,6 +4414,8 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         /* chapters are a bonus too */
       }
     } else {
+      // DRAFT-CUT: the no-pictures fallback of a draft is marked and 720p too.
+      if (draft) fs.writeFileSync(path.join(jobDir, "draftmark.ass"), draftMarkAss(draftRes(false), duration), "utf8");
       const args = [
         "-y",
         "-f",
@@ -4341,7 +4425,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
         "-i",
         voiceFile,
         "-filter_complex",
-        "[1:a]showwaves=s=1080x220:mode=cline:rate=30:colors=0xa855f7|0x3b82f6[w];[0:v][w]overlay=0:1520[bg];[bg]ass=subs.ass[v]",
+        "[1:a]showwaves=s=1080x220:mode=cline:rate=30:colors=0xa855f7|0x3b82f6[w];[0:v][w]overlay=0:1520[bg];[bg]ass=subs.ass" + (draft ? ",scale=720:1280,ass=draftmark.ass" : "") + "[v]",
         "-map",
         "[v]",
         "-map",
@@ -4436,7 +4520,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     // upscaling choice, else the account's (default: keep 720p). "My
     // computer's graphics card" queues a sharpen job for the helper here.
     // Best-effort: never fails a finished render.
-    try {
+    if (!draft) try { // DRAFT-CUT: a draft is never upscaled
       const { upscaleAfterFinish } = await import("./finish/upscale");
       console.log(`[finish] ${clip.id} ${await upscaleAfterFinish(clip.userEmail, clip.id)}`);
     } catch (e) {
@@ -4444,7 +4528,7 @@ async function renderScriptVideo(clip: Clip & { userEmail: string }): Promise<vo
     }
     insertNotification(clip.userEmail, {
       id: `n-${crypto.randomUUID()}`,
-      title: "Script Video Ready",
+      title: draft ? "Draft Cut Ready" : "Script Video Ready",
       message: `"${clip.title}" is narrated${dialogue ? ` (${new Set(dialogue.map((l) => l.speaker)).size} voices)` : ""}, captioned, and rendered — preview, download, or schedule it from the Clips tab.`,
       time: "Just now",
       read: false,
@@ -5048,7 +5132,8 @@ export function kickRenderWorker(): void {
           if (!keyed) await extractThumb(next).catch(() => {});
           // Production-grade gate: every finished short render gets a vision
           // QA pass (ambient loops skip it — hour-long static drift).
-          if (next.kind !== "ambient") await qaRender(next).catch(() => {});
+          // DRAFT-CUT: no vision call on a draft.
+          if (next.kind !== "ambient" && next.draft !== 1) await qaRender(next).catch(() => {});
         } catch (e) {
           const msg = String(e instanceof Error ? e.message : e);
           // ffmpeg killed by a service restart (deploys) exits 255/137 — that

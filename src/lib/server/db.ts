@@ -409,6 +409,11 @@ export function getDb(): DatabaseSync {
     "ALTER TABLE clips ADD COLUMN clip_gate INTEGER NOT NULL DEFAULT 1",
     "ALTER TABLE clips ADD COLUMN upscale TEXT",
     "ALTER TABLE users ADD COLUMN upscale TEXT NOT NULL DEFAULT 'keep720'",
+    // DRAFT-CUT (docs/draft-cut.md): draft = 1 is a cheap draft cut of a
+    // script film — never published by the app. promote_from names the draft
+    // clip whose banked voice files a full render reuses.
+    "ALTER TABLE clips ADD COLUMN draft INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE clips ADD COLUMN promote_from TEXT",
     // The series bible: story characters registered ONCE (design + 360°
     // turnaround sheet path) and reused as the identity anchor in every later
     // episode. `era` buckets life stages (boy Isaac vs. grown Isaac) so a
@@ -2680,6 +2685,10 @@ export interface Clip {
   clipGate?: number;
   /** Build 47: this film's upscale choice (finish/upscale-core.ts); null = the account's. */
   upscale?: string | null;
+  /** DRAFT-CUT: 1 = a draft cut (docs/draft-cut.md) — the app never publishes it. */
+  draft?: number;
+  /** DRAFT-CUT: the draft clip whose voice files this full render reuses. */
+  promoteFrom?: string | null;
   createdAt: string;
 }
 
@@ -2711,6 +2720,8 @@ function mapClip(row: Record<string, unknown>): Clip {
     script: (row.script as string | null) ?? null,
     clipGate: (row.clip_gate as number | undefined) ?? 1,
     upscale: (row.upscale as string | null | undefined) ?? null,
+    draft: (row.draft as number | undefined) ?? 0,
+    promoteFrom: (row.promote_from as string | null | undefined) ?? null,
     outputPath: (row.output_path as string | null) ?? null,
     error: (row.error as string | null) ?? null,
     progress: (row.progress as string | null) ?? null,
@@ -2816,6 +2827,10 @@ export function insertScriptVideo(
     clipGate?: boolean;
     /** Build 47: this film's upscale choice; unset = the account's. */
     upscale?: string | null;
+    /** DRAFT-CUT: true queues a draft cut (docs/draft-cut.md). */
+    draft?: boolean;
+    /** DRAFT-CUT: a draft clip of this account whose voices a full render reuses. */
+    promoteFrom?: string | null;
   }
 ): Clip {
   const now = new Date().toISOString();
@@ -2823,10 +2838,10 @@ export function insertScriptVideo(
   const animateVal = typeof v.animate === "number" ? v.animate : v.animate ? 1 : 0;
   getDb()
     .prepare(
-      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, script, animate, vstyle, persona_id, props, lang, orient, clip_gate, upscale)
-       VALUES (?, ?, '', ?, 0, 0, 0, '', NULL, 'queued', ?, ?, ?, 'script', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO clips (id, user_email, project_id, title, start_sec, end_sec, score, reason, matched, status, style, position, created_at, kind, script, animate, vstyle, persona_id, props, lang, orient, clip_gate, upscale, draft, promote_from)
+       VALUES (?, ?, '', ?, 0, 0, 0, '', NULL, 'queued', ?, ?, ?, 'script', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(v.id, email.toLowerCase(), v.title, v.style, v.position, now, v.script, animateVal, v.vstyle ?? null, v.personaId ?? null, propsJson, v.lang ?? "en", v.orient ?? null, v.clipGate === false ? 0 : 1, v.upscale ?? null);
+    .run(v.id, email.toLowerCase(), v.title, v.style, v.position, now, v.script, animateVal, v.vstyle ?? null, v.personaId ?? null, propsJson, v.lang ?? "en", v.orient ?? null, v.clipGate === false ? 0 : 1, v.upscale ?? null, v.draft ? 1 : 0, v.draft ? null : (v.promoteFrom ?? null));
   return {
     id: v.id,
     projectId: "",
@@ -2850,6 +2865,8 @@ export function insertScriptVideo(
     thumbPath: null,
     hasPlan: 0,
     orient: v.orient ?? null,
+    draft: v.draft ? 1 : 0,
+    promoteFrom: v.draft ? null : (v.promoteFrom ?? null),
     kind: "script",
     script: v.script,
     outputPath: null,
@@ -4517,7 +4534,7 @@ export function listReadyUnscheduledClips(email: string): { id: string; title: s
   return getDb()
     .prepare(
       `SELECT c.id, c.title, c.kind FROM clips c
-       WHERE c.user_email = ? AND c.status = 'ready'
+       WHERE c.user_email = ? AND c.status = 'ready' AND c.draft = 0
          AND NOT EXISTS (
            SELECT 1 FROM scheduled_posts p
            WHERE p.clip_id = c.id AND p.status IN ('scheduled','published','draft')

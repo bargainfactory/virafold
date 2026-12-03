@@ -41,6 +41,8 @@ export async function POST(
   if (!clip?.hasPlan || clip.status !== "ready" || !clip.outputPath) {
     return NextResponse.json({ error: "No editable plan for this video" }, { status: 404 });
   }
+  // DRAFT-CUT: a draft cut is never animated.
+  if (clip.draft === 1) return NextResponse.json({ error: "A draft cut can't be animated. Render the full film first.", code: "draft" }, { status: 409 });
   const dir = planDirFor(id);
   let plan: FilmPlan;
   try {
